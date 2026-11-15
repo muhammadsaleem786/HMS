@@ -147,15 +147,15 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                         var date = _drop_down_valueService.Queryable().Where(a => a.DropDownID == 36 && a.ID == DateFormatId).FirstOrDefault();
                         DateFormat = date.Value;
                     }
-
                     objResponse.ResultSet = new
                     {
                         CompanyID = Model.ID,
                         CompanyName = Model.CompanyName,
-                        DateFormat = DateFormat,
+                        DateFormatId = Model.DateFormatId,
                         IsCNICMandatory = Model.IsCNICMandatory,
+                        ReceiptFooter = Model.ReceiptFooter,
+                        IsPOSCategory = Model.IsPOSCategory
                     };
-
                 }
                 catch (DbUpdateException)
                 {
@@ -338,7 +338,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     }
                     objResponse.ResultSet = new
                     {
-                        CompanyID= Model.ID,
+                        CompanyID = Model.ID,
                         CompanyName = Model.CompanyName,
                         DateFormat = DateFormat,
                         IsCNICMandatory = Model.IsCNICMandatory,

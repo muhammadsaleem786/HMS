@@ -31,7 +31,7 @@
         </div>
         <form [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdate(Form1.valid)">
             <div class="row">
-                <div class="col-md-7 pt-3" *ngIf="CompanyInfo.IsPOSCategory">
+                <div class="col-md-7 pt-3" *ngIf="CompanyObj.IsPOSCategory">
                     <div class="row">
                         <div class="col-md-6">
                             <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning"[attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
@@ -50,11 +50,11 @@
                         </div>
                     </div>
                 </div>
-                <div [ngClass]="CompanyInfo.IsPOSCategory
+                <div [ngClass]="CompanyObj.IsPOSCategory
                     ? 'col-md-5 pt-3 card_sideBar'
                     : 'col-12 pt-3 card_sideBar'">
                     <div class="d-flex">
-                        <div class="col-sm-8" *ngIf="!CompanyInfo.IsPOSCategory">
+                        <div class="col-sm-8" *ngIf="!CompanyObj.IsPOSCategory">
                             <div class="row mb-3">
                                 <div class="col-md-6">
                                     <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
@@ -107,7 +107,7 @@
                                         <label>({{dynamic.TypeValue}} {{dynamic.BatchSarialNumber}})</label>
                                     </td>
                                     <td style="width:30%">
-                                        <input type="text" class="form-control p-0" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Quantity" (change)="QuantityChange(i,dynamic.Quantity,dynamic.ItemID)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
+                                        <input type="text" class="form-control p-0" #quantityInput [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Quantity"(keydown.enter)="FocusItemSearch($event)" (change)="QuantityChange(i,dynamic.Quantity,dynamic.ItemID)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
                                     </td>
                                     <td>
                                         <input type="text" class="form-control p-0" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Rate" (change)="RateChange(i,dynamic.Rate)" readonly="readonly" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
@@ -245,7 +245,7 @@
                         <label class="form-control-label mt-2 pl-0" for="input-username"> Payment </label>
                     </div>
                     <div class="col-8">
-                        <input type="text" [(ngModel)]="Payment" [ngModelOptions]="{standalone:true}" (keyup)="calculatePaymentAmount()" class="form-control  form-control-alternative" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                        <input type="text"id="txtPayment" [(ngModel)]="Payment" [ngModelOptions]="{standalone:true}" (keyup)="calculatePaymentAmount()" class="form-control  form-control-alternative" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
                     </div>
                 </div>
                 <div class="row form-group">

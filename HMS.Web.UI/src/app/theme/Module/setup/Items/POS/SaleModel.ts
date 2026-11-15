@@ -40,6 +40,7 @@ export class pur_sale_dt {
     BatchSarialNumber: number;
     ExpiredWarrantyDate: Date;
     GroupId: number;
+    IsAllowNegativeStock: boolean;
 }
 
 export class SaleHoldModel {

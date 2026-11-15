@@ -155,6 +155,7 @@ namespace HMS.Repository.Repositories.Items
                   Code = s.adm_item.SKU,
                   Stock = s.Quantity,
                   Unit = s.adm_item.sys_drop_down_value.Value,
+                  IsAllowNegativeStock = s.adm_item.IsAllowNegativeStock,
                   Status = s.adm_item.IsActive == true && s.adm_item.SaveStatus == 1 ? "Draft"
                                    : s.adm_item.IsActive == false && s.adm_item.SaveStatus == 2 ? "InActive" : "Publish",
                   SalePrice = s.adm_item.SalePrice,
@@ -176,6 +177,7 @@ namespace HMS.Repository.Repositories.Items
                  Name = s.adm_item.Name,
                  Code = s.adm_item.SKU,
                  Stock = s.Quantity,
+                 IsAllowNegativeStock = s.adm_item.IsAllowNegativeStock,
                  Unit = s.adm_item.sys_drop_down_value.Value,
                  Status = s.adm_item.IsActive == true && s.adm_item.SaveStatus == 1 ? "Draft"
                                   : s.adm_item.IsActive == false && s.adm_item.SaveStatus == 2 ? "InActive" : "Publish",

@@ -286,7 +286,12 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 decimal UserID = Request.LoginID();
-                var ItemInfo = _adm_itemService.Queryable().Where(a => a.CompanyId == CompanyID && a.POSItem == true && (a.Name.Contains(term))).Include(a => a.inv_stock).Select(z => new
+                var ItemInfo = _adm_itemService.Queryable().AsNoTracking()
+                    .Where(a => a.CompanyId == CompanyID && a.POSItem == true 
+                    && (a.Name.Contains(term))
+                    ||
+                     a.adm_generic.GenericName.StartsWith(term))
+                    .Select(z => new
                 {
                     value = z.ID,
                     label = z.Name,
@@ -299,7 +304,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     GroupId = z.GroupId,
                     TrackInventory = z.TrackInventory,
                     IsAllowNegativeStock = z.IsAllowNegativeStock,
-                }).OrderByDescending(x => x.stock).Take(10).ToList();
+                }).OrderByDescending(x => x.stock).Take(20).ToList();
                 objResponse.ResultSet = new
                 {
                     ItemInfo = ItemInfo

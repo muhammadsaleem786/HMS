@@ -163,7 +163,8 @@ namespace HMS.Web.API.Controllers
                         x.adm_company.CompanyName,
                         x.adm_company.DateFormatId,
                         x.adm_company.IsCNICMandatory,
-                        x.adm_company.ReceiptFooter
+                        x.adm_company.ReceiptFooter,
+                        x.adm_company.IsPOSCategory,
                     }).FirstOrDefaultAsync();
 
                 var companyId = company?.CompanyID ?? 0;

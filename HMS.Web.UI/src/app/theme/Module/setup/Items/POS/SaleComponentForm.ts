@@ -1,5 +1,5 @@
 ﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Component, ViewChild, ElementRef, TemplateRef } from '@angular/core';
+import { Component, ViewChild, ElementRef, TemplateRef, ViewChildren, QueryList, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 import { SaleService } from './SaleService';
 import { SaleHoldService } from './SaleHoldService';
@@ -94,6 +94,7 @@ export class SaleComponentForm {
     @ViewChild("ItemCategory") ItemCategory: TemplateRef<any>;
     @ViewChild('closeBatchModal') closeBatchModal: ElementRef;
     @ViewChild("PrintRx") PrintRxContent: TemplateRef<any>;
+    @ViewChildren('quantityInput') quantityInputs!: QueryList<ElementRef>;
     constructor(public _CommonService: CommonService, public loader: LoaderService
         , public _router: Router, public _SaleService: SaleService,
         public _SaleHoldService: SaleHoldService, public _fb: FormBuilder
@@ -122,7 +123,6 @@ export class SaleComponentForm {
                     this.loader.ShowLoader();
                     this.IsEdit = true;
                     var saleholdId = this._AsidebarService.GetSaleHoldValue();
-                    debugger;
                     if (saleholdId == "0" || saleholdId == "") {
                         this._SaleService.GetById(this.model.ID).then(m => {
                             if (m.ResultSet != null) {
@@ -264,6 +264,19 @@ export class SaleComponentForm {
             }
         });
     }
+    @HostListener('document:keydown', ['$event'])
+    handleKeyboardEvent(event: KeyboardEvent) {
+        // Ctrl + S = Save Invoice
+        if (event.ctrlKey && event.key.toLowerCase() === 's') {
+            event.preventDefault();
+            this.PaymentSave(); // Replace SaleForm with your actual form name
+        }
+        // Ctrl + P = Print Rx Form
+        if (event.ctrlKey && event.key.toLowerCase() === 'p') {
+            event.preventDefault();
+            this.PrintRxform(this.Form1.valid);
+        }
+    }
     LoadSearchableDropdown() {
         //Search By Name
         $('#itemSearch').autocomplete({
@@ -293,7 +306,7 @@ export class SaleComponentForm {
                 $('#itemSearch').val(ui.item.label);
             },
             select: (event, ui) => {
-                if (ui.item.stock < 0 && ui.item.IsAllowNegativeStock == false) {
+                if (ui.item.stock < 0 && !ui.item.IsAllowNegativeStock) {
                     this.toastr.Error("Error", "The item is out of stock.");
                     ui.item.value = null;
                     return;
@@ -312,11 +325,11 @@ export class SaleComponentForm {
                     obj.TypeValue = ui.item.TypeValue;
                     obj.Stock = ui.item.stock;
                     obj.GroupId = ui.item.GroupId;
+                    obj.IsAllowNegativeStock = ui.item.IsAllowNegativeStock;
                     ui.item.value = null;
                     var appendQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == obj.ItemID).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
                     appendQty = appendQty + obj.Quantity;
-                    if (ui.item.stock < appendQty && ui.item.TrackInventory == true) {
-
+                    if (ui.item.stock < appendQty && !ui.item.IsAllowNegativeStock) {
                         this.toastr.Error("Error", "The item is out of stock.");
                         this.CalculateSubTotal();
                         return;
@@ -325,6 +338,13 @@ export class SaleComponentForm {
                         this.CalculateSubTotal();
                     }
                     $('#itemSearch').val('');
+                    setTimeout(() => {
+                        const inputs = this.quantityInputs.toArray();
+                        if (inputs.length > 0) {
+                            inputs[inputs.length - 1].nativeElement.focus();
+                            inputs[inputs.length - 1].nativeElement.select();
+                        }
+                    }, 100);
                 }
             }
         });
@@ -348,10 +368,10 @@ export class SaleComponentForm {
             obj.GroupId = itemfind[0].GroupId;
             obj.BatchSarialNumber = itemfind[0].BatchSarialNumber;
             obj.ExpiredWarrantyDate = itemfind[0].ExpiredWarrantyDate;
+            obj.IsAllowNegativeStock = itemfind[0].IsAllowNegativeStock;
             var appendQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == itemid && a.BatchSarialNumber == BatchNumber).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
             appendQty = appendQty + obj.Quantity;
-            if (itemfind[0].Stock < appendQty) {
-
+            if (itemfind[0].Stock < appendQty && !itemfind[0].IsAllowNegativeStock) {
                 this.toastr.Error("Error", "The item is out of stock.");
                 this.CalculateSubTotal();
                 return;
@@ -400,8 +420,7 @@ export class SaleComponentForm {
     }
     MedicineAdd() {
         this.medicine_itemArray.forEach((item, index) => {
-            if (item.stock < 0 && item.IsAllowNegativeStock == false) {
-
+            if (item.stock < 0 && !item.IsAllowNegativeStock) {
                 this.toastr.Error("Error", "The item is out of stock.");
                 item.value = null;
                 this.modalService.dismissAll();
@@ -423,12 +442,12 @@ export class SaleComponentForm {
                 obj.TypeValue = item.TypeValue;
                 obj.Stock = item.stock;
                 obj.GroupId = item.GroupId;
+                obj.IsAllowNegativeStock = item.IsAllowNegativeStock;
                 item.value = null;
                 var appendQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == obj.ItemID).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
                 appendQty = appendQty + obj.Quantity;
-                if (item.stock < appendQty && item.TrackInventory == true) {
+                if (item.stock < appendQty && !item.IsAllowNegativeStock) {
                     this.modalService.dismissAll();
-
                     this.toastr.Error("Error", "The item is out of stock.");
                     this.CalculateSubTotal();
                     return;
@@ -445,10 +464,9 @@ export class SaleComponentForm {
             Quantity = 0;
         var findobj = this.Sale_itemdynamicArray[rowno];
         var appendQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == itemid).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
-        if (findobj.Stock < appendQty) {
+        if (findobj.Stock < appendQty && !findobj.IsAllowNegativeStock) {
             this.Sale_itemdynamicArray[rowno].Quantity = this.Sale_itemdynamicArray[rowno].Quantity - Quantity;
             findobj.TotalAmount = findobj.Rate * parseInt(this.Sale_itemdynamicArray[rowno].Quantity, 10);
-
             this.toastr.Error("Error", "The item is out of stock.");
             this.CalculateSubTotal();
             return;
@@ -457,6 +475,13 @@ export class SaleComponentForm {
                 findobj.TotalAmount = findobj.Rate * parseInt(Quantity, 10);
             this.CalculateSubTotal();
         }
+    }
+    FocusItemSearch(event: any) {
+        event.preventDefault();
+
+        setTimeout(() => {
+            $('#itemSearch').trigger('focus');
+        }, 100);
     }
     RateChange(rowno: number, Rate: number) {
         var findobj = this.Sale_itemdynamicArray[rowno];
@@ -609,6 +634,10 @@ export class SaleComponentForm {
         this.RowCount = rowno;
     }
     SaveOrUpdate(isValid: boolean): void {
+        if (this.model.pur_sale_dt.length == 0) {
+            this.toastr.Error("Error", "Please select at least one item.");
+            return;
+        }
         if (this.DisType == 2)
             this.model.Discount = null;
         this.model.Total = this.Total;
@@ -616,10 +645,7 @@ export class SaleComponentForm {
         this.model.TaxAmount = 0;
         this.model.DiscountAmount = this.OverAllDiscountAmount;
         this.model.pur_sale_dt = this.Sale_itemdynamicArray;
-        if (this.model.pur_sale_dt.length == 0) {
-            this.toastr.Error("Error", "Please select at least one item.");
-            return;
-        }
+
         //  const distinctGroups = new Set(this.model.pur_sale_dt.map(item => `${item.GroupId}_${item.ItemID}`));
         // if (distinctGroups.size > 1) {
         //     this.toastr.Error("Error", "Please select items of the same group type.");
@@ -907,6 +933,14 @@ export class SaleComponentForm {
         this.Total = this.roundToTwoDecimal(this.SubTotal - this.OverAllDiscountAmount);
     }
     PrintRxform(isValid: boolean): void {
+        if (this.model.pur_sale_dt.length == 0) {
+            this.toastr.Error("Error", "Please select at least one item.");
+            return;
+        }
+        if (this.model.CustomerId == null || this.model.CustomerId == undefined) {
+            this.toastr.Error("Error", "Please select customer.");
+            return;
+        }
         this.PrintSale_itemdynamicArray = [];
         this.loader.ShowLoader();
         if (this.DisType == 2)
@@ -979,11 +1013,7 @@ export class SaleComponentForm {
         this.modalService.dismissAll();
     }
     PaymentSave() {
-        this.PayableAmount = 0;
-        this.Payment = 0;
-        this.ReceivedAmount = 0;
-        this.Change = 0;
-        this.model.pur_sale_dt = this.Sale_itemdynamicArray;
+
         if (this.model.pur_sale_dt.length == 0) {
             this.toastr.Error("Error", "Please select at least one item.");
             return;
@@ -992,6 +1022,12 @@ export class SaleComponentForm {
             this.toastr.Error("Error", "Please select customer.");
             return;
         }
+        this.PayableAmount = 0;
+        this.Payment = 0;
+        this.ReceivedAmount = 0;
+        this.Change = 0;
+        this.model.pur_sale_dt = this.Sale_itemdynamicArray;
+
         // const distinctGroups = new Set(this.model.pur_sale_dt.map(item => item.GroupId));
         // if (distinctGroups.size > 1) {
         //     this.toastr.Error("Error", "Please select items of the same group type.");
@@ -1001,6 +1037,10 @@ export class SaleComponentForm {
         this.Payment = this.Total;
         this.ReceivedAmount = this.Total;
         this.modalService.open(this.InvoicePopup, { size: 'lg' });
+        setTimeout(() => {
+            $('#txtPayment').trigger('focus');
+            $('#txtPayment').trigger('select');
+        }, 100);
 
     }
     calculateChangeAmount() {

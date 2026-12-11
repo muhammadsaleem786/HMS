@@ -104,7 +104,7 @@ export class ProfileUserComponentForm implements OnInit {
             CompanyID: [''],
             RoleID: ['', [Validators.required]],
             Email: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.EmailPattern)]],
-            PhoneNo: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.NumberPattern), Validators.minLength(11), Validators.maxLength(11)]],
+            PhoneNo: ['', [Validators.required]],
             AdminID: [''],
             IsDefault: [''],
             SlotTime: [''],

@@ -631,17 +631,9 @@
                                 This value is required.
                             </small>
                             <small *ngIf="Form1.controls.Mobile.hasError('pattern') && !Form1.controls.Mobile.hasError('required')">
-                                Please enter valid Mobile(923001234567).
-                            </small>
-                            <small class="text-danger"
-                                   *ngIf="Form1.controls.Mobile.hasError('minlength') && !Form1.controls.Mobile.hasError('required')">
-                                Mobile number must be 11 digits.
+                                Please enter valid Mobile No.
                             </small>
 
-                            <small class="text-danger"
-                                   *ngIf="Form1.controls.Mobile.hasError('maxlength') && !Form1.controls.Mobile.hasError('required')">
-                                Mobile number must be 11 digits.
-                            </small>
                         </div>
                     </div>
 

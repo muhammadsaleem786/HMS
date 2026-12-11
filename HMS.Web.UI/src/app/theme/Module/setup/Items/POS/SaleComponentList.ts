@@ -53,10 +53,9 @@ export class SaleComponentList {
         if (this.PModel.SearchText == '')
             this.loader.ShowLoader();
         this.Id = "0";
-        this.PModel.VisibleColumnInfo = "date#date,Invoiceno#Invoiceno,CompanyName#CompanyName,amount#amount,SaleType#SaleType";
+        this.PModel.VisibleColumnInfo = "CustomerName#CustomerName,date#date,Invoiceno#Invoiceno,CompanyName#CompanyName,amount#amount,SaleType#SaleType";
         this._SaleService
             .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText).then(m => {
-                
                 this.pagesRange = [];
                 this.PModel.TotalRecord = m.TotalRecord;
                 this.InvoiveList = m.DataList;

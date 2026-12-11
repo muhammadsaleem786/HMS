@@ -31,24 +31,24 @@
                 </div>
             </div>
 
-            <div class="col-sm-3">
+            <div class="col-sm-2">
                 <div class="form-group">
                     <label for="">Patient</label>
                     <input type="text" id="PatientSearchByName" (click)="LoadPatient()" class="form-control form-control-sm form-control-alternative" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.PatientName" placeholder="Search patient by mobile no." autocomplete="off">
                 </div>
             </div>
-            <!--<div class="col-sm-3">
+            <div class="col-sm-2">
                 <div class="form-group">
                     <label for="">Doctor</label>
                     <input type="text" id="DoctorSearch" (click)="LoadDoctor()" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.DoctorName" class="form-control form-control-sm form-control-alternative" placeholder="Search Doctor" autocomplete="off">
                 </div>
-            </div>-->
+            </div>
             <div class="col-sm-1">
                 <label class="opacity0">Report</label>
                 <button class="btn btn-primary" (click)="RunReport()">View</button>
             </div>
 
-            <div class="col-sm-4">
+            <div class="col-sm-3">
                 <label class="opacity0 d-block">Report</label>
                 <div class="dropdown float-right">
                     <button type="button" class="btn btn-light dropdown-toggle" data-toggle="dropdown">
@@ -72,66 +72,34 @@
                     <thead class="gray_head">
                         <tr>
                             <th>Sr.No.</th>
-                            <th>
-                                Date / Time
-                            </th>
-                            <th>Appointment Time</th>
-                            <th>
-                                Duration (Min.)
-                            </th>
+                            <th>Doctor</th>
                             <th>Patient Name</th>
-                            <th>
-                                Mr.No
-                            </th>
-                            <th>
-                                Mobile
-                            </th>
-                            <th>
-                                Location
-                            </th>
-                            <th>
-                                Doctor
-                            </th>
-                            <th>
-                                Remarks
-                            </th>
-                            <th>
-                                Missed
-                            </th>
-                            <th class="text-right">
-                                Status
-                            </th>
+                            <th>Mr.No</th>
+                            <th>Mobile</th>
+                            <th>Date / Time</th>
+                            <th>Appointment Time</th>
+                            <th>Duration (Min.)</th>
+                            <!--<th>Location</th>-->
+                            <th>Remarks</th>
+                            <th>Missed</th>
+                            <th>Total Appointment</th>
+                            <th class="text-right">Status</th>
                         </tr>
                     </thead>
                     <tbody>
                         <tr *ngFor="let app of DataList; let i = index">
                             <td>{{ i + 1 }}</td>
-                            <td>
-                                {{app.AppointmentDate|date: 'MM/dd/yyyy'}}
-                            </td>
+                            <td>{{app.Name}}</td>
+                            <td>{{app.PatientName}}</td>
+                            <td>{{app.MRNO}}</td>
+                            <td>{{app.Mobile}}</td>
+                            <td>{{app.AppointmentDate|date: 'MM/dd/yyyy'}}</td>
                             <td>{{convertTo12HourFormat(app.AppointmentTime)}}</td>
                             <td>{{app.SlotTime}}</td>
-                            <td>
-                                {{app.PatientName}}
-                            </td>
-                            <td>
-                                {{app.MRNO}}
-                            </td>
-                            <td>
-                                {{app.Mobile}}
-                            </td>
-                            <td>
-                                {{app.CompanyName}}
-                            </td>
-                            <td>
-                                {{app.Name}}
-                            </td>
-                            <td>
-                                {{app.PatientProblem}}
-                            </td>
-                            <td>
-                                {{app.Missed}}
-                            </td>
+                            <!--<td>{{app.CompanyName}}</td>-->
+                            <td>{{app.PatientProblem}}</td>
+                            <td>{{app.Missed}}</td>
+                            <th>{{app.TotalAppointments}}</th>
                             <td class="text-right">
                                 <span class="badge status_icon Cancelled">
                                     {{app.Value}}

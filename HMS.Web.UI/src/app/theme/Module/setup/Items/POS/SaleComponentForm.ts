@@ -156,6 +156,7 @@ export class SaleComponentForm {
                                     item.TypeValue = ItemObj[0].TypeValue;
                                     item.Stock = ItemObj[0].stock;
                                     item.GroupId = ItemObj[0].GroupId;
+                                    item.IsAllowNegativeStock = ItemObj[0].IsAllowNegativeStock;
                                     //item.Quantity = -item.Quantity;
                                     this.Sale_itemdynamicArray.push(item);
                                     SubAmount += item.TotalAmount;
@@ -462,6 +463,7 @@ export class SaleComponentForm {
     QuantityChange(rowno: number, Quantity: any, itemid: any) {
         if (Quantity == "")
             Quantity = 0;
+        debugger;
         var findobj = this.Sale_itemdynamicArray[rowno];
         var appendQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == itemid).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
         if (findobj.Stock < appendQty && !findobj.IsAllowNegativeStock) {

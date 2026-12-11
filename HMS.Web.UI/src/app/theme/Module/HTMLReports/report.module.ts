@@ -30,13 +30,15 @@ import { SaleByPatientRptForm } from '../../../theme/Module/HTMLReports/Inventor
 import { PurchaseRptForm } from '../../../theme/Module/HTMLReports/InventoryReport/PurchaseRptForm';
 import { ProfitLossRptForm } from '../../../theme/Module/HTMLReports/FinancialReport/ProfitLossRptForm';
 import { UserShareComponentRptForm } from '../../../theme/Module/HTMLReports/DoctorReport/UserShareComponentRptForm';
+import { MovementRptForm } from '../../../theme/Module/HTMLReports/InventoryReport/MovementRptForm';
+
 @NgModule({
     imports: [
         CommonUtilsModule, NgbModule, 
         ReportRoutingModule,
     ],
     declarations: [
-        CashFlowRptForm, MedicinewiseRptForm, OutstandingIncomeRptForm, PaymentSummaryRptForm, TreatmentwiseRptForm,
+        CashFlowRptForm, MovementRptForm, MedicinewiseRptForm, OutstandingIncomeRptForm, PaymentSummaryRptForm, TreatmentwiseRptForm,
         BirthdayComponentRptForm, DetailedPatientComponentRptForm, FollowupComponentRptForm, OutstandingComponentRptForm, PaymentComponentRptForm,
         ClinicwiseComponentRptForm, PaymentSummaryComponentRptForm, PatientWisePaymentComponentRptForm, DateWisePaymentComponentRptForm,
         UserShareComponentRptForm,ExpenseComponentRptForm,PatientDetailComponentForm, ProfitLossRptForm, CurrentStockRptForm, SaleByPatientRptForm, ProcedureComponentRptForm, FeeComponentForm, AppointmentComponentReportForm, PurchaseRptForm

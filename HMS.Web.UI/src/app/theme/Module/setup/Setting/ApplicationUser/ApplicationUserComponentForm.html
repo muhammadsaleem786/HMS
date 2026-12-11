@@ -112,15 +112,6 @@
                                                         <small *ngIf="Form1.controls.PhoneNo.hasError('required') && submitted">
                                                             This value is required.
                                                         </small>
-                                                        <small class="text-danger"
-                                                               *ngIf="Form1.controls.PhoneNo.hasError('minlength') && !Form1.controls.PhoneNo.hasError('required')">
-                                                            Mobile number must be 11 digits.
-                                                        </small>
-
-                                                        <small class="text-danger"
-                                                               *ngIf="Form1.controls.PhoneNo.hasError('maxlength') && !Form1.controls.PhoneNo.hasError('required')">
-                                                            Mobile number must be 11 digits.
-                                                        </small>
                                                     </div>
                                                 </div>
                                             </div>

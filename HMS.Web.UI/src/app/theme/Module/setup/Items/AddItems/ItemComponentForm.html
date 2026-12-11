@@ -25,8 +25,11 @@
                             </div>
                             <div class="col-8">
                                 <div class="form-group">
-                                    <i class="fa fa-plus-square pull-right" data-toggle="modal" data-target="#BrandModal" (click)="AddMasterData(BrandModal,'group')"></i>
-                                    <input type="text" id="GroupSearch" (click)="LoadGroup()" formControlName="GroupId" [(ngModel)]="model.GroupName" class="form-control form-control-sm form-control-alternative" placeholder="Search Group" autocomplete="off">
+                                    <select class="form-control form-control-sm form-control-alternative" formControlName="GroupId" [(ngModel)]="model.GroupId">
+                                        <option *ngFor="let item of GroupList" [value]="item.ID">
+                                            {{item.Value}}
+                                        </option>
+                                    </select>
                                     <small class="text-danger" *ngIf="Form1.controls.GroupId.hasError('required') && submitted">
                                         This value is required.
                                     </small>
@@ -41,8 +44,11 @@
                             </div>
                             <div class="col-8">
                                 <div class="form-group">
-                                    <i class="fa fa-plus-square pull-right" data-toggle="modal" data-target="#BrandModal" (click)="AddMasterData(BrandModal,'type')"></i>
-                                    <input type="text" id="TypeSearch" (click)="LoadType()" formControlName="ItemTypeId" [(ngModel)]="model.TypeName" class="form-control form-control-sm form-control-alternative" placeholder="Search Item Type" autocomplete="off">
+                                    <select class="form-control form-control-sm form-control-alternative" formControlName="ItemTypeId" [(ngModel)]="model.ItemTypeId"(change)="ChangeItemType($event)">
+                                        <option *ngFor="let item of TypeList" [value]="item.ID">
+                                            {{item.Value}}
+                                        </option>
+                                    </select>
                                     <small class="text-danger" *ngIf="Form1.controls.ItemTypeId.hasError('required') && submitted">
                                         This value is required.
                                     </small>
@@ -82,7 +88,11 @@
                             <div class="col-8">
                                 <div class="form-group">
                                     <i class="fa fa-plus-square pull-right" data-toggle="modal" data-target="#BrandModal" (click)="AddMasterData(BrandModal,'unit')"></i>
-                                    <input type="text" id="UnitSearch" (click)="LoadUnit()" formControlName="UnitID" [(ngModel)]="model.UnitName" class="form-control form-control-sm form-control-alternative" placeholder="Search Unit" autocomplete="off">
+                                    <select class="form-control form-control-sm form-control-alternative" formControlName="UnitID" [(ngModel)]="model.UnitID">
+                                        <option *ngFor="let item of UnitList" [value]="item.ID">
+                                            {{item.Value}}
+                                        </option>
+                                    </select>
                                     <small class="text-danger" *ngIf="Form1.controls.UnitID.hasError('required') && submitted">
                                         This value is required.
                                     </small>
@@ -98,7 +108,11 @@
                             <div class="col-8">
                                 <div class="form-group">
                                     <i class="fa fa-plus-square pull-right" data-toggle="modal" data-target="#BrandModal" (click)="AddMasterData(BrandModal,'category')"></i>
-                                    <input type="text" id="CategorySearch" (click)="LoadCategory()" formControlName="CategoryID" [(ngModel)]="model.CategoryName" class="form-control form-control-sm form-control-alternative" placeholder="Search Category" autocomplete="off">
+                                    <select class="form-control form-control-sm form-control-alternative" formControlName="CategoryID" [(ngModel)]="model.CategoryID">
+                                        <option *ngFor="let item of ItemCategoryList" [value]="item.ID">
+                                            {{item.Value}}
+                                        </option>
+                                    </select>
                                     <small class="text-danger" *ngIf="Form1.controls.CategoryID.hasError('required') && submitted">
                                         This value is required.
                                     </small>

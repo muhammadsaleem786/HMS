@@ -286,25 +286,36 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 decimal UserID = Request.LoginID();
-                var ItemInfo = _adm_itemService.Queryable().AsNoTracking()
-                    .Where(a => a.CompanyId == CompanyID && a.POSItem == true 
-                    && (a.Name.Contains(term))
-                    ||
-                     a.adm_generic.GenericName.StartsWith(term))
-                    .Select(z => new
-                {
-                    value = z.ID,
-                    label = z.Name,
-                    SalePrice = z.SalePrice,
-                    CostPrice = z.CostPrice,
-                    Type = z.ItemTypeId,
-                    TypeValue = z.sys_drop_down_value2.Value,
-                    CategoryId = z.CategoryID,
-                    stock = z.inv_stock.Any() ? z.inv_stock.Sum(a => a.Quantity) : 0,
-                    GroupId = z.GroupId,
-                    TrackInventory = z.TrackInventory,
-                    IsAllowNegativeStock = z.IsAllowNegativeStock,
-                }).OrderByDescending(x => x.stock).Take(20).ToList();
+                var ItemInfo = _adm_itemService.Queryable()
+      .AsNoTracking()
+      .Where(a =>
+          a.CompanyId == CompanyID
+          && a.POSItem == true
+          && (
+              a.Name.Contains(term)
+              || (a.adm_generic != null
+                  && a.adm_generic.GenericName.StartsWith(term))
+          )
+      )
+      .Select(z => new
+      {
+          value = z.ID,
+          label = z.Name,
+          SalePrice = z.SalePrice,
+          CostPrice = z.CostPrice,
+          Type = z.ItemTypeId,
+          TypeValue = z.sys_drop_down_value2.Value,
+          CategoryId = z.CategoryID,
+          stock = z.inv_stock.Any()
+              ? z.inv_stock.Sum(a => a.Quantity)
+              : 0,
+          GroupId = z.GroupId,
+          TrackInventory = z.TrackInventory,
+          IsAllowNegativeStock = z.IsAllowNegativeStock,
+      })
+      .OrderByDescending(x => x.stock)
+      .Take(20)
+      .ToList();
                 objResponse.ResultSet = new
                 {
                     ItemInfo = ItemInfo
@@ -436,7 +447,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 var CompanyID = Request.CompanyID();
                 var result = _service.Queryable().Where(e => e.CompanyID == CompanyID && e.ID.ToString() == Id).Include(x => x.pur_sale_dt).FirstOrDefault();
                 var IsRefund = _service.Queryable().Any(e => e.CompanyID == CompanyID && e.ReturnInvoiceId.ToString() == Id);
-                var itemids = result.pur_sale_dt.Select(a => a.ItemID).ToList();
+                var itemids = result.pur_sale_dt.Where(e => e.CompanyID == CompanyID).Select(a => a.ItemID).ToList();
                 var ItemList = _adm_itemService.Queryable().Where(a => a.CompanyId == CompanyID && (itemids.Contains(a.ID))).Include(a => a.inv_stock).Select(z => new
                 {
                     value = z.ID,
@@ -451,15 +462,15 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     GroupId = z.GroupId,
                 }).ToList();
                 var PatientInfo = _emr_patientService.Queryable().Where(a => a.CompanyId == CompanyID && a.ID == result.CustomerId)
-.Select(z => new
-{
-    value = z.ID,
-    label = z.PatientName + " " + (z.Mobile),
-    Phone = z.Mobile,
-    CNIC = z.CNIC,
-    Age = z.Age,
-    Gender = z.Gender,
-}).FirstOrDefault();
+                        .Select(z => new
+                        {
+                            value = z.ID,
+                            label = z.PatientName + " " + (z.Mobile),
+                            Phone = z.Mobile,
+                            CNIC = z.CNIC,
+                            Age = z.Age,
+                            Gender = z.Gender,
+                        }).FirstOrDefault();
                 objResponse.ResultSet = new
                 {
                     result = result,
@@ -620,8 +631,6 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             }
             return dailyDose * days;
         }
-
-
         public ResponseInfo GetById(string Id, int NextPreviousIndex)
         {
             throw new NotImplementedException();

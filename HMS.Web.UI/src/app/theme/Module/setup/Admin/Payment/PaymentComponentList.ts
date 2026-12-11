@@ -51,6 +51,7 @@ export class PaymentComponentList {
             { Name: "PhoneNo", Title: "Phone No", OrderNo: 6, SortingAllow: true, Visible: true, isDate: false, DateFormat: "" },
             { Name: "TotalUser", Title: "Total User", OrderNo: 7, SortingAllow: true, Visible: true, isDate: false, DateFormat: "" },
             { Name: "Status", Title: "Status", OrderNo: 8, SortingAllow: true, Visible: true, isDate: false, DateFormat: "" },
+            { Name: "IsExpire", Title: "Account Expire", OrderNo: 9, SortingAllow: true, Visible: true, isDate: false, DateFormat: "" },
         ];
     }
     getFilterData() {

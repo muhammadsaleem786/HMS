@@ -34,6 +34,9 @@ export class ItemComponentForm {
     public Rights: any;
     public Keywords: any[] = [];
     public InstructionsList: any[] = [];
+    public GroupList: any[] = [];
+    public TypeList: any[] = [];
+    public UnitList: any[] = [];
     public PayrollRegion: string;
     public sub: any;
     public IsEdit: boolean = false;
@@ -48,7 +51,8 @@ export class ItemComponentForm {
     public ControlRights: any; public CompanyObj: any;
     public SpecialtyList: any[] = [];
     public CategoryList: any[] = [];
-    public IsBrand: boolean= false;
+    public ItemCategoryList: any[] = [];
+    public IsBrand: boolean = false;
     public IsUnit: boolean = false;
     public IsCategory: boolean = false;
     public IsGroup: boolean = false;
@@ -90,7 +94,6 @@ export class ItemComponentForm {
                                 this.IsTrackInventory = false;
                             if (this.model.SaveStatus == 2) {
                                 this.Form1.get('ItemTypeId').disable();
-                                this.Form1.get('Name').disable();
                                 this.Form1.get('SKU').disable();
                                 this.Form1.get('UnitID').disable();
                                 this.Form1.get('CategoryID').disable();
@@ -102,7 +105,6 @@ export class ItemComponentForm {
                             } else {
                                 this.Form1.get('GroupId').enable();
                                 this.Form1.get('ItemTypeId').enable();
-                                this.Form1.get('Name').enable();
                                 this.Form1.get('SKU').enable();
                                 this.Form1.get('UnitID').enable();
                                 this.Form1.get('CategoryID').enable();
@@ -192,7 +194,7 @@ export class ItemComponentForm {
             this.Dropmodel.DropDownID = this.IsBrand ? 73 : this.IsUnit ? 57 : this.IsCategory ? 58 : this.IsGroup ? 64 : this.IsType ? 59 : 0;
             this._dropdownService.SaveOrUpdate(this.Dropmodel).then(m => {
                 var result = JSON.parse(m._body);
-                if (result.IsSuccess) {                   
+                if (result.IsSuccess) {
                     if (this.IsBrand) {
                         this.model.BrandId = result.ResultSet.ID;
                         this.model.BrandName = result.ResultSet.Value;
@@ -294,12 +296,12 @@ export class ItemComponentForm {
         });
     }
     ChangeItemType(evt: any) {
-        if (this.model.ItemTypeId != null && this.model.ItemTypeId != undefined) {
-
-            if (this.model.ItemTypeId.toString() === "2")
-                $("#IsTrack").attr("disabled", "disabled");
-            else
-                $("#IsTrack").removeAttr("disabled");
+        const itemTypeId = evt.target.value;
+        if (itemTypeId === "2") {
+            $("#IsTrack").prop("disabled", true);
+        }
+        else {
+            $("#IsTrack").prop("disabled", false);
         }
     }
     LoadBrand() {
@@ -374,102 +376,6 @@ export class ItemComponentForm {
             }
         });
     }
-    LoadUnit() {
-        $("#UnitSearch").autocomplete({
-            source: (request, response) => {
-                this.loader.ShowLoader();
-                this._ItemService.UnitSearch(request.term).then(m => {
-
-                    if (m.ResultSet.result.length == 0)
-                        $("#UnitSearch").val('');
-                    if (m.ResultSet.result.length != 0)
-                        response(m.ResultSet.result);
-                    this.loader.HideLoader();
-                });
-            },
-            minLength: 1,
-            select: (event, ui) => {
-                this.model.UnitID = ui.item.value;
-                this.model.UnitName = ui.item.label;
-
-                return ui.item.label;
-            }
-        });
-    }
-    LoadType() {
-        $("#TypeSearch").autocomplete({
-            source: (request, response) => {
-                this.loader.ShowLoader();
-                this._ItemService.ItemTypeSearch(request.term).then(m => {
-
-                    if (m.ResultSet.result.length == 0)
-                        $("#TypeSearch").val('');
-                    if (m.ResultSet.result.length != 0)
-                        response(m.ResultSet.result);
-                    this.loader.HideLoader();
-                });
-            },
-            minLength: 3,
-            focus: (event, ui) => {
-                event.preventDefault();
-                $('#TypeSearch').val(ui.item.label);
-            },
-            select: (event, ui) => {
-                this.model.ItemTypeId = ui.item.value;
-                this.model.TypeName = ui.item.label;
-
-                return ui.item.label;
-            }
-        });
-    }
-    LoadGroup() {
-        $("#GroupSearch").autocomplete({
-            source: (request, response) => {
-                this.loader.ShowLoader();
-                this._ItemService.GroupSearch(request.term).then(m => {
-
-                    if (m.ResultSet.result.length == 0)
-                        $("#GroupSearch").val('');
-                    if (m.ResultSet.result.length != 0)
-                        response(m.ResultSet.result);
-                    this.loader.HideLoader();
-                });
-            },
-            minLength: 2,
-            select: (event, ui) => {
-                this.model.GroupId = ui.item.value;
-                this.model.GroupName = ui.item.label;
-
-                return ui.item.label;
-            }
-        });
-    }
-    LoadCategory() {
-        $("#CategorySearch").autocomplete({
-            source: (request, response) => {
-                this.loader.ShowLoader();
-                this._ItemService.CategorySearch(request.term).then(m => {
-
-                    if (m.ResultSet.result.length == 0)
-                        $("#CategorySearch").val('');
-                    if (m.ResultSet.result.length != 0)
-                        response(m.ResultSet.result);
-                    this.loader.HideLoader();
-                });
-            },
-            minLength: 3,
-            focus: (event, ui) => {
-                event.preventDefault();
-                $('#CategorySearch').val(ui.item.label);
-            },
-            select: (event, ui) => {
-                this.model.CategoryID = ui.item.value;
-                this.model.CategoryName = ui.item.label;
-
-                return ui.item.label;
-            }
-        });
-    }
     LoadDropDown() {
         this.loader.ShowLoader();
         this._ItemService.FormLoad().then(m => {
@@ -477,6 +383,10 @@ export class ItemComponentForm {
                 this.InstructionsList = m.ResultSet.InstructionList;
                 this.SpecialtyList = m.ResultSet.Dropdown.filter(a => a.DropDownID == 24);
                 this.CategoryList = m.ResultSet.Dropdown.filter(a => a.DropDownID == 67);
+                this.ItemCategoryList = m.ResultSet.Dropdown.filter(a => a.DropDownID == 58);
+                this.GroupList = m.ResultSet.Dropdown.filter(a => a.DropDownID == 64);
+                this.TypeList = m.ResultSet.Dropdown.filter(a => a.DropDownID == 59);
+                this.UnitList = m.ResultSet.Dropdown.filter(a => a.DropDownID == 57);
                 if (this.IsEdit == false)
                     this.model.ItemTypeId = 1;
                 this.loader.HideLoader();
@@ -485,10 +395,6 @@ export class ItemComponentForm {
         });
     }
     initAllAutocomplete() {
-        this.LoadGroup();
-        this.LoadType();
-        this.LoadUnit();
-        this.LoadCategory();
         this.LoadVendor();
         this.LoadBrand();
         this.LoadFormulation();

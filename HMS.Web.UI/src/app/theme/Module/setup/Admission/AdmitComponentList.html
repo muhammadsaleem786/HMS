@@ -293,22 +293,33 @@
 <!-- -----------------   Reprot Modal --------- -->
 <ng-template #ReportModal let-modal>
     <form [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdateDischarge(Form1.valid)">
-        <div class="modal-body Invoice_Template simple_format DetailReportModal" id="printReport-section"
-             style="font-family: Arial, Helvetica, sans-serif; font-size: 12px; color: #000; background: #fff; width: 100%; box-sizing: border-box; line-height: 1.35; -webkit-print-color-adjust: exact; print-color-adjust: exact;">
+        <div class="modal-body Invoice_Template simple_format DetailReportModal"
+             id="printReport-section"
+             style="font-family: Arial, Helvetica, sans-serif;
+            font-size: 12px;
+            color: #000;
+            background: #fff;
+            width: 100% !important;
+            max-width: none !important;
+            min-width: 0 !important;
+            box-sizing: border-box;
+            padding: 0;
+            margin: 0;
+            line-height: 1.35;
+            -webkit-print-color-adjust: exact;
+            print-color-adjust: exact;">
             <style>
                 @page {
                     size: A4 portrait;
                     margin: 5mm 6mm;
                 }
-
                 body {
                     margin: 0;
                     font-size: 12px;
                     font-family: Arial, Helvetica, sans-serif;
                 }
             </style>
-            <div *ngIf="InvoiceCompanyInfo.DepartmentType != 'Emergency'" class="ReportPAge1" style="width: 100%; box-sizing: border-box; padding: 0;">
-
+            <div *ngIf="InvoiceCompanyInfo.DepartmentType != 'Emergency'" class="ReportPAge1" style="page-break-inside: auto; break-inside: auto;">
                 <div style="display: flex; width: 100%; box-sizing: border-box; align-items: center; margin-bottom: 6px;">
                     <div style="width: 41.66%; box-sizing: border-box; padding: 0 6px;">
                         <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
@@ -543,9 +554,11 @@
                     </div>
                 </div>
             </div>
-            <div style="display: block; height: 0; margin: 0; padding: 0; border: 0; line-height: 0; font-size: 0; page-break-after: always; break-after: page;"></div>
-
-            <div *ngIf="InvoiceCompanyInfo.DepartmentType !== 'Short Stay' && InvoiceCompanyInfo.DepartmentType !== 'Emergency'" class="ReportPage2" style="width: 100%; box-sizing: border-box; padding: 0;">
+            <div *ngIf="InvoiceCompanyInfo.DepartmentType !== 'Short Stay' &&
+            InvoiceCompanyInfo.DepartmentType !== 'Emergency'"
+                 style=" display: block !important; height: 0 !important; page-break-after: always !important; break-after: page !important;">
+            </div>
+            <div *ngIf="InvoiceCompanyInfo.DepartmentType !== 'Short Stay' && InvoiceCompanyInfo.DepartmentType !== 'Emergency'" class="ReportPage2" style="page-break-inside: auto; break-inside: auto;">
                 <div style="display: flex; width: 100%; box-sizing: border-box; align-items: center; margin: 0 0 6px 0;">
                     <div style="width: 41.66%; box-sizing: border-box; padding: 0 6px;">
                         <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
@@ -713,10 +726,11 @@
                     </div>
                 </div>
             </div>
-            <div style="display: block; height: 0; margin: 0; padding: 0; border: 0; line-height: 0; font-size: 0; page-break-after: always; break-after: page;"></div>
-
+            <div *ngIf="InvoiceCompanyInfo.DepartmentType == 'Emergency'"
+                 style="height: 1px; page-break-before: always; break-before: page;">
+            </div>
             <!-- PAGE 3: Emergency / ER Patient Slip matching the provided design -->
-            <div *ngIf="InvoiceCompanyInfo.DepartmentType == 'Emergency'" class="ReportPage3" style="width: 100%; box-sizing: border-box; padding: 0;">
+            <div *ngIf="InvoiceCompanyInfo.DepartmentType == 'Emergency'" class="ReportPage3" style="width: 100% !important; max-width: none !important; min-width: 0 !important; box-sizing: border-box; padding: 0; margin: 0;">
                 <div style="display: flex; width: 100%; box-sizing: border-box; align-items: center; margin: 0 0 6px 0;">
                     <div style="width: 41.66%; box-sizing: border-box; padding: 0 6px;">
                         <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">

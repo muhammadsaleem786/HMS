@@ -153,7 +153,7 @@ namespace HMS.Repository.Repositories.Admin
                     filteredData = filteredData.OrderBy(orderingFunction);
 
                 objResult.TotalRecord = filteredData.Count();
-
+                var cutoffDate = DateTime.Today.AddDays(1);
                 if (IgnorePaging)
                 {
                     objResult.DataList = filteredData
@@ -171,6 +171,7 @@ namespace HMS.Repository.Repositories.Admin
                             TotalUser=s.TotalUser,
                             Status = s.IsActivated == true ? "Active" : "InActive",
                             ClinicName = s.adm_user_company.Select(x => x.adm_company).FirstOrDefault().CompanyName,
+                            IsExpire = s.ExpiryDate != null && DbFunctions.TruncateTime(s.ExpiryDate) <= cutoffDate
                         }).OrderByDescending(a => a.ID).ToList<object>();
                 }
                 else
@@ -191,6 +192,7 @@ namespace HMS.Repository.Repositories.Admin
                            TotalUser = s.TotalUser,
                            Status = s.IsActivated == true ? "Active" : "InActive",
                            ClinicName = s.adm_user_company.Select(x => x.adm_company).FirstOrDefault().CompanyName,
+                           IsExpire = s.ExpiryDate != null && DbFunctions.TruncateTime(s.ExpiryDate) <= cutoffDate
                        }).OrderByDescending(a => a.ID).ToList<object>();
                 }
             }

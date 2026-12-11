@@ -30,13 +30,13 @@ namespace HMS.Repository.Repositories.Items
                     DisplayNo = PFilter.VisibleColumnInfoList.IndexOf("Invoiceno") > -1;
                     DisplayReference = PFilter.VisibleColumnInfoList.IndexOf("amount") > -1;
                     DisplayDate = PFilter.VisibleColumnInfoList.IndexOf("date") > -1;
-                    DisplayCompanyName = PFilter.VisibleColumnInfoList.IndexOf("CompanyName") > -1;
+                    DisplayCompanyName = PFilter.VisibleColumnInfoList.IndexOf("CustomerName") > -1;
                     DisplayItemName = true;
                     predicate = (c => c.CompanyID == CompanyID &&
                      (DisplayNo && (c.ID.ToString()).Contains(PFilter.SearchText.ToLower()) ||
                         (DisplayReference && (c.Total.ToString()).ToLower().Contains(PFilter.SearchText.ToLower()) ||
                         (DisplayDate && (c.Date.ToString()).Contains(PFilter.SearchText.ToLower()) ||
-                       (DisplayCompanyName && (c.adm_company.CompanyName.ToString()).Contains(PFilter.SearchText.ToLower()) ||
+                       (DisplayCompanyName && (c.emr_patient_mf.PatientName.ToString()).Contains(PFilter.SearchText.ToLower()) ||
                        (DisplayItemName && c.pur_sale_dt.AsEnumerable().Any(a => a.adm_item.Name.ToLower().Contains(PFilter.SearchText.ToLower()
                     ))))))));
                 }
@@ -46,12 +46,12 @@ namespace HMS.Repository.Repositories.Items
                 OrderByNo = PFilter.OrderBy.IndexOf("Invoiceno") > -1;
                 OrderByReference = PFilter.OrderBy.IndexOf("amount") > -1;
                 OrderByDate = PFilter.OrderBy.IndexOf("date") > -1;
-                OrderByCompanyName = PFilter.OrderBy.IndexOf("CompanyName") > -1;
+                OrderByCompanyName = PFilter.OrderBy.IndexOf("CustomerName") > -1;
                 Expression<Func<pur_sale_mf, string>> orderingFunction = (c =>
                                                              OrderByNo ? c.ID.ToString() :
                                                              OrderByReference ? c.Total.ToString() :
                                                              OrderByDate ? c.Date.ToString() :
-                                                             OrderByCompanyName ? c.adm_company.CompanyName.ToString() : ""
+                                                             OrderByCompanyName ? c.emr_patient_mf.PatientName.ToString() : ""
                                                                );
 
 

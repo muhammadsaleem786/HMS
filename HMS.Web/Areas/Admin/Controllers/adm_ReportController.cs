@@ -80,18 +80,25 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 try
                 {
                     decimal CompanyID = Request.CompanyID();
-
                     DataAccessManager dataAccessManager = new DataAccessManager();
                     DateTime fDate = Convert.ToDateTime(model.FromDate);
                     DateTime TDate = Convert.ToDateTime(model.ToDate);
                     string query = "";
-                    if (model.PatientId != null)
+                    if (model.DoctorId != null && model.PatientId != null)
                     {
-                        query = "select mf.AppointmentDate,mf.AppointmentTime,comp.CompanyName,u.Name,pat.PatientName,pat.Mobile,pat.MRNO, mf.PatientProblem,val.Value,DATEPART(minute,u.SlotTime)SlotTime,(case when val.Value='Missed' then 1 else 0 end)Missed from emr_appointment_mf mf inner join sys_drop_down_value val on val.ID = mf.StatusId and val.DropDownID=1 inner join adm_company comp on comp.ID = mf.CompanyId inner join adm_user_mf u on u.ID = mf.DoctorId inner join emr_patient_mf pat on pat.ID=mf.PatientId and pat.CompanyId=mf.CompanyId where mf.CompanyId ='" + CompanyID + "' and cast(mf.AppointmentDate as date) > '" + fDate.Date + "' and cast(mf.AppointmentDate as date)< '" + TDate.Date + "'and (mf.PatientId = '" + model.PatientId + "') order by mf.AppointmentDate desc";
+                        query = "select mf.AppointmentDate,mf.AppointmentTime,comp.CompanyName,u.Name,pat.PatientName,pat.Mobile,pat.MRNO, mf.PatientProblem,val.Value, COUNT(mf.ID) OVER (PARTITION BY mf.PatientId) AS TotalAppointments,DATEPART(minute,u.SlotTime)SlotTime,(case when val.Value='Missed' then 1 else 0 end)Missed from emr_appointment_mf mf inner join sys_drop_down_value val on val.ID = mf.StatusId and val.DropDownID=1 inner join adm_company comp on comp.ID = mf.CompanyId inner join adm_user_mf u on u.ID = mf.DoctorId inner join emr_patient_mf pat on pat.ID=mf.PatientId and pat.CompanyId=mf.CompanyId where mf.CompanyId ='" + CompanyID + "' and cast(mf.AppointmentDate as date) > '" + fDate.Date + "' and cast(mf.AppointmentDate as date)< '" + TDate.Date + "'and (mf.PatientId = '" + model.PatientId + "') and (mf.DoctorId = '" + model.DoctorId + "') order by mf.AppointmentDate desc";
+                    }
+                    else if (model.PatientId != null)
+                    {
+                        query = "select mf.AppointmentDate,mf.AppointmentTime,comp.CompanyName,u.Name,pat.PatientName,pat.Mobile,pat.MRNO, mf.PatientProblem,val.Value, COUNT(mf.ID) OVER (PARTITION BY mf.PatientId) AS TotalAppointments,DATEPART(minute,u.SlotTime)SlotTime,(case when val.Value='Missed' then 1 else 0 end)Missed from emr_appointment_mf mf inner join sys_drop_down_value val on val.ID = mf.StatusId and val.DropDownID=1 inner join adm_company comp on comp.ID = mf.CompanyId inner join adm_user_mf u on u.ID = mf.DoctorId inner join emr_patient_mf pat on pat.ID=mf.PatientId and pat.CompanyId=mf.CompanyId where mf.CompanyId ='" + CompanyID + "' and cast(mf.AppointmentDate as date) > '" + fDate.Date + "' and cast(mf.AppointmentDate as date)< '" + TDate.Date + "'and (mf.PatientId = '" + model.PatientId + "') order by mf.AppointmentDate desc";
+                    }
+                    else if (model.DoctorId != null)
+                    {
+                        query = "select mf.AppointmentDate,mf.AppointmentTime,comp.CompanyName,u.Name,pat.PatientName,pat.Mobile,pat.MRNO, mf.PatientProblem,val.Value, COUNT(mf.ID) OVER (PARTITION BY mf.PatientId) AS TotalAppointments,DATEPART(minute,u.SlotTime)SlotTime,(case when val.Value='Missed' then 1 else 0 end)Missed from emr_appointment_mf mf inner join sys_drop_down_value val on val.ID = mf.StatusId and val.DropDownID=1 inner join adm_company comp on comp.ID = mf.CompanyId inner join adm_user_mf u on u.ID = mf.DoctorId inner join emr_patient_mf pat on pat.ID=mf.PatientId and pat.CompanyId=mf.CompanyId where mf.CompanyId ='" + CompanyID + "' and cast(mf.AppointmentDate as date) > '" + fDate.Date + "' and cast(mf.AppointmentDate as date)< '" + TDate.Date + "'and (mf.DoctorId = '" + model.DoctorId + "') order by mf.AppointmentDate desc";
                     }
                     else
                     {
-                        query = "select mf.AppointmentDate,mf.AppointmentTime,comp.CompanyName,u.Name,pat.PatientName,pat.Mobile,pat.MRNO,mf.PatientProblem,val.Value,DATEPART(minute,u.SlotTime)SlotTime,(case when val.Value='Missed' then 1 else 0 end)Missed from emr_appointment_mf mf inner join sys_drop_down_value val on val.ID = mf.StatusId and val.DropDownID=1 inner join adm_company comp on comp.ID = mf.CompanyId inner join adm_user_mf u on u.ID = mf.DoctorId inner join emr_patient_mf pat on pat.ID=mf.PatientId and pat.CompanyId=mf.CompanyId where mf.CompanyId ='" + CompanyID + "' and cast(mf.AppointmentDate as date) > '" + fDate.Date + "' and cast(mf.AppointmentDate as date)< '" + TDate.Date + "' order by mf.AppointmentDate desc";
+                        query = "select mf.AppointmentDate,mf.AppointmentTime,comp.CompanyName,u.Name,pat.PatientName,pat.Mobile,pat.MRNO,mf.PatientProblem,val.Value, COUNT(mf.ID) OVER (PARTITION BY mf.PatientId) AS TotalAppointments,DATEPART(minute,u.SlotTime)SlotTime,(case when val.Value='Missed' then 1 else 0 end)Missed from emr_appointment_mf mf inner join sys_drop_down_value val on val.ID = mf.StatusId and val.DropDownID=1 inner join adm_company comp on comp.ID = mf.CompanyId inner join adm_user_mf u on u.ID = mf.DoctorId inner join emr_patient_mf pat on pat.ID=mf.PatientId and pat.CompanyId=mf.CompanyId where mf.CompanyId ='" + CompanyID + "' and cast(mf.AppointmentDate as date) > '" + fDate.Date + "' and cast(mf.AppointmentDate as date)< '" + TDate.Date + "' order by mf.AppointmentDate desc";
                     }
                     DataTable dt = dataAccessManager.GetDataTable(query);
 
@@ -326,6 +333,46 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     ht.Add("@CompanyId", CompanyID);
                     ht.Add("@UserId", userid);
                     var result = dataAccessManager.GetDataSet("SP_CurrentStock_Rpt", ht);
+                    objResponse.IsSuccess = true;
+                    objResponse.ResultSet = new
+                    {
+                        FeeList = result,
+                    };
+                }
+                catch (Exception ex)
+                {
+                    objResponse.IsSuccess = false;
+                    objResponse.ErrorMessage = ex.Message;
+                    Logger.Trace.Error(ex);
+                }
+                return objResponse;
+            }
+        }
+        [HttpPost]
+        [ActionName("MovementRpt")]
+        public ResponseInfo MovementRpt(ReportModel model)
+        {
+            {
+                var objResponse = new ResponseInfo();
+                try
+                {
+                    decimal CompanyID = Request.CompanyID();
+                    int userid = Convert.ToInt32(Request.LoginID());
+                    DataAccessManager dataAccessManager = new DataAccessManager();
+                    var ht = new Hashtable();
+                    if (model.ProcedureId != null && model.ProcedureId != 0)
+                    {
+                        ht.Add("@VendorId", model.ProcedureId);
+                    }
+                    else
+                    {
+                        ht.Add("@VendorId", DBNull.Value);
+                    }
+                    ht.Add("@CompanyId", CompanyID);
+                    ht.Add("@UserId", userid);
+                    ht.Add("@FromeDate", Convert.ToDateTime(model.FromDate));
+                    ht.Add("@ToDate", Convert.ToDateTime(model.ToDate));
+                    var result = dataAccessManager.GetDataSet("SP_Movement_Rpt", ht);
                     objResponse.IsSuccess = true;
                     objResponse.ResultSet = new
                     {

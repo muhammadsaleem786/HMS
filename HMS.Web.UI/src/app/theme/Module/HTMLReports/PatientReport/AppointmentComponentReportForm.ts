@@ -106,6 +106,8 @@ export class AppointmentComponentReportForm implements OnInit {
         this.loader.ShowLoader();
         if (this.model.PatientName == null || this.model.PatientName == "")
             this.model.PatientId = null;
+        if (this.model.DoctorId == null || this.model.DoctorName == "")
+            this.model.DoctorId = null;
         this.reportservice.AppointmentRpt(this.model).then(m => {
             var result = JSON.parse(m._body);
             if (result.IsSuccess) {

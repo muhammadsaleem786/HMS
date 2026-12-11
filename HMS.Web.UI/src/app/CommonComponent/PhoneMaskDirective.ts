@@ -21,42 +21,31 @@ export class PhoneMaskDirective {
     }
 
     applyMask(event, backspace) {
+        debugger;
         if (event) {
-            let x = event.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,5})/);
-            let value = !x[1] ? x[1] : '' + x[1] + '' + x[2] + (x[3] ? '' + x[3] : '')
+            const hasPlus = String(event).trim().startsWith('+');
+            const digitsOnly = String(event).replace(/\D/g, '');
+            const maxDigits = hasPlus ? 15 : 11;
+            const x = digitsOnly.substring(0, maxDigits).match(/(\d{0,3})(\d{0,3})(\d{0,9})/);
+            const digitsPart = !x || !x[1] ? '' : '' + x[1] + (x[2] || '') + (x[3] || '');
+            const value = (hasPlus ? '+' : '') + digitsPart;
+
             this.ngControl.valueAccessor.writeValue(value);
+
+            // Validate Pakistani (03xx / +923xx / 923xx) or international (+CC...) phone numbers
+            const phoneRegex = /^(?:(?:\+|00)?92|0)3\d{9}$|^\+[1-9]\d{6,14}$/;
+            const cleaned = String(value).replace(/[\s\-()]/g, '');
+            const control = this.ngControl && this.ngControl.control;
+
+            if (control) {
+                const currentErrors = control.errors || {};
+                if (phoneRegex.test(cleaned)) {
+                    const { invalidPhone, ...remainingErrors } = currentErrors;
+                    control.setErrors(Object.keys(remainingErrors).length ? remainingErrors : null);
+                } else {
+                    control.setErrors({ ...currentErrors, invalidPhone: true });
+                }
+            }
         }
     }
-
-    //onInputChange(event, backspace) {
-      
-        //if (event.target && event.target.value) {
-        //    let x = event.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,5})/);
-        //    let value = !x[1] ? x[1] : '' + x[1] + '' + x[2] + (x[3] ? '' + x[3] : '')
-        //    this.ngControl.valueAccessor.writeValue(value);
-        //}
-       // var x = event.replace(/\D/g, '').match(/(\d{0,3})(\d{0,3})(\d{0,4})/);
-       //let value = !x[2] ? x[1] : '(' + x[1] + ') ' + x[2] + (x[3] ? '-' + x[3] : '');
-
-       // this.ngControl.valueAccessor.writeValue(value);
-        
-
-        //let newVal = event.replace(/\D/g, '');
-        //if (backspace && newVal.length <= 6) {
-        //    newVal = newVal.substring(0, newVal.length - 1);
-        //}
-        //if (newVal.length === 0) {
-        //    newVal = '';
-        //} else if (newVal.length <= 3) {
-        //    newVal = newVal.replace(/^(\d{0,3})/, '($1)');
-        //} else if (newVal.length <= 6) {
-        //    newVal = newVal.replace(/^(\d{0,3})(\d{0,3})/, '($1) ($2)');
-        //} else if (newVal.length <= 10) {
-        //    newVal = newVal.replace(/^(\d{0,3})(\d{0,3})(\d{0,4})/, '($1) ($2)-$3');
-        //} else {
-        //    newVal = newVal.substring(0, 10);
-        //    newVal = newVal.replace(/^(\d{0,3})(\d{0,3})(\d{0,4})/, '($1) ($2)-$3');
-        //}
-        //this.ngControl.valueAccessor.writeValue(newVal);
-    //}
 }

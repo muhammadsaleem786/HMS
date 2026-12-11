@@ -6,8 +6,7 @@
                     <h3 class="page-heading mt-d-inline-block">
                         Reports
                     </h3>
-                </div>
-               
+                </div>               
             </div>            
         </div>
         <div class="col-sm-4 text-right flex-row flex-end">          
@@ -229,6 +228,14 @@
                                         <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
                                         <span class="title">
                                             Purchase Report
+                                        </span>
+                                    </a>
+                                </div>
+                                <div class="col-sm-3" *ngIf="Rights.indexOf(131)>-1">
+                                    <a class="report_block" routerLink="/home/MoveRpt">
+                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
+                                        <span class="title">
+                                            Article Movement Report
                                         </span>
                                     </a>
                                 </div>

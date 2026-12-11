@@ -8,6 +8,7 @@ export class ReportService {
     private urlToApiPatient = GlobalVariable.BASE_Api_URL + "/api/Appointment/emr_patient"
     private urlToApiservice = GlobalVariable.BASE_Api_URL + "/api/Appointment/emr_service_mf"
     private urlToApisale = GlobalVariable.BASE_Api_URL + "/api/Admin/pur_sale_mf"
+    private urlToApiItem = GlobalVariable.BASE_Api_URL + "/api/Admin/adm_item"
     constructor(private http: HttpService) { }   
     FormLoad(): Promise<any> {
         return this.http.Get(this.urlToApi + '/Load', {}).then(e => e);
@@ -21,6 +22,10 @@ export class ReportService {
             return e;
         });
 
+    }
+    VendorSearch(term: string): Promise<any> {
+        var data = { 'term': term };
+        return this.http.Get(this.urlToApiItem + '/VendorSearch', data).then(e => e);
     }
     StockGroupSearch(term: string): Promise<any> {
         var data = { 'term': term };
@@ -66,7 +71,10 @@ export class ReportService {
     } 
     CurrentStockRpt(entity: ReportModel): Promise<any> {
         return this.http.Post(this.urlToApi + '/CurrentStockRpt', entity).then(e => e);
-    } 
+    }
+    MovementRpt(entity: ReportModel): Promise<any> {
+        return this.http.Post(this.urlToApi + '/MovementRpt', entity).then(e => e);
+    }
     PatientDetailRpt(entity: ReportModel): Promise<any> {
         return this.http.Post(this.urlToApi + '/PatientDetailRpt', entity).then(e => e);
     } 

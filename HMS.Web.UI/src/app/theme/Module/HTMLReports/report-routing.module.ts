@@ -25,6 +25,7 @@ import { SaleByPatientRptForm } from '../../../theme/Module/HTMLReports/Inventor
 import { PurchaseRptForm } from '../../../theme/Module/HTMLReports/InventoryReport/PurchaseRptForm';
 import { ProfitLossRptForm } from '../../../theme/Module/HTMLReports/FinancialReport/ProfitLossRptForm';
 import { UserShareComponentRptForm } from '../../../theme/Module/HTMLReports/DoctorReport/UserShareComponentRptForm';
+import { MovementRptForm } from '../../../theme/Module/HTMLReports/InventoryReport/MovementRptForm';
 const routes: Routes = [
     {
         'path': '',
@@ -54,7 +55,7 @@ const routes: Routes = [
             { path: 'DocPaymentRpt', component: PatientWisePaymentComponentRptForm, canActivate: [AuthGuard] },
             { path: 'DocExpenseRpt', component: ExpenseComponentRptForm, canActivate: [AuthGuard] },
             { path: 'UserShareRpt', component: UserShareComponentRptForm, canActivate: [AuthGuard] },
-              
+            { path: 'MoveRpt', component: MovementRptForm, canActivate: [AuthGuard] },
         ]
     }
 ];

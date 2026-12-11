@@ -45,6 +45,7 @@
                     <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
                         <thead class="grid-header">
                             <tr>
+                                <th>Customer</th>
                                 <th>Date </th>
                                 <th> Invoice No </th>
                                 <th>Type</th>
@@ -54,9 +55,10 @@
                         </thead>
                         <tbody>
                             <tr *ngFor="let item of InvoiveList" index as i (click)="AddRecord(item.ID)">
+                                <td>{{item.CustomerName}}</td>
                                 <td>
                                     {{item.date |date: 'dd/MM/yyyy'}}
-                                </td>
+                                </td>                                
                                 <td>
                                     {{item.Invoiceno}}
                                 </td>

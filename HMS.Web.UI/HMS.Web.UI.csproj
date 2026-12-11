@@ -170,6 +170,7 @@
     <Content Include="src\app\theme\Module\HTMLReports\FinancialReport\MedicinewiseRptForm.html" />
     <Content Include="src\app\theme\Module\HTMLReports\FinancialReport\CashFlowRptForm.html" />
     <Content Include="src\app\theme\Module\HTMLReports\FinancialReport\PaymentSummaryRptForm.html" />
+    <Content Include="src\app\theme\Module\HTMLReports\InventoryReport\MovementRptForm.html" />
     <Content Include="src\app\theme\Module\HTMLReports\InventoryReport\PurchaseRptForm.html" />
     <Content Include="src\app\theme\Module\HTMLReports\InventoryReport\SaleByPatientRptForm.html" />
     <Content Include="src\app\theme\Module\HTMLReports\InventoryReport\CurrentStockRptForm.html" />
@@ -414,6 +415,7 @@
     <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\DoctorReport\ExpenseComponentRptForm.ts" />
     <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\DoctorReport\UserShareComponentRptForm.ts" />
     <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\FinancialReport\ProfitLossRptForm.ts" />
+    <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\InventoryReport\MovementRptForm.ts" />
     <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\InventoryReport\PurchaseRptForm.ts" />
     <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\InventoryReport\SaleByPatientRptForm.ts" />
     <TypeScriptCompile Include="src\app\theme\Module\HTMLReports\InventoryReport\CurrentStockRptForm.ts" />

@@ -87,7 +87,7 @@ export class AdmitComponentForm implements OnInit {
             DOB: [''],
             Age: [''],
             Email: [''],
-            Mobile: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.NumberPattern), Validators.minLength(11), Validators.maxLength(11)]],
+            Mobile: ['', [Validators.required]],
             ContactNo: [''],
             CNIC: [''],
             Image: [''],
@@ -281,7 +281,7 @@ export class AdmitComponentForm implements OnInit {
         }
         this.submitted = true; // set form submit to true
         if (isValid) {
-            this.submitted = false;           
+            this.submitted = false;
             this.loader.ShowLoader();
             if (this.modelAdmission.AdmissionTime == undefined)
                 this.modelAdmission.AdmissionTime = $('#basicExample').val().toString();

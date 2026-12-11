@@ -58,6 +58,7 @@ export class AdmitComponentList {
     public valueForUser: any;
     @ViewChild("AllotNo") AllotNo: TemplateRef<any>;
     @ViewChild("InvoiceModal") InvModal: TemplateRef<any>;
+    @ViewChild("ReportModal") ReportModal: TemplateRef<any>;
     openInvoiceModal(InvoiceModal: any, id: any, patientid: any) {
         this.loader.ShowLoader();
         this._BillingService.GetBillByAdmissionId(id, patientid).then(m => {
@@ -443,6 +444,7 @@ export class AdmitComponentList {
                 localStorage.removeItem("AdmissionId");
                 var result = JSON.parse(m._body);
                 if (result.IsSuccess) {
+                    this.modalService.dismissAll(this.ReportModal);
                     this.toastr.Success(result.Message);
                     this.loader.HideLoader();
                 }

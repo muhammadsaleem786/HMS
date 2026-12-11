@@ -361,7 +361,7 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
             DOB: [''],
             Age: ['', [Validators.required]],
             Email: [''],
-            Mobile: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.NumberPattern), Validators.minLength(11), Validators.maxLength(11)]],
+            Mobile: ['', [Validators.required]],
             CNIC: [''],
             Image: [''],
             Notes: [''],

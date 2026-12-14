@@ -14,7 +14,8 @@ namespace HMS.Web.API.Common
         {
             try
             {
-                return ConfigurationManager.AppSettings["ApiTempUrl"].ToString() + (WithName ? DateTime.Now.ToString("yyyyMMddHHmmsss"):"");
+                // Export files are served by an anonymous download endpoint, so the name must not be guessable.
+                return ConfigurationManager.AppSettings["ApiTempUrl"].ToString() + (WithName ? DateTime.Now.ToString("yyyyMMddHHmmss") + "_" + Guid.NewGuid().ToString("N") : "");
             }
             catch (Exception ex)
             {

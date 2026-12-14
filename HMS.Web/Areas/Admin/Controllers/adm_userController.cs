@@ -432,6 +432,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
         }
         [HttpGet]
         [ActionName("PaymentPagination")]
+        [SuperAdminOnly]
         public PaginationResult PaymentPagination(int CurrentPageNo, int RecordPerPage, string VisibleColumnInfo, string SortName, string SortOrder, string SearchText, string FilterID, bool IgnorePaging = false)
         {
             var objResult = new PaginationResult();
@@ -449,6 +450,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
 
         [HttpGet]
         [ActionName("SubscriberPagination")]
+        [SuperAdminOnly]
         public PaginationResult SubscriberPagination(int CurrentPageNo, int RecordPerPage, string VisibleColumnInfo, string SortName, string SortOrder, string SearchText, bool IgnorePaging = false)
         {
             var objResult = new PaginationResult();
@@ -609,6 +611,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
         [HttpPut]
         [HttpGet]
         [ActionName("UpdatePaymnt")]
+        [SuperAdminOnly]
         public async Task<ResponseInfo> UpdatePaymnt(adm_user_mf Model)
         {
             var objResponse = new ResponseInfo();

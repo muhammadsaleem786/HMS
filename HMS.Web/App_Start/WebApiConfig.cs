@@ -14,6 +14,7 @@ namespace HMS.Web.API
 
             // Web API configuration and services
             config.Filters.Add(new AuthorizeAttribute());
+            config.Filters.Add(new Filters.TenantHeaderValidationAttribute());
 
             // Web API routes
             config.MapHttpAttributeRoutes();

@@ -914,6 +914,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                          e.CompanyId,
                          e.Name,
                          e.SKU,
+                         e.Barcode,
                          e.Image,
                          e.UnitDropDownID,
                          e.UnitID,

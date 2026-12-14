@@ -1,7 +1,6 @@
-﻿import { Component, OnInit } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { UserRoleService } from './UserRoleService';
-import { UserRoleModel } from './UserRoleModel';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';

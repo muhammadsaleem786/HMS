@@ -1,5 +1,5 @@
-import { Injectable, Input, Output } from '@angular/core';
-import { Http, Headers, Response, RequestOptions, ResponseContentType } from '@angular/http';
+import { Injectable } from '@angular/core';
+import { Http, Headers } from '@angular/http';
 import { GlobalVariable } from '../AngularConfig/global';
 import { EncryptionService } from './encryption.service';
 import { Observable } from 'rxjs';

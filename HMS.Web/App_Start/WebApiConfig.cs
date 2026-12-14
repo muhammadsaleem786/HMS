@@ -16,6 +16,9 @@ namespace HMS.Web.API
             config.Filters.Add(new AuthorizeAttribute());
             config.Filters.Add(new Filters.TenantHeaderValidationAttribute());
 
+            // gzip/deflate JSON responses for clients that accept it
+            config.MessageHandlers.Add(new Filters.CompressionHandler());
+
             // Web API routes
             config.MapHttpAttributeRoutes();
 

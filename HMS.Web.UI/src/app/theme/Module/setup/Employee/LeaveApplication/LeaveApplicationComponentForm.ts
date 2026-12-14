@@ -1,13 +1,12 @@
-﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { LeaveApplicationModel } from './LeaveApplicationModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CompanyService } from '../../../setup/Setting/Company/company.service';
 import { LeaveApplicationService } from './LeaveApplicationService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { IMyDpOptions, IMyDateModel, MyDatePicker } from 'mydatepicker';
+import { IMyDateModel } from 'mydatepicker';
 import { Router, ActivatedRoute } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';

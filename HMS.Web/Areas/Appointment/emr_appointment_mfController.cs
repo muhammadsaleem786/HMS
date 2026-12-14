@@ -1639,6 +1639,8 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                 int statusId = Convert.ToInt32(StatusId);
                 int userId = Convert.ToInt32(Request.LoginID());
                 DateTime todayDate = Convert.ToDateTime(date);
+                // Range instead of TruncateTime(column) so SQL Server can use an index on AppointmentDate.
+                DateTime dayStart = todayDate.Date, dayEnd = todayDate.Date.AddDays(1);
                 int stId = (statusId == 0) ? 1 : statusId;
                 if (SearchText == null)
                     SearchText = "";
@@ -1686,7 +1688,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
 
                 var rawEventsQuery = _service.Queryable()
      .Where(mf => mf.CompanyId == CompanyID
-               && DbFunctions.TruncateTime(mf.AppointmentDate) == DbFunctions.TruncateTime(todayDate)
+               && mf.AppointmentDate >= dayStart && mf.AppointmentDate < dayEnd
                && (finalAppointmentStatusId == 1 || mf.StatusId == finalAppointmentStatusId)
                && (string.IsNullOrEmpty(SearchText) || mf.emr_patient_mf.PatientName.Contains(SearchText)));
                 if (doctorFilterId != null && doctorFilterId.Count > 0)
@@ -1694,7 +1696,10 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                     rawEventsQuery = rawEventsQuery
                         .Where(mf => doctorFilterId.Contains(mf.DoctorId));
                 }
-                var rawEvents = rawEventsQuery.Select(mf => new
+                // One bill lookup per appointment (was a separate sub-query per field).
+                var rawEvents = from mf in rawEventsQuery
+                                let bill = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).FirstOrDefault()
+                                select new
                 {
                     mf.ID,
                     DoctorName = mf.Doctor.Name,
@@ -1710,19 +1715,15 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                     SlotTime = mf.Doctor.SlotTime, // keep raw
 
                     mf.PatientProblem,
-                    ServiceId = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => b.ServiceId).FirstOrDefault(),
-                    TotalSessions = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => b.TotalSessions).FirstOrDefault(),
-                    ConsumedSessions = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => b.ConsumedSessions).FirstOrDefault(),
-                    PaidAmount = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (decimal?)b.PaidAmount).FirstOrDefault(),
-                    Discount = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (decimal?)b.Discount).FirstOrDefault(),
-                    BillDate = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (DateTime?)b.BillDate).FirstOrDefault(),
-                    Price = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (decimal?)b.Price).FirstOrDefault(),
-                    ServiceName = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId)
-                         .Select(b => b.emr_service_mf.ServiceName)
-                         .FirstOrDefault(),
-                    CategoryId = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId)
-                         .Select(b => b.emr_service_mf.CategoryId)
-                         .FirstOrDefault(),
+                    ServiceId = (decimal?)bill.ServiceId ?? 0,
+                    TotalSessions = bill.TotalSessions,
+                    ConsumedSessions = bill.ConsumedSessions,
+                    PaidAmount = (decimal?)bill.PaidAmount,
+                    Discount = (decimal?)bill.Discount,
+                    BillDate = (DateTime?)bill.BillDate,
+                    Price = (decimal?)bill.Price,
+                    ServiceName = bill.emr_service_mf.ServiceName,
+                    CategoryId = bill.emr_service_mf.CategoryId,
                     mf.TokenNo,
                     mf.DoctorId,
                     MRNO = mf.emr_patient_mf.MRNO,
@@ -1745,7 +1746,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
               : mf.StatusId == 10 ? "#fb64a7"
               : mf.StatusId == 25 ? "#6265fd"
               : ""
-                });
+                };
 
                 int totalRecords = await rawEvents.CountAsync();
 
@@ -1824,7 +1825,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
 
                     Count = _service.Queryable()
          .Where(mf => mf.CompanyId == CompanyID
-                   && DbFunctions.TruncateTime(mf.AppointmentDate) == DbFunctions.TruncateTime(todayDate)
+                   && mf.AppointmentDate >= dayStart && mf.AppointmentDate < dayEnd
                    && (
                         (val.ID == 1 &&
                              ((roleName == "Doctor" && mf.DoctorId == userId)
@@ -1955,6 +1956,8 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
 
 
                 DateTime todayDate = Convert.ToDateTime(date);
+                // Range instead of TruncateTime(column) so SQL Server can use an index on AppointmentDate.
+                DateTime dayStart = todayDate.Date, dayEnd = todayDate.Date.AddDays(1);
                 string TotalRecord = "0";
                 if (SearchText == null)
                     SearchText = "";
@@ -2001,7 +2004,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
 
                 var rawEventsQuery = _service.Queryable()
      .Where(mf => mf.CompanyId == CompanyID
-               && DbFunctions.TruncateTime(mf.AppointmentDate) == DbFunctions.TruncateTime(todayDate)
+               && mf.AppointmentDate >= dayStart && mf.AppointmentDate < dayEnd
                && (finalAppointmentStatusId == 1 || mf.StatusId == finalAppointmentStatusId)
                 && (string.IsNullOrEmpty(SearchText) || mf.emr_patient_mf.PatientName.Contains(SearchText)));
                 if (doctorFilterId != null && doctorFilterId.Count > 0)
@@ -2009,7 +2012,10 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                     rawEventsQuery = rawEventsQuery
                         .Where(mf => doctorFilterId.Contains(mf.DoctorId));
                 }
-                var rawEvents = rawEventsQuery.Select(mf => new
+                // One bill lookup per appointment (was a separate sub-query per field).
+                var rawEvents = from mf in rawEventsQuery
+                                let bill = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).FirstOrDefault()
+                                select new
                 {
                     mf.ID,
                     DoctorName = mf.Doctor.Name,
@@ -2025,14 +2031,12 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                     SlotTime = mf.Doctor.SlotTime, // keep raw
 
                     mf.PatientProblem,
-                    ServiceId = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => b.ServiceId).FirstOrDefault(),
-                    PaidAmount = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (decimal?)b.PaidAmount).FirstOrDefault(),
-                    Discount = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (decimal?)b.Discount).FirstOrDefault(),
-                    BillDate = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (DateTime?)b.BillDate).FirstOrDefault(),
-                    Price = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId).Select(b => (decimal?)b.Price).FirstOrDefault(),
-                    ServiceName = mf.emr_patient_mf.emr_patient_bill.Where(a => a.AppointmentId == mf.ID && a.PatientId == mf.PatientId && a.DoctorId == mf.DoctorId)
-                         .Select(b => b.emr_service_mf.ServiceName)
-                         .FirstOrDefault(),
+                    ServiceId = (decimal?)bill.ServiceId ?? 0,
+                    PaidAmount = (decimal?)bill.PaidAmount,
+                    Discount = (decimal?)bill.Discount,
+                    BillDate = (DateTime?)bill.BillDate,
+                    Price = (decimal?)bill.Price,
+                    ServiceName = bill.emr_service_mf.ServiceName,
 
                     mf.TokenNo,
                     mf.DoctorId,
@@ -2056,7 +2060,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
               : mf.StatusId == 10 ? "#fb64a7"
               : mf.StatusId == 25 ? "#6265fd"
               : ""
-                });
+                };
 
                 int totalRecords = await rawEvents.CountAsync();
 
@@ -2132,7 +2136,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
 
                     Count = _service.Queryable()
          .Where(mf => mf.CompanyId == CompanyID
-                   && DbFunctions.TruncateTime(mf.AppointmentDate) == DbFunctions.TruncateTime(todayDate)
+                   && mf.AppointmentDate >= dayStart && mf.AppointmentDate < dayEnd
                    && (
                         (val.ID == 1 &&
                              ((roleName == "Doctor" && mf.DoctorId == userId)

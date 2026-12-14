@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { GlobalVariable } from '../../../AngularConfig/global';
 import { HttpService } from '../../../CommonService/HttpService';
-import { DashboardModel, DashboardFilterModel } from './DashboardModel';
+import { DashboardModel } from './DashboardModel';
 
 
 @Injectable()

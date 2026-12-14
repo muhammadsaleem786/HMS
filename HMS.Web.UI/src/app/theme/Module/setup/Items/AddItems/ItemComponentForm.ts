@@ -1,7 +1,6 @@
-﻿import { FormGroup, FormControl, FormBuilder, Validators, FormsModule } from '@angular/forms';
-import { Component, OnInit, ViewChild, ElementRef, Output, EventEmitter, TemplateRef } from '@angular/core';
+﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Component, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
-import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
@@ -13,10 +12,9 @@ import { DropDownService } from '../../Setting/DropDown/DropDownService';
 import { sys_drop_down_value } from '../../Setting/DropDown/DropDownModel';
 import { ActivatedRoute } from '@angular/router';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { filter } from 'rxjs/operators';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 declare var $: any;
 @Component({
     moduleId: module.id,
@@ -127,6 +125,7 @@ export class ItemComponentForm {
             ItemTypeId: [''],
             Name: [''],
             SKU: [''],
+            Barcode: ['', [Validators.maxLength(64), Validators.pattern(/^[ -~]*$/)]],
             Image: [''],
             UnitDropDownID: [''],
             UnitID: [''],

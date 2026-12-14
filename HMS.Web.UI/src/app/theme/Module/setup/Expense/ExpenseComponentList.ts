@@ -1,7 +1,6 @@
-﻿import { Component, OnInit } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { ExpenseService } from './ExpenseService';
-import { emr_expense } from './ExpenseModel';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';

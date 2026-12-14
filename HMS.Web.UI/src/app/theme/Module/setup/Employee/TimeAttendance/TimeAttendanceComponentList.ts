@@ -1,16 +1,13 @@
-﻿import { Component, OnInit, ViewChild } from '@angular/core';
+﻿import { Component, ViewChild } from '@angular/core';
 import { Router } from '@angular/router';
-import { TimeAttendanceModel } from './TimeAttendanceModel';
-import { Company } from '../../../models/company.model';
 import { TimeAttendanceService } from './TimeAttendanceService';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
-import { IMyDpOptions, IMyDateModel, MyDatePicker } from 'mydatepicker';
+import { IMyDateModel } from 'mydatepicker';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 
-import { MatPaginator, MatSort, MatTableDataSource, MatTable, PageEvent } from '@angular/material';
-import { DataSource } from '@angular/cdk/table';
+import { MatPaginator, MatSort, MatTableDataSource, PageEvent } from '@angular/material';
 import { SelectionModel } from '@angular/cdk/collections';
 
 @Component({

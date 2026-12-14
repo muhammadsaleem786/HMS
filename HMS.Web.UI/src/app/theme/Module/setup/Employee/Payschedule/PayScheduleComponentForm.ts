@@ -1,11 +1,11 @@
 ﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Payschedule } from './PayScheduleModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { PayscheduleService } from './PayScheduleService';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { IMyDpOptions, IMyDateModel, MyDatePicker } from 'mydatepicker';
+import { IMyDateModel, MyDatePicker } from 'mydatepicker';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 
 @Component({

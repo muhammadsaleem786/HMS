@@ -1,15 +1,14 @@
 import { Injectable } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { HttpService } from '../../CommonService/HttpService';
 import { GlobalVariable } from '../../AngularConfig/global';
 import { User } from '../model/User.model';
 import { Company } from '../../theme/Module/models/company.model';
 import { SetupPass } from '../../theme/Module/models/setup-pass.model';
-import { Router, ActivatedRouteSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 import { CommonService } from '../../CommonService/CommonService';
 import { CommonToastrService } from '../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../CommonService/encryption.service';
-import { debounce } from 'rxjs/operators';
 @Injectable()
 export class AccountService {
 

@@ -1,4 +1,4 @@
-﻿import { Component, Input, OnInit, OnChanges, ViewChild, ComponentRef } from '@angular/core';
+﻿import { Component, Input, OnChanges, ViewChild, ComponentRef } from '@angular/core';
 @Component({
     selector: 'Report-Viewer',
     templateUrl: './ViewerComponent.html',

@@ -1,9 +1,9 @@
-﻿import { Component, OnInit, HostListener, ChangeDetectorRef, ViewChild, TemplateRef } from '@angular/core';
+﻿import { Component, HostListener, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { PayrollService } from './EmployeePayrollService';
 import { EmployeePayrollModel, pr_employee_payroll_dt, AdjustmentModel, ProrateModel, PrEmpDtSalaryTotalModel, PrEmpDtFilterModel } from './EmployeePayrollModel';
-import { Salary, EmployeeModel, pr_employee_allowance, pr_employee_ded_contribution } from '../../../setup/Employee/AddEmp/EmployeeModel';
+import { Salary, EmployeeModel, pr_employee_allowance } from '../../../setup/Employee/AddEmp/EmployeeModel';
 import { AllowanceModel } from '../../../setup/Employee/Allowance/AllowanceModel';
 import { DeductionContributionModel } from '../../../setup/Employee/DeductionContribution/DeductionContributionModel';
 import { AllowanceService } from '../../../setup/Employee/Allowance/AllowanceService';
@@ -13,7 +13,7 @@ import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { IMyDateModel } from 'mydatepicker';
-import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
+import { IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
 import '../../../../../AngularElement/multiselect-dropdown';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 

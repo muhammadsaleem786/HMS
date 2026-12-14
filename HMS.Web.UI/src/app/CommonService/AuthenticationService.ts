@@ -1,6 +1,6 @@
 ﻿import { Injectable } from '@angular/core';
 import { HttpService } from '../CommonService/HttpService';
-import { HiddenVariable, GlobalVariable } from '../AngularConfig/global';
+import { GlobalVariable } from '../AngularConfig/global';
 import { Login } from '../../app/Module/model/Login.model';
 import { EncryptionService } from './encryption.service';
 

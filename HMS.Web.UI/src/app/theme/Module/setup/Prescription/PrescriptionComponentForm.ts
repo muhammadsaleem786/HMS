@@ -1,18 +1,16 @@
-﻿import { Component, Input, Output, OnInit,OnDestroy, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener, Directive, ChangeDetectorRef, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms'; import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+﻿import { Component, Input, OnInit, OnDestroy, ViewChild, ElementRef, TemplateRef } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms'; import { DomSanitizer } from '@angular/platform-browser';
 
-import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo, InvoiceCompanyInfo, emr_notes_favorite } from './../Appointment/AppointmentModel';
+import { emr_patient, emr_Appointment, emr_vital, patientInfo, DoctorInfo, emr_notes_favorite } from './../Appointment/AppointmentModel';
 import { emr_prescription_mf, emr_prescription_complaint, emr_prescription_diagnos, emr_prescription_investigation, emr_prescription_observation, emr_prescription_treatment, emr_medicine } from './PrescriptionModel';
 import { LoaderService } from '../../../../CommonService/LoaderService';
-import { NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { PrescriptionService } from './PrescriptionService';
 import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
-import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
-import { Observable, from } from 'rxjs';
+import { IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
@@ -22,7 +20,6 @@ import { SaleService } from '../Items/POS/SaleService'
 declare var $: any;
 import { GlobalVariable } from '../../../../AngularConfig/global';
 import swal from 'sweetalert';
-import { data } from 'jquery';
 @Component({
     templateUrl: './PrescriptionComponentForm.html',
     moduleId: module.id,

@@ -1,23 +1,15 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { ReportService } from '../../../Module/Reports/ReportService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { IMyDateModel } from 'mydatepicker';
-import { GlobalVariable } from '../../../../AngularConfig/global';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ReportModel } from '../../Reports/ReportModel';
-import { Observable } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
-import { filter } from 'rxjs/operators';
-import { forEach } from '@angular/router/src/utils/collection';
 declare var $: any;
 import jsPDF from 'jspdf';
 import html2canvas from 'html2canvas';
-import * as FileSaver from 'file-saver';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 @Component({
     selector: 'ClinicwiseComponentRptForm',

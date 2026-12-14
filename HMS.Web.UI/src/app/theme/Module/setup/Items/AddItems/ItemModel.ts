@@ -5,6 +5,7 @@
     ItemTypeId: number;
     Name: string;    
     SKU: string;
+    Barcode: string;
     Image: string;
     UnitDropDownID: number;
     UnitID: number;

@@ -10,7 +10,7 @@
             </button>
             <div class="TableView">
                 <div class="input-group searchAddEmployee">
-                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="GetDocList()" maxlength="30" aria-describedby="basic-addon1" />
+                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="GetDocList()" maxlength="30" aria-describedby="basic-addon1" />
                 </div>
                 <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0 mt-3">
                     <div class="uk-overflow-container col-sm-12 p-0">

@@ -36,6 +36,7 @@ namespace HMS.Entities.Models
         [NotMapped]
         public Boolean IsIncrease { get; set; }
         public string SKU { get; set; }
+        public string Barcode { get; set; }
         public string Image { get; set; }
         public int UnitDropDownID { get; set; }
         public Nullable<int> UnitID { get; set; }

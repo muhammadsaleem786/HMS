@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { HttpService } from '../../../../../CommonService/HttpService';
-import { EmployeePayrollModel, SalaryModel, AdjustmentModel, PrEmpDtFilterModel } from './EmployeePayrollModel';
+import { EmployeePayrollModel, SalaryModel, AdjustmentModel } from './EmployeePayrollModel';
 
 @Injectable()
 export class PayrollService {

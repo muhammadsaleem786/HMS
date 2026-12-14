@@ -11,7 +11,7 @@
                     <div class="form-group">
                         <label>Employee*</label>
                         <input type="text" [(ngModel)]="model.EmployeeID" formControlName="EmployeeID" [hidden]="true" />
-                        <input type="text" [(ngModel)]="DisplayMember" [ngModelOptions]="{standalone : true}" required (keyup)="FilterEmployees()" [attr.disabled]="model.ID" (change)="MatchesFound()" class="form-control" placeholder="Search Employee" />
+                        <input type="text" [(ngModel)]="DisplayMember" [ngModelOptions]="{standalone : true}" required (hmsDebouncedKeyup)="FilterEmployees()" [attr.disabled]="model.ID" (change)="MatchesFound()" class="form-control" placeholder="Search Employee" />
                         <small *ngIf="Form1.controls.EmployeeID.hasError('required') && submitted">
                             This value is required.
                         </small>

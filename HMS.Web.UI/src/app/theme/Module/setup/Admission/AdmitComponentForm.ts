@@ -1,21 +1,18 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit, ViewChild, TemplateRef } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { emr_patient, ipd_admission } from './AdmitModel';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { AdmitService } from './AdmitService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { IMyDateModel } from 'mydatepicker';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { Observable } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { debounce } from 'lodash';
-import { forEach } from '@angular/router/src/utils/collection';
 import * as moment from 'moment';
 declare var $: any;
 @Component({

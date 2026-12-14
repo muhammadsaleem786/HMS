@@ -33,7 +33,6 @@ import { AdmitComponentForm } from '../theme/Module/setup/Admission/AdmitCompone
 import { AdmitSummeryComponentList } from '../theme/Module/setup/Admission/AdmitSummeryComponentList';
 import { AdmitAppointSummeryComponentList } from '../theme/Module/setup/Admission/AdmitAppointSummeryComponentList';
 import { AdmitDocumentSummeryComponentList } from '../theme/Module/setup/Admission/AdmitDocumentSummeryComponentList';
-import { AdmitVitalComponentList } from '../theme/Module/setup/Admission/AdmitVitalComponentList';
 import { AdmitLabsComponentList } from '../theme/Module/setup/Admission/AdmitLabsComponentList';
 import { AdmitMedicationList } from '../theme/Module/setup/Admission/AdmitMedicationList';
 import { AdmitImagingList } from '../theme/Module/setup/Admission/AdmitImagingList';
@@ -144,7 +143,7 @@ const routes: Routes = [
         //admission module
         AdmitSummeryComponentList, AdmitDetailComponentList, DischargeReportComponent, AdmitPatientComponentList,
         AdmitComponentList, AdmitComponentForm, AdmitAppointSummeryComponentList,
-        AdmitDocumentSummeryComponentList, AdmitVitalComponentList, AdmitLabsComponentList, AdmitMedicationList,
+        AdmitDocumentSummeryComponentList, AdmitLabsComponentList, AdmitMedicationList,
         AdmitImagingList, AdmitNoteComponentList, AdmitProcedureComponentList, AdmitChargeComponentList,
         //end
          SaleHoldComponentList, SaleComponentList, SaleComponentForm

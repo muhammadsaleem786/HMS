@@ -1,10 +1,8 @@
-﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component, Input, Output, OnInit, EventEmitter } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { holidayModel } from './holidayModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { holidayService } from './holidayService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { IMyDateModel } from 'mydatepicker';
 import { Router, ActivatedRoute } from '@angular/router';

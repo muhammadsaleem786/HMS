@@ -1,4 +1,4 @@
-﻿import { Component, OnInit, ViewChild, ElementRef, TemplateRef, Input, Output } from '@angular/core';
+﻿import { Component, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
@@ -6,8 +6,8 @@ import { ItemService } from './ItemService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { AsidebarService } from '../../../../../CommonService/AsidebarService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { ItemModel, ImpoertItemModel, ImportEmpDataModel, CheckImportExistModel, ImportRecordStatusModel } from './ItemModel';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { ImpoertItemModel, ImportEmpDataModel, CheckImportExistModel, ImportRecordStatusModel } from './ItemModel';
 import * as XLSX from 'xlsx';
 type AOA = any[][];
 

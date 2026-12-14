@@ -7,15 +7,19 @@
                         Loan
                     </h3>
                 </div>
+                <div class="col">
+                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="hmsGrid.RefreshList('')" maxlength="30" aria-label="Search" />
+                </div>
             </div>
         </div>
         <div class="col-sm-4 text-right flex-row flex-end">
             <a class="btn btn-light mr-1" routerLink="/home/setup">Back</a>
+            <button type="button" class="btn btn-primary" *ngIf="PConfig.Action.Add" (click)="hmsGrid.AddOrEditEvent.emit(0)">{{PConfig.Action.AddText}}</button>
         </div>
     </div>
     <div>
         <div class="Cardview search_onTop px-2">
-            <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="LoanList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
+            <app-pagination #hmsGrid [SearchInHeader]="true" [PModel]="PModel" [PConfig]="PConfig" [PData]="LoanList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
             <div style="padding: 0 20px;" *ngIf="LoanList?.length > 0">
                 <table class="table tblTotal" style="margin-top:0px;">
                     <tr>

@@ -1,10 +1,9 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Input } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { Company } from '../../models/company.model';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { FormBuilder, FormGroup } from '@angular/forms';
 import { CompanyService } from '../../setup/Setting/Company/company.service';
 import { Router } from '@angular/router';
 import { LoaderService } from '../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { SetupDashboardService } from './SetupDashboardService';

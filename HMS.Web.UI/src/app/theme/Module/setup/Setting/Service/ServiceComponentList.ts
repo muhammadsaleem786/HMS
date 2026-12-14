@@ -1,7 +1,6 @@
-﻿import { Component, OnInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
-import { NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component } from '@angular/core';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Service } from './Service';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';

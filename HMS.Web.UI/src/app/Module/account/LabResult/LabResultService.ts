@@ -1,7 +1,6 @@
 ﻿import { Injectable } from '@angular/core';
 import { GlobalVariable } from '../../../AngularConfig/global';
 import { HttpService } from '../../../CommonService/HttpService';
-import { lab_result } from './LabResultModel';
 @Injectable()
 export class LabResultService {
     private urlToApi = GlobalVariable.BASE_Api_URL + "/api/User";

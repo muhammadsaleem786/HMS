@@ -6,7 +6,21 @@
         <app-asidebar class="col-sm-12 no-padding-lr sidebar-container" (ClassAssign)="AssignParentClass()" (profilePopup)="GetProfile()"></app-asidebar>
         <!--<app-main></app-main>-->
         <div class="right-content setMaxWidth">
-            
+            <header class="hms-topbar" role="banner">
+                <div class="hms-topbar__title">
+                    <span class="hms-topbar__section">{{PageSection}}</span>
+                    <span class="hms-topbar__sep" aria-hidden="true">/</span>
+                    <span class="hms-topbar__page">{{PageTitle}}</span>
+                </div>
+                <div class="hms-topbar__meta">
+                    <span class="hms-topbar__date">
+                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                        {{TodayLabel}}
+                    </span>
+                    <span class="hms-topbar__company" *ngIf="CompanyObj?.CompanyName" [title]="CompanyObj.CompanyName">{{CompanyObj.CompanyName}}</span>
+                </div>
+            </header>
+
             <router-outlet></router-outlet>
             <div class="slideToggle" [ngClass]="slideToggle ? 'active' : ''">
                 <div class="header">

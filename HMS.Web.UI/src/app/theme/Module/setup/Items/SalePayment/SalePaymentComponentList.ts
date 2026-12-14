@@ -1,5 +1,5 @@
-﻿import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component } from '@angular/core';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { SalePaymentService } from './SalePaymentService';
 import { SalePaymentModel } from './SalePaymentModel';
@@ -8,8 +8,7 @@ import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 @Component({
     moduleId: module.id,
     templateUrl: 'SalePaymentComponentList.html',

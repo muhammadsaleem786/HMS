@@ -81,6 +81,20 @@
                         </div>
                         <div class="row">
                             <div class="col-4 text-right">
+                                <label class="form-control-label mt-2 pl-0" for="item-barcode">Barcode</label>
+                            </div>
+                            <div class="col-8">
+                                <div class="form-group small-input">
+                                    <input type="text" id="item-barcode" formControlName="Barcode" [(ngModel)]="model.Barcode" class="form-control form-control-sm form-control-alternative" placeholder="Type or scan barcode" maxlength="64" autocomplete="off" (keydown.enter)="$event.preventDefault()">
+                                    <small class="text-danger" *ngIf="Form1.controls.Barcode.invalid">Use letters, numbers and symbols only (max 64).</small>
+                                    <div class="hms-barcode-preview" *ngIf="model.Barcode && Form1.controls.Barcode.valid">
+                                        <hms-barcode [value]="model.Barcode"></hms-barcode>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-4 text-right">
                                 <label>
                                     Unit
                                 </label>

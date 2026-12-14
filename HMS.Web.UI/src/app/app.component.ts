@@ -1,6 +1,5 @@
 import { Component, OnInit, ViewEncapsulation } from '@angular/core';
 import { Router, NavigationStart, NavigationEnd } from '@angular/router';
-import { Helpers } from "./helpers";
 import { LoaderService } from './CommonService/LoaderService';
 import { environment } from './../../src/environments/environment'
 @Component({

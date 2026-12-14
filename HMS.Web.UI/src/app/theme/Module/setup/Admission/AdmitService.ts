@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { GlobalVariable } from '../../../../AngularConfig/global';
 import { HttpService } from '../../../../CommonService/HttpService';
-import { emr_patient, ipd_admission, ipd_admission_vital, ipd_admission_notes, ipd_input_output, ipd_medication_log, ipd_procedure_charged, ipd_admission_lab, ipd_admission_charges, ipd_admission_medication, ipd_admission_imaging, ipd_procedure_mf, ipd_procedure_medication, ipd_diagnosis, ipd_admission_discharge, ipd_payment } from './AdmitModel';
+import { emr_patient, ipd_admission, ipd_admission_vital, ipd_admission_notes, ipd_input_output, ipd_medication_log, ipd_admission_lab, ipd_admission_charges, ipd_admission_medication, ipd_admission_imaging, ipd_procedure_mf, ipd_diagnosis, ipd_admission_discharge, ipd_payment } from './AdmitModel';
 
 @Injectable()
 export class AdmitService {

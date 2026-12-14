@@ -1,19 +1,16 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ipd_sentinel_event_register } from '../EventRegister/EventRegisterModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { EventRegisterService } from './EventRegisterService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { Observable } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 declare var $: any;
-import { debounce } from 'lodash';
 @Component({
     templateUrl: './EventRegisterComponentForm.html',
     moduleId: module.id,

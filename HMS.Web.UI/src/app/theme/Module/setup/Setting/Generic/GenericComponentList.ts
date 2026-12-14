@@ -1,5 +1,5 @@
-﻿import { Component, OnInit, ViewChild, ElementRef, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component, ViewChild, TemplateRef } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { GenericService } from './GenericService';
 import { adm_generic } from './GenericModel';
@@ -8,8 +8,7 @@ import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 @Component({
     moduleId: module.id,
     templateUrl: 'GenericComponentList.html',

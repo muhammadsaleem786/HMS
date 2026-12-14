@@ -5,7 +5,6 @@ import { InvoiceService } from './InvoiceService';
 import { InvoiceModel, pur_invoice_dt, BatchModel } from './InvoiceModel';
 import { ActivatedRoute } from '@angular/router';
 import { IMyDateModel } from 'mydatepicker';
-import jsPDF from 'jspdf';
 import { ValidationVariables, GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';

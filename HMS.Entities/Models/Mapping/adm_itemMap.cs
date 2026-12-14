@@ -30,6 +30,9 @@ namespace HMS.Entities.Models.Mapping
             this.Property(t => t.SKU)
                 .HasMaxLength(250);
 
+            this.Property(t => t.Barcode)
+                .HasMaxLength(64);
+
             this.Property(t => t.Image)
                 .HasMaxLength(500);
 
@@ -42,6 +45,7 @@ namespace HMS.Entities.Models.Mapping
             this.Property(t => t.ItemTypeId).HasColumnName("ItemTypeId");
             this.Property(t => t.Name).HasColumnName("Name");
             this.Property(t => t.SKU).HasColumnName("SKU");
+            this.Property(t => t.Barcode).HasColumnName("Barcode");
             this.Property(t => t.Image).HasColumnName("Image");
             this.Property(t => t.UnitDropDownID).HasColumnName("UnitDropDownID");
             this.Property(t => t.UnitID).HasColumnName("UnitID");

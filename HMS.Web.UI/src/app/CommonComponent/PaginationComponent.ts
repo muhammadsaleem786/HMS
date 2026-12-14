@@ -1,7 +1,6 @@
 ﻿import { Component, Input, OnInit, OnChanges } from '@angular/core';
-import { Output, EventEmitter, ChangeDetectionStrategy } from '@angular/core';
+import { Output, EventEmitter } from '@angular/core';
 import { CommonService } from '../CommonService/CommonService';
-import { DatePipe } from '@angular/common';
 import { PaginationModel, PaginationConfig } from '../CommonComponent/PaginationComponentConfig';
 //import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from '../AngularElement/multiselect-dropdown';
 import { CookieService } from 'ngx-cookie-service'
@@ -20,6 +19,10 @@ export class PaginationComponent implements OnInit, OnChanges {
     @Input() PConfig: PaginationConfig;
     @Input() PData: any;
     @Input() FilterList: any[] = [];
+    // The page header renders the search box (next to the title) and calls
+    // RefreshList() through a template reference, and its own "New …" button,
+    // so the whole toolbar is hidden.
+    @Input() SearchInHeader: boolean = false;
     public Keywords: any[] = [];
 
     @Output() pageChange: EventEmitter<string> = new EventEmitter<string>();

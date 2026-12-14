@@ -1,7 +1,5 @@
 ﻿import { Component, forwardRef, Output, Input, EventEmitter, ViewChild, OnInit } from '@angular/core';
-import { Response } from '@angular/http';
 import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
-import { EncryptionService } from '../../CommonService/Encryption.service';
 import { IMyDpOptions, IMyDateModel, IMySelector, MyDatePicker, IMyInputFocusBlur } from 'mydatepicker';
 const noop = () => {
 };

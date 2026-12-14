@@ -1,15 +1,12 @@
-﻿import { FormGroup, FormControl, FormBuilder, Validators, FormsModule } from '@angular/forms';
-import { Component, OnInit, ViewChild, ElementRef, Output, EventEmitter } from '@angular/core';
+﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
-import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { VendorService } from './VendorService';
 import { VendorModel } from './VendorModel';
 import { ActivatedRoute } from '@angular/router';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { filter } from 'rxjs/operators';
 
 @Component({

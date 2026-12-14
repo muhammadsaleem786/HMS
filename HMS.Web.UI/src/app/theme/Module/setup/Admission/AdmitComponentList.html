@@ -8,7 +8,7 @@
                     </h3>
                 </div>
                 <div class="col">
-                    <input class="form-control form-control-sm" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
+                    <input class="form-control form-control-sm" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
                 </div>
                 <div class="col">
                     <div class="form-group">
@@ -200,86 +200,60 @@
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body Invoice_Template" id="printBill-section">
-        <div class="Invoice_template">
-            <header class="clearfix">
-
-                <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
-                    <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px;">
+    <div class="modal-body" id="printBill-section">
+        <div style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45; color: #1a1a1a; background: #ffffff; width: 100%;">
+            <header style="overflow: hidden; padding: 0 0 14px; margin: 0 0 18px; border-bottom: 2px solid #111111;">
+                <div style="float: left; max-width: 60%;">
+                    <img *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null" [src]="InvoiceCompanyInfo.CompanyLogo" alt="" style="display: block; max-height: 56px; max-width: 120px; object-fit: contain; margin: 0 0 8px;" (error)="$event.target.style.display='none'">
+                    <img *ngIf="!(InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null)" src="../assets/app/media/img/icons/doctor-logo.png" alt="" style="display: block; max-height: 56px; max-width: 120px; object-fit: contain; margin: 0 0 8px;">
+                    <div style="margin: 0 0 2px; font-size: 18px; font-weight: 700; color: #111111;">{{InvoiceCompanyInfo.CompanyName}}</div>
+                    <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.CompanyAddress">{{InvoiceCompanyInfo.CompanyAddress}}</div>
+                    <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.CompanyPhone">{{InvoiceCompanyInfo.CompanyPhone}}</div>
+                    <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.CompanyEmail">{{InvoiceCompanyInfo.CompanyEmail}}</div>
                 </div>
-                <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
-                    <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px;">
+                <div style="float: right; text-align: right;">
+                    <div style="margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #111111; line-height: 1.1;">Invoice</div>
+                    <div style="font-size: 12px; color: #444444;">Invoice no. <span style="color: #111111; font-weight: 600;">{{InvoiceCompanyInfo.invoiceNo}}</span></div>
+                    <div style="font-size: 12px; color: #444444;">Date <span style="color: #111111; font-weight: 600;">{{InvoiceCompanyInfo.BillDate | date: 'MM/dd/yyyy'}}</span></div>
                 </div>
-                <div id="company">
-                    <h2 class="name">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                    <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                    <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
-                    <div><a href="mailto:company@example.com">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-                </div>
-
             </header>
-            <main>
-                <div id="details" class="clearfix">
-                    <div id="client">
-                        <div class="to">INVOICE TO:</div>
-                        <h2 class="name">{{InvoiceCompanyInfo.PatientName}}</h2>
-                        <div class="address">{{InvoiceCompanyInfo.PatientAddress}}</div>
-                        <div class="email"><a href="mailto:john@example.com">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
-                    </div>
-                    <div id="invoice">
-                        <h1>INVOICE-{{InvoiceCompanyInfo.invoiceNo}}</h1>
-                        <div class="date">Date of Invoice: {{InvoiceCompanyInfo.BillDate |date: 'MM/dd/yyyy'}}</div>
-                    </div>
+            <div style="overflow: hidden; margin: 0 0 20px;">
+                <div style="float: left; width: 50%; padding-right: 16px; box-sizing: border-box;">
+                    <div style="font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #666666; margin: 0 0 2px;">Bill to</div>
+                    <div style="font-size: 15px; font-weight: 600; color: #111111;">{{InvoiceCompanyInfo.PatientName}}</div>
+                    <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.PatientAddress">{{InvoiceCompanyInfo.PatientAddress}}</div>
+                    <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.PatientEmail">{{InvoiceCompanyInfo.PatientEmail}}</div>
                 </div>
-                <table cellspacing="0" cellpadding="0">
-                    <thead>
-                        <tr>
-                            <th class="no">#</th>
-                            <th class="desc">Item</th>
-                            <th class="unit text-right">UNIT PRICE</th>
-                            <th class="total text-right">TOTAL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let b of InvoiceBillModel">
-                            <td class="no">{{b.ID}}</td>
-                            <td class="desc">{{b.ServiceName}}</td>
-                            <td class="unit"> {{b.Price}}</td>
-                            <td class="total"> {{b.Price == 0 ? b.PaidAmount : b.Price}}</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">SUBTOTAL</td>
-                            <td> {{SubTotal==0 ? TotalPaid:SubTotal}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">Discount</td>
-                            <td> {{TotalDiscount}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">Due</td>
-                            <td> {{Total}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">GRAND TOTAL</td>
-                            <td> {{TotalPaid}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div id="thanks">Thank you!</div>
-                <div id="notices">
-                    <div>NOTICE:</div>
-                    <div class="notice">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
-                </div>
-            </main>
-            <footer>
-                {{valueForUser.RepotFooter}}
-            </footer>
+            </div>
+            <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; border-spacing: 0; margin: 0 0 14px; background: #ffffff;">
+                <thead>
+                    <tr>
+                        <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; width: 40px; text-align: left;">#</th>
+                        <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; text-align: left;">Description</th>
+                        <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; text-align: right; width: 120px;">Unit price</th>
+                        <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; text-align: right; width: 120px;">Amount</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let b of InvoiceBillModel; let i = index">
+                        <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: left;">{{i + 1}}</td>
+                        <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: left;">{{b.ServiceName}}</td>
+                        <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: right; white-space: nowrap;">{{b.Price}}</td>
+                        <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: right; white-space: nowrap;">{{b.Price == 0 ? b.PaidAmount : b.Price}}</td>
+                    </tr>
+                </tbody>
+            </table>
+            <div style="float: right; width: 280px; max-width: 100%; margin: 0 0 20px;">
+                <div style="overflow: hidden; padding: 4px 10px;"><span style="float: left; color: #444444;">Subtotal</span><span style="float: right;">{{SubTotal==0 ? TotalPaid:SubTotal}}</span></div>
+                <div style="overflow: hidden; padding: 4px 10px;"><span style="float: left; color: #444444;">Discount</span><span style="float: right;">{{TotalDiscount}}</span></div>
+                <div style="overflow: hidden; padding: 4px 10px;"><span style="float: left; color: #444444;">Due</span><span style="float: right;">{{Total}}</span></div>
+                <div style="overflow: hidden; padding: 8px 10px; margin-top: 4px; border-top: 1.5px solid #111111; font-size: 15px; font-weight: 700; color: #111111;"><span style="float: left;">Grand total</span><span style="float: right;">{{TotalPaid}}</span></div>
+            </div>
+            <div style="clear: both; padding-top: 4px;">
+                <p style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #111111;">Thank you!</p>
+                <p style="margin: 0; padding-top: 10px; border-top: 1px solid #e2e2e2; font-size: 12px; color: #555555;"><strong style="color: #111111;">Notice:</strong> A finance charge of 1.5% will be made on unpaid balances after 30 days.</p>
+            </div>
+            <footer style="margin-top: 18px; padding-top: 8px; border-top: 1px solid #e2e2e2; font-size: 11px; color: #666666; text-align: center;" *ngIf="valueForUser?.RepotFooter">{{valueForUser.RepotFooter}}</footer>
         </div>
     </div>
 

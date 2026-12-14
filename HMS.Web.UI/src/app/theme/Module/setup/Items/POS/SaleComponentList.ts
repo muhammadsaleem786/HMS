@@ -1,13 +1,7 @@
-﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Component, ViewChild, Output, EventEmitter, ViewContainerRef, Compiler, NgModule } from '@angular/core';
+﻿import { FormBuilder } from '@angular/forms';
+import { Component, Compiler } from '@angular/core';
 import { Router } from '@angular/router';
 import { SaleService } from './SaleService';
-import { CommonModule } from '@angular/common';
-import { IMyDateModel } from 'mydatepicker';
-import { SaleModel, pur_sale_dt } from './SaleModel';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { AsidebarService } from '../../../../../CommonService/AsidebarService';
 import { CommonService } from '../../../../../CommonService/CommonService';

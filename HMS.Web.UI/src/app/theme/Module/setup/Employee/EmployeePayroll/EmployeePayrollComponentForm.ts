@@ -1,10 +1,8 @@
-﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, TemplateRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef } from '@angular/core';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { PayrollService } from './EmployeePayrollService';
 import { RunPayrollModel, SalaryModel } from './EmployeePayrollModel';
-import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
+import { IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
 import '../../../../../AngularElement/multiselect-dropdown.css';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { CommonService } from '../../../../../CommonService/CommonService';

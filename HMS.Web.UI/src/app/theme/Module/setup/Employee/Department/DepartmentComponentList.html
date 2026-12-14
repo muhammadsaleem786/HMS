@@ -17,6 +17,9 @@
                             Department
                         </h3>
                     </div>
+                    <div class="col">
+                        <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="hmsGrid.RefreshList('')" maxlength="30" aria-label="Search" />
+                    </div>
                 
                 </div>
                 
@@ -32,7 +35,7 @@
     
         <div>
             <div class="Cardview search_onTop px-2">
-                <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="departmentList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
+                <app-pagination #hmsGrid [SearchInHeader]="true" [PModel]="PModel" [PConfig]="PConfig" [PData]="departmentList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 
             </div>
     

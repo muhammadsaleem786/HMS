@@ -1,10 +1,8 @@
 ﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { DepartmentModel } from './DepartmentModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { DepartmentService } from './DepartmentService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { CommonService } from '../../../../../CommonService/CommonService';

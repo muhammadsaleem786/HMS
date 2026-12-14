@@ -1,20 +1,15 @@
-﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Component, ViewChild, Output, EventEmitter, ViewContainerRef, Compiler, NgModule, TemplateRef } from '@angular/core';
+﻿import { FormGroup, FormBuilder } from '@angular/forms';
+import { Component, ViewChild, Compiler, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { SessionService } from './SessionService';
-import { CommonModule } from '@angular/common';
-import { IMyDateModel } from 'mydatepicker';
 import { SessionModel } from './SessionModel';
-import jsPDF from 'jspdf';
-import html2canvas from 'html2canvas';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { AsidebarService } from '../../../../../CommonService/AsidebarService';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 declare var $: any;
 @Component({
     moduleId: module.id,

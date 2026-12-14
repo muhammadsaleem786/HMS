@@ -1,16 +1,14 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { emr_expense } from './ExpenseModel';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { ExpenseService } from './ExpenseService';
 import { PatientService } from './../Patient/PatientService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { IMyDateModel } from 'mydatepicker';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { Observable } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';

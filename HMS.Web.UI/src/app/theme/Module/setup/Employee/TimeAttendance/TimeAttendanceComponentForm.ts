@@ -1,17 +1,14 @@
 ﻿import { Component, Input, Output, OnInit, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { TimeAttendanceModel, EmpTimeAttListModel, EmpAttendanceSumaryModel } from './TimeAttendanceModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { TimeAttendanceService } from './TimeAttendanceService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { Company } from '../../../models/company.model';
-import { IMyDpOptions, IMyDateModel, MyDatePicker } from 'mydatepicker';
+import { IMyDateModel } from 'mydatepicker';
 import { ActivatedRoute } from '@angular/router';
 
-import { MatPaginator, MatSort, MatTableDataSource, MatTable, PageEvent } from '@angular/material';
-import { DataSource } from '@angular/cdk/table';
+import { MatPaginator, MatSort, MatTableDataSource, PageEvent } from '@angular/material';
 import { SelectionModel } from '@angular/cdk/collections';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { EmployeeModel } from '../AddEmp/EmployeeModel';

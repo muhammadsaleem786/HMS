@@ -477,6 +477,7 @@
     <Compile Include="Filters\AuthenticationFailureResult.cs" />
     <Compile Include="Filters\HttpAuthenticationChallengeContextExtensions.cs" />
     <Compile Include="Filters\JwtAuthenticationAttribute.cs" />
+    <Compile Include="Filters\CompressionHandler.cs" />
     <Compile Include="Filters\TenantHeaderValidationAttribute.cs" />
     <Compile Include="Filters\SuperAdminOnlyAttribute.cs" />
     <Compile Include="Global.asax.cs">

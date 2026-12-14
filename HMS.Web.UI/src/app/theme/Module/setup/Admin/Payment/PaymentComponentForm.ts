@@ -1,5 +1,5 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ApplicationUserModel, user_payment } from '../../Setting/ApplicationUser/ApplicationUserModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { PaymentService } from './PaymentService';
@@ -8,8 +8,6 @@ import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { IMyDateModel } from 'mydatepicker';
-import { GlobalVariable } from '../../../../../AngularConfig/global';
-import { Observable } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';

@@ -191,293 +191,200 @@
             <div class="row">
                 <div class="col">
                     <div class="Cardview m-0 mt-2">
-                        <div class="header bg-gradient-danger  pt-2 pt-md-8 AppointmentHeader">
-                            <div class="row AppointmentActionBlock m-0 pb-2 border-bottom">
-                                <div class="col-md-3 col-lg-6">
-                                    <h3 class="page_title">Appointment</h3>
+                        <div class="header AppointmentHeader hms-appt-header">
+                            <div class="AppointmentActionBlock hms-appt-toolbar">
+                                <div class="hms-appt-toolbar__title">
+                                    <h3 class="page_title">Appointments</h3>
+                                    <span class="hms-appt-toolbar__count" *ngIf="PModel.TotalRecord > 0">{{PModel.TotalRecord}} scheduled</span>
                                 </div>
-                                <div class="col-md-9 col-lg-6">
-                                    <div class="input-group searchWraper row">
 
-                                        <div class="input-group-icon d-none d-sm-block">
-                                            <svg xmlns="http://www.w3.org/2000/svg"
-                                                 xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img"
-                                                 width="1em" height="1em" preserveAspectRatio="xMidYMid meet"
-                                                 viewBox="0 0 24 24">
-                                                <g fill="currentColor">
-                                                    <path d="M11 5a6 6 0 1 0 0 12a6 6 0 0 0 0-12zm-8 6a8 8 0 1 1 14.32 4.906l3.387 3.387a1 1 0 0 1-1.414 1.414l-3.387-3.387A8 8 0 0 1 3 11z" />
-                                                </g>
-                                            </svg>
-                                        </div>
-                                        <div class="form-group mb-0 col-sm-4  d-xs-none border-left">
-                                            <Datetime-Component placeholder="DD/MM/YYYY"
-                                                                (DateChangeValue)="RefershCalendar($event)"
-                                                                [(ngModel)]="AppointmentDate">
-                                            </Datetime-Component>
-                                        </div>
-
-                                        <div class="form-group mb-0 col border-right border-left">
-                                            <input type="text"
-                                                   class="form-control form-control-sm form-control-alternative"
-                                                   [ngModelOptions]="{standalone:true}" [(ngModel)]="PatientName"
-                                                   (focusout)="onFocusOutEvent(PatientName,SearhPatientId)"
-                                                   id="PatientNameSearch" placeholder="Search by mobile no">
-                                        </div>
-                                        <div class="input-group-icon">
-                                            <div ngbDropdown container="body">
-                                                <button class="btn  btn-sm" ngbDropdownToggle>
-                                                    <i class="mt-1 ni ni-bold-down"></i>
-                                                </button>
-                                                <div ngbDropdownMenu>
-                                                    <button ngbDropdownItem (click)="FilterPatient(1)">
-                                                        Male
-                                                        only
-                                                    </button>
-                                                    <button ngbDropdownItem (click)="FilterPatient(2)">
-                                                        Female
-                                                        Only
-                                                    </button>
-                                                    <button ngbDropdownItem (click)="FilterPatient(3)">
-                                                        Tomorrow
-                                                        Patients
-                                                    </button>
-
-                                                    <button ngbDropdownItem (click)="FilterPatient(4)">
-                                                        Today
-                                                        Patients
-                                                    </button>
-                                                    <button ngbDropdownItem (click)="FilterPatient(5)">
-                                                        Last Day
-                                                        Patients
-                                                    </button>
-
-                                                </div>
-                                            </div>
-                                        </div>
-
+                                <div class="hms-appt-toolbar__filters searchWraper">
+                                    <div class="hms-appt-toolbar__date" title="Appointment date">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                                        <Datetime-Component placeholder="DD/MM/YYYY"
+                                                            (DateChangeValue)="RefershCalendar($event)"
+                                                            [(ngModel)]="AppointmentDate">
+                                        </Datetime-Component>
                                     </div>
+
+                                    <div class="hms-appt-toolbar__search">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+                                        <input type="text"
+                                               class="form-control form-control-sm form-control-alternative"
+                                               [ngModelOptions]="{standalone:true}" [(ngModel)]="PatientName"
+                                               (focusout)="onFocusOutEvent(PatientName,SearhPatientId)"
+                                               id="PatientNameSearch" placeholder="Find patient by mobile no" aria-label="Find patient by mobile number">
+                                    </div>
+
+                                    <div ngbDropdown container="body" placement="bottom-right" class="hms-appt-toolbar__quick">
+                                        <button type="button" class="btn btn-light btn-sm" ngbDropdownToggle>
+                                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 3H2l8 9.46V19l4 2v-8.54L22 3z" /></svg>
+                                            Quick filter
+                                        </button>
+                                        <div ngbDropdownMenu>
+                                            <button ngbDropdownItem (click)="FilterPatient(4)">Today's patients</button>
+                                            <button ngbDropdownItem (click)="FilterPatient(3)">Tomorrow's patients</button>
+                                            <button ngbDropdownItem (click)="FilterPatient(5)">Last day's patients</button>
+                                            <div class="dropdown-divider"></div>
+                                            <button ngbDropdownItem (click)="FilterPatient(1)">Male only</button>
+                                            <button ngbDropdownItem (click)="FilterPatient(2)">Female only</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="hms-appt-toolbar__actions" *ngIf="PatientDetailInfo==false">
+                                    <button type="button"
+                                            class="btn btn-light btn-sm hms-icon-btn"
+                                            (click)="RefreshDashboard()"
+                                            title="Refresh"
+                                            aria-label="Refresh calendar">
+                                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36L21 8" /><path d="M21 3v5h-5" /></svg>
+                                    </button>
+                                    <button type="button" class="btn btn-primary btn-sm"
+                                            (click)="openAppointmentModal(longContent)"
+                                            *ngIf="ControlRights.CreateRights">
+                                        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                                        New appointment
+                                    </button>
                                 </div>
                             </div>
                         </div>
                         <div class="header-body"
                              [ngClass]="{ShowpatientDetail: PatientDetailInfo == true ? true : false}">
-                            <!-- Card stats -->
-                            <div class="row m-0">
-                                <div class="AppointmentLeftCol p-0">
-                                    <div class="card- h100">
-                                        <div class="card-body py-0 px-2">
-                                            <div class="row h100">
-                                                <div class="col h100 mt-2 pl-3 pr-3  ApptPatientDetail">
-                                                    <div class="overflow_container">
-                                                        <div class="row mx-0 mb-1">
-                                                            <div class="col p-0">
-                                                                <div class="TableView">
-                                                                    <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">
-                                                                        <div class="uk-overflow-container col-sm-12 p-0">
-                                                                            <table id="dt_tableTools"
-                                                                                   class="uk-table patient_List"
-                                                                                   cellspacing="0" style="width: 100%;">
-                                                                                <tbody>
-                                                                                    <tr *ngFor="let item of AppointmentList">
-                                                                                        <td>
-                                                                                            <div class="card card-stats mb-4 mb-xl-0"
-                                                                                                 [ngClass]="item.ID === AppointId ? 'active' : 'none'">
-                                                                                                <div class="card-body row py-3 no-wrap">
-                                                                                                    <div class="col-sm-2"
-                                                                                                         style="max-width:64px;"
-                                                                                                         (click)="showPatientDetail(item.PatientId,AppointmentDate,item.ID)">
-                                                                                                        <span class="avatar avatar-md rounded-circle"
-                                                                                                              *ngIf="item.Gender==1 && (item.Image==null || item.Image =='')">
-                                                                                                            <img src="../../../../../assets/app/media/img/patient-icon-4.jpg" />
-                                                                                                        </span>
-                                                                                                        <span class="avatar avatar-md rounded-circle"
-                                                                                                              *ngIf="((item.Gender==2 ||item.Gender==3) && (item.Image==null || item.Image ==''))">
-                                                                                                            <img src="../assets/app/media/img/patientgirl.png"
-                                                                                                                 class="img-fluid radius">
-                                                                                                        </span>
-                                                                                                        <span class="avatar avatar-md rounded-circle"
-                                                                                                              *ngIf="item.Image!=null && item.Image!='' ">
-                                                                                                            <img [src]="item.Image"
-                                                                                                                 class="img-fluid radius">
-                                                                                                        </span>
-                                                                                                    </div>
-                                                                                                    <div class="col-sm-10 pl-0">
-                                                                                                        <h5 class="card-title text-muted mb-0"
-                                                                                                            (click)="showPatientDetail(item.PatientId,AppointmentDate,item.ID)">
-                                                                                                            {{item.PatientName}}
-                                                                                                            <span>
-                                                                                                                ({{item.NewPatients}})
-                                                                                                            </span>
-                                                                                                        </h5>
-                                                                                                        <div class="relative d-flex align-items-center">
-                                                                                                            <span class="text-muted  font-12 m-0 text-center">
-                                                                                                                {{item.AppointmentTime}}
-                                                                                                            </span>
-                                                                                                            <select class="form-control form-control-sm form-control-alternative"
-                                                                                                                    [disabled]="IsPreviousApp"
-                                                                                                                    [(ngModel)]="item.StatusId"
-                                                                                                                    (change)="StatusUpdateApp(item.StatusId,item.ID,item.DoctorId)">
-                                                                                                                <option *ngFor="let stat of StatusList"
-                                                                                                                        [value]="stat.ID">
-                                                                                                                    {{stat.Value}}
-                                                                                                                </option>
-                                                                                                            </select>
-                                                                                                        </div>
-                                                                                                    </div>
-                                                                                                </div>
-                                                                                            </div>
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                    <tr [hidden]="!(AppointmentList.length == 0)"
-                                                                                        style="background:#fff;">
-                                                                                        <td [attr.colspan]="10"
-                                                                                            align="center">
-                                                                                            <p>
-                                                                                                <img src="../../assets/app/media/img/noResult.gif"
-                                                                                                     class="NoDataImg" />
-                                                                                            </p>
-                                                                                            <strong class="nodateFound">
-                                                                                                No
-                                                                                                Patient Found
-                                                                                            </strong>
-                                                                                        </td>
-                                                                                    </tr>
-                                                                                </tbody>
-                                                                            </table>
-                                                                        </div>
-                                                                        <div class="mt-2 col-sm-12 p-0 d-flex align-items-center justify-content-between mb-3">
-                                                                            <div style="font-size: 13px; color: #33396f;font-weight: normal;"
-                                                                                 class="dataTables_info"
-                                                                                 id="dt_tableTools_info" role="status"
-                                                                                 aria-live="polite">
-                                                                                No
-                                                                                {{
-((PModel.CurrentPage-1) *
-                                                                                PModel.RecordPerPage) + 1
-                                                                                }} -
-                                                                                {{
-((PModel.CurrentPage *
-                                                                                PModel.RecordPerPage) >
-                                                                                PModel.TotalRecord ? PModel.TotalRecord
-                                                                                : (PModel.CurrentPage *
-                                                                                PModel.RecordPerPage))
-                                                                                }}
-                                                                            </div>
-                                                                            <ul class="uk-pagination mt-2"
-                                                                                [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                                                                                <li class="paginate_button"
-                                                                                    [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}">
-                                                                                    <a (click)="selectPatientPage(previousPage)">
-                                                                                        <i class="icon icon-chevron-left"></i>
-                                                                                    </a>
-                                                                                </li>
-                                                                                <li class="paginate_button"
-                                                                                    *ngFor="let page of pagesRange"
-                                                                                    [class.uk-active]="page == PModel.CurrentPage">
-                                                                                    <a (click)="selectPatientPage(page)">
-                                                                                        {{page}}
-                                                                                    </a>
-                                                                                </li>
-                                                                                <li class="paginate_button"
-                                                                                    [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}">
-                                                                                    <a (click)="selectPatientPage(nextPage)">
-                                                                                        <i class="icon icon-chevron-right"></i>
-                                                                                    </a>
-                                                                                </li>
-                                                                            </ul>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            </div>
-                                                        </div>
-                                                        <div class="collapse_wrap" *ngIf="!PatientDetailInfo">
-                                                            <ngb-accordion [closeOthers]="true" activeIds="static-1">
-                                                                <ngb-panel id="static-1">
-                                                                    <ng-template ngbPanelTitle>
-                                                                        Appointment Status
-                                                                        <span class="float-right">
-                                                                            <i class="icon icon-arrow-down-circle"></i>
-                                                                        </span>
-                                                                    </ng-template>
-                                                                    <ng-template ngbPanelContent>
-                                                                        <div class="row mx-0 mb-1 Appointment_status">
-                                                                            <div class="col p-0">
-                                                                                <div class="custom-control custom-checkbox mb-2"
-                                                                                     *ngFor="let s of AllStatusList">
-                                                                                    <span>
-                                                                                        <input type="checkbox"
-                                                                                               class="custom-control-input"
-                                                                                               [ngModelOptions]="{standalone:true}"
-                                                                                               [(ngModel)]="s.IsActive"
-                                                                                               (change)="StatusChangeFilter(s.ID)"
-                                                                                               id="{{'customCheck1'+s.ID}}"
-                                                                                               name="{{'NameCheck1'+s.ID}}">
-                                                                                        <label class="custom-control-label {{s.Value}}"
-                                                                                               for="{{'customCheck1'+s.ID}}">
-                                                                                            {{s.Value}}
-                                                                                        </label>
-                                                                                        <span class="float-right">{{s.count}}</span>
-                                                                                    </span>
-                                                                                </div>
-                                                                            </div>
-                                                                        </div>
-                                                                    </ng-template>
-                                                                </ngb-panel>
-                                                                <ngb-panel id="static-2" *ngIf="ControlRights.CreateRights">
-                                                                    <ng-template ngbPanelTitle>
-                                                                        Doctor List
-                                                                        <span class="float-right">
-                                                                            <i class="icon icon-arrow-down-circle"></i>
-                                                                        </span>
-                                                                    </ng-template>
-                                                                    <ng-template ngbPanelContent>
-                                                                        <div class="custom-control custom-checkbox mb-2"
-                                                                             *ngFor="let d of DoctorList">
-                                                                            <input type="checkbox"
-                                                                                   class="custom-control-input"
-                                                                                   [ngModelOptions]="{standalone:true}"
-                                                                                   [(ngModel)]="d.IsDoctor"
-                                                                                   (change)="IsShowDoctor(d.IsDoctor,d.ID)"
-                                                                                   id="{{'customCheck'+d.ID}}"
-                                                                                   name="{{'NameCheck'+d.ID}}">
-                                                                            <label class="custom-control-label"
-                                                                                   for="{{'customCheck'+d.ID}}">{{d.Name}}</label>
-                                                                        </div>
-                                                                    </ng-template>
-                                                                </ngb-panel>
-                                                            </ngb-accordion>
+                            <div class="row m-0 hms-appt-layout">
+                                <aside class="AppointmentLeftCol p-0 hms-appt-queue" aria-label="Appointment queue">
+                                    <div class="ApptPatientDetail">
+                                        <div class="overflow_container">
+                                            <div class="hms-appt-queue__heading">
+                                                <span>Patient queue</span>
+                                                <span class="hms-appt-queue__range" *ngIf="PModel.TotalRecord > 0">
+                                                    {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}}–{{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}}
+                                                    of {{PModel.TotalRecord}}
+                                                </span>
+                                            </div>
+
+                                            <ul class="hms-appt-queue__list">
+                                                <li *ngFor="let item of AppointmentList"
+                                                    class="hms-appt-card {{'hms-status-' + item.StatusId}}"
+                                                    [class.active]="item.ID === AppointId">
+                                                    <button type="button" class="hms-appt-card__avatar"
+                                                            (click)="showPatientDetail(item.PatientId,AppointmentDate,item.ID)"
+                                                            [attr.aria-label]="'Open ' + item.PatientName">
+                                                        <img *ngIf="item.Gender==1 && (item.Image==null || item.Image =='')" src="../../../../../assets/app/media/img/patient-icon-4.jpg" alt="" />
+                                                        <img *ngIf="((item.Gender==2 ||item.Gender==3) && (item.Image==null || item.Image ==''))" src="../assets/app/media/img/patientgirl.png" alt="" />
+                                                        <img *ngIf="item.Image!=null && item.Image!='' " [src]="item.Image" alt="" />
+                                                    </button>
+                                                    <div class="hms-appt-card__body">
+                                                        <button type="button" class="hms-appt-card__name"
+                                                                (click)="showPatientDetail(item.PatientId,AppointmentDate,item.ID)">
+                                                            {{item.PatientName}}
+                                                            <span class="hms-appt-card__tag">{{item.NewPatients}}</span>
+                                                        </button>
+                                                        <div class="hms-appt-card__meta">
+                                                            <span class="hms-appt-card__time">
+                                                                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>
+                                                                {{item.AppointmentTime}}
+                                                            </span>
+                                                            <select class="hms-appt-card__status"
+                                                                    [disabled]="IsPreviousApp"
+                                                                    [(ngModel)]="item.StatusId"
+                                                                    (change)="StatusUpdateApp(item.StatusId,item.ID,item.DoctorId)"
+                                                                    aria-label="Appointment status">
+                                                                <option *ngFor="let stat of StatusList"
+                                                                        [value]="stat.ID">
+                                                                    {{stat.Value}}
+                                                                </option>
+                                                            </select>
                                                         </div>
                                                     </div>
-                                                </div>
+                                                </li>
+                                            </ul>
+
+                                            <div class="hms-empty-state hms-appt-queue__empty" [hidden]="!(AppointmentList.length == 0)">
+                                                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18M9 16h6" /></svg>
+                                                <strong class="nodateFound">No patients scheduled</strong>
+                                                <span class="hms-empty-state__hint">Pick another date or add an appointment.</span>
+                                            </div>
+
+                                            <ul class="uk-pagination hms-appt-queue__pager"
+                                                [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)"
+                                                aria-label="Queue pages">
+                                                <li class="paginate_button"
+                                                    [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}">
+                                                    <a (click)="selectPatientPage(previousPage)" aria-label="Previous page">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6" /></svg>
+                                                    </a>
+                                                </li>
+                                                <li class="paginate_button"
+                                                    *ngFor="let page of pagesRange"
+                                                    [class.uk-active]="page == PModel.CurrentPage">
+                                                    <a (click)="selectPatientPage(page)">{{page}}</a>
+                                                </li>
+                                                <li class="paginate_button"
+                                                    [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}">
+                                                    <a (click)="selectPatientPage(nextPage)" aria-label="Next page">
+                                                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6" /></svg>
+                                                    </a>
+                                                </li>
+                                            </ul>
+
+                                            <div class="collapse_wrap hms-appt-filters" *ngIf="!PatientDetailInfo">
+                                                <ngb-accordion [closeOthers]="true" activeIds="static-1">
+                                                    <ngb-panel id="static-1">
+                                                        <ng-template ngbPanelTitle>
+                                                            <span class="hms-appt-filters__title">Status</span>
+                                                            <svg class="hms-appt-filters__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                                        </ng-template>
+                                                        <ng-template ngbPanelContent>
+                                                            <div class="Appointment_status">
+                                                                <div class="custom-control custom-checkbox hms-appt-filters__item"
+                                                                     *ngFor="let s of AllStatusList">
+                                                                    <input type="checkbox"
+                                                                           class="custom-control-input"
+                                                                           [ngModelOptions]="{standalone:true}"
+                                                                           [(ngModel)]="s.IsActive"
+                                                                           (change)="StatusChangeFilter(s.ID)"
+                                                                           id="{{'customCheck1'+s.ID}}"
+                                                                           name="{{'NameCheck1'+s.ID}}">
+                                                                    <label class="custom-control-label {{s.Value}}"
+                                                                           for="{{'customCheck1'+s.ID}}">
+                                                                        {{s.Value}}
+                                                                    </label>
+                                                                    <span class="hms-appt-filters__count">{{s.count}}</span>
+                                                                </div>
+                                                            </div>
+                                                        </ng-template>
+                                                    </ngb-panel>
+                                                    <ngb-panel id="static-2" *ngIf="ControlRights.CreateRights">
+                                                        <ng-template ngbPanelTitle>
+                                                            <span class="hms-appt-filters__title">Doctors</span>
+                                                            <svg class="hms-appt-filters__chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+                                                        </ng-template>
+                                                        <ng-template ngbPanelContent>
+                                                            <div class="custom-control custom-checkbox hms-appt-filters__item"
+                                                                 *ngFor="let d of DoctorList">
+                                                                <input type="checkbox"
+                                                                       class="custom-control-input"
+                                                                       [ngModelOptions]="{standalone:true}"
+                                                                       [(ngModel)]="d.IsDoctor"
+                                                                       (change)="IsShowDoctor(d.IsDoctor,d.ID)"
+                                                                       id="{{'customCheck'+d.ID}}"
+                                                                       name="{{'NameCheck'+d.ID}}">
+                                                                <label class="custom-control-label"
+                                                                       for="{{'customCheck'+d.ID}}">{{d.Name}}</label>
+                                                            </div>
+                                                        </ng-template>
+                                                    </ngb-panel>
+                                                </ngb-accordion>
                                             </div>
                                         </div>
                                     </div>
-                                </div>
-                                <div class="colFullCalendar p-0 flex-grow-1">
+                                </aside>
+                                <div class="colFullCalendar p-0 flex-grow-1 hms-appt-main">
                                     <div class="row">
-                                        <div class="col pl-1">
+                                        <div class="col">
                                             <div class="card-">
-                                                <div class="card-body p-2">
-                                                    <div class="btn_calendar_right text-right"
-                                                         *ngIf="PatientDetailInfo==false">
-
-                                                        <button class="btn btn-danger mb-4 mr-4"
-                                                                (click)="openAppointmentModal(longContent)"
-                                                                *ngIf="ControlRights.CreateRights">
-                                                            <i class="icon icon-plus"></i> Appointment
-                                                        </button>
-
-                                                    </div>
-                                                    <div *ngIf="PatientDetailInfo==false" class="text-right" style="position: absolute; right: 0px; top: 12px; z-index: 10;">
-                                                        <button type="button"
-                                                                class="dashboard-refresh-btn"
-                                                                (click)="RefreshDashboard()"
-                                                                placement="top"
-                                                                aria-label="Refresh Calendar">
-                                                            <i class="fa fa-refresh"></i>
-
-                                                        </button>
-                                                    </div>
+                                                <div class="card-body p-0">
                                                     <div id="calendar" class="calendardiv"></div>
                                                     <!-- ================== End of Calendar   -->
                                                     <div class="PatientDetailBox" *ngIf="PatientDetailInfo">
@@ -2737,7 +2644,7 @@ v.Date
                                                              preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24">
                                                             <g fill="none" stroke="#626262" stroke-width="2"
                                                                stroke-linecap="round" stroke-linejoin="round"
-                                                               style="stroke: #5e72e4;">
+                                                               style="stroke: var(--hms-primary);">
                                                                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2">
                                                                 </path>
                                                                 <circle cx="8.5" cy="7" r="4"></circle>
@@ -3129,7 +3036,7 @@ AppointmentModel.AppointmentDate|date: 'dd-MM-yy
                                                              preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24">
                                                             <g fill="none" stroke="#626262" stroke-width="2"
                                                                stroke-linecap="round" stroke-linejoin="round"
-                                                               style="stroke: #5e72e4;">
+                                                               style="stroke: var(--hms-primary);">
                                                                 <path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2">
                                                                 </path>
                                                                 <circle cx="8.5" cy="7" r="4"></circle>

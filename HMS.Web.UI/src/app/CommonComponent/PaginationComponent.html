@@ -1,9 +1,9 @@
 ﻿<div class="row no-row-margin-lr grid-box pt-0 hms-datatable">
 
-    <div class="col-sm-12 p-0 mb-2 paginationSearchBox" [ngClass]="{hidden : PModel.ShowSearch == true ? true :false}">
+    <div class="col-sm-12 p-0 mb-2 paginationSearchBox" *ngIf="PConfig.Action.IsShowSearchAndAddButton && !SearchInHeader" [ngClass]="{hidden : PModel.ShowSearch == true ? true :false}">
         <div class="hms-datatable__toolbar" *ngIf="PConfig.Action.IsShowSearchAndAddButton">
-            <div class="hms-datatable__search searchAddEmployee">
-                <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="RefreshList('')" maxlength="30" aria-label="Search records" />
+            <div class="hms-datatable__search searchAddEmployee" *ngIf="!SearchInHeader">
+                <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="RefreshList('')" maxlength="30" aria-label="Search records" />
             </div>
             <button *ngIf="PConfig.Action.Add" type="button" class="btn btn-primary" (click)="AddOrEditEvent.emit(0)" data-toggle="modal" data-target="#myModal">
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
@@ -60,8 +60,8 @@
             </div>
         </div>
 
-        <div class="hms-datatable__footer" *ngIf="PConfig.Action.IsShowingPage || PModel.TotalRecord > PModel.RecordPerPage">
-            <div *ngIf="PConfig.Action.IsShowingPage" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">
+        <div class="hms-datatable__footer" *ngIf="(PConfig.Action.IsShowingPage && PModel.TotalRecord > 0) || PModel.TotalRecord > PModel.RecordPerPage">
+            <div *ngIf="PConfig.Action.IsShowingPage && PModel.TotalRecord > 0" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">
                 Showing <strong>{{PModel.TotalRecord == 0 ? 0 : ((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}}–{{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}}</strong>
                 <span *ngIf="PModel.TotalRecord">of <strong>{{PModel.TotalRecord}}</strong></span>
             </div>

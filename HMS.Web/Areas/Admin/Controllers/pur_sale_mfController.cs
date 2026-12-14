@@ -329,6 +329,59 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             }
             return objResponse;
         }
+
+        /// <summary>
+        /// POS barcode scan: exact match on adm_item.Barcode within the clinic.
+        /// Same item shape as SaleItemByName, plus POSItem so the screen can say
+        /// why a scanned item cannot be sold. ResultSet.ItemInfo is null when no
+        /// item has that barcode.
+        /// </summary>
+        [HttpGet]
+        [ActionName("SaleItemByBarcode")]
+        public ResponseInfo SaleItemByBarcode(string barcode)
+        {
+            var objResponse = new ResponseInfo();
+            try
+            {
+                decimal CompanyID = Request.CompanyID();
+                var code = (barcode ?? "").Trim();
+                object item = null;
+                if (code.Length > 0)
+                {
+                    item = _adm_itemService.Queryable()
+                        .AsNoTracking()
+                        .Where(a => a.CompanyId == CompanyID && a.Barcode == code)
+                        .Select(z => new
+                        {
+                            value = z.ID,
+                            label = z.Name,
+                            SalePrice = z.SalePrice,
+                            CostPrice = z.CostPrice,
+                            Type = z.ItemTypeId,
+                            TypeValue = z.sys_drop_down_value2.Value,
+                            CategoryId = z.CategoryID,
+                            stock = z.inv_stock.Any() ? z.inv_stock.Sum(a => a.Quantity) : 0,
+                            GroupId = z.GroupId,
+                            TrackInventory = z.TrackInventory,
+                            IsAllowNegativeStock = z.IsAllowNegativeStock,
+                            POSItem = z.POSItem,
+                        })
+                        .FirstOrDefault();
+                }
+                objResponse.ResultSet = new
+                {
+                    ItemInfo = item
+                };
+            }
+            catch (Exception ex)
+            {
+                objResponse.IsSuccess = false;
+                objResponse.ErrorMessage = ex.Message;
+                Logger.Trace.Error(ex);
+            }
+            return objResponse;
+        }
+
         [HttpPost]
         [HttpGet]
         [ActionName("ServiceItemByName")]

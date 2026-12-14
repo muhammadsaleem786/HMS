@@ -1,20 +1,16 @@
-import { Component, OnInit, EventEmitter,ViewChild, ElementRef, TemplateRef, Input, Output } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, ViewChild, TemplateRef, Input } from '@angular/core';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { LoaderService } from '../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { BillingService } from './../Billing/BillingService';
 import { PatientAmountSummaryService } from './PatientAmountSummaryService';
-import { emr_patient, PatientAmountSummary, ipd_admission_vital, ipd_admission_charges, ipd_payment } from './AdmitModel';
-import { Observable } from 'rxjs';
+import { emr_patient, ipd_admission_charges, ipd_payment } from './AdmitModel';
 import { AdmitService } from './AdmitService';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { filter } from 'rxjs/operators';
-import { IMyDateModel } from 'mydatepicker';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { GlobalVariable } from '../../../../AngularConfig/global';
 @Component({

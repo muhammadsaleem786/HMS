@@ -1,20 +1,16 @@
-import { Component, OnInit, ViewChild, ElementRef, TemplateRef, Input, Output } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, Input } from '@angular/core';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { LoaderService } from '../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
-import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo } from './../Appointment/AppointmentModel';
-import { Observable } from 'rxjs';
+import { emr_patient, emr_vital } from './../Appointment/AppointmentModel';
 import { AppointmentService } from './../Appointment/AppointmentService';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { filter } from 'rxjs/operators';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { IMyDateModel } from 'mydatepicker';
 import { CommonService } from '../../../../CommonService/CommonService';
-import { GlobalVariable } from '../../../../AngularConfig/global';
 @Component({
     templateUrl: './VitalPresComponentList.html',
     moduleId: module.id,

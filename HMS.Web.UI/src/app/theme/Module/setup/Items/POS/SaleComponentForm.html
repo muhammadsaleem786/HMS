@@ -34,7 +34,7 @@
                 <div class="col-md-7 pt-3" *ngIf="CompanyObj.IsPOSCategory">
                     <div class="row">
                         <div class="col-md-6">
-                            <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning"[attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
+                            <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning" autocomplete="off" aria-label="Scan barcode" (keydown.enter)="ScanBarcode($event)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
                         </div>
                         <div class="col-md-6">
                             <input type="text" id="itemSearch" formControlName="ItemName" [(ngModel)]="model.ItemName" class="form-control form-control-lg form-control-alternative" (click)="LoadSearchableDropdown()" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true"placeholder="Start typing to search" autocomplete="off">
@@ -57,7 +57,7 @@
                         <div class="col-sm-8" *ngIf="!CompanyObj.IsPOSCategory">
                             <div class="row mb-3">
                                 <div class="col-md-6">
-                                    <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
+                                    <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning" autocomplete="off" aria-label="Scan barcode" (keydown.enter)="ScanBarcode($event)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
                                 </div>
                                 <div class="col-md-6">
                                     <input type="text" id="itemSearch" formControlName="ItemName" [(ngModel)]="model.ItemName" class="form-control form-control-lg form-control-alternative" (click)="LoadSearchableDropdown()" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" placeholder="Start typing to search" autocomplete="off">
@@ -283,7 +283,7 @@
         </button>
     </div>
     <div class="col">
-        <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
+        <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
     </div>
     <div class="TableView">
         <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">

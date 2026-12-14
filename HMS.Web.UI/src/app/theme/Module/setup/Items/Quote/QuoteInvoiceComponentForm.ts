@@ -1,11 +1,10 @@
 ﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Component, ViewChild, ElementRef, TemplateRef } from '@angular/core';
+import { Component, ViewChild, TemplateRef } from '@angular/core';
 import { Router } from '@angular/router';
 import { QuoteInvoiceService } from './QuoteInvoiceService';
 import { QuoteInvoiceModel, quote_invoice_dt, BatchModel } from './QuoteInvoiceModel';
 import { ActivatedRoute } from '@angular/router';
 import { IMyDateModel } from 'mydatepicker';
-import jsPDF from 'jspdf';
 import { ItemService } from '../../Items/AddItems/ItemService';
 import { ValidationVariables, GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
@@ -15,7 +14,7 @@ import { filter } from 'rxjs/operators';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { SaleService } from './../../Items/POS/SaleService';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 declare var $: any;
 
 @Component({

@@ -1,5 +1,5 @@
-﻿import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Input, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators, FormsModule } from '@angular/forms';
+﻿import { Component, ViewChild, TemplateRef } from '@angular/core';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { InvestigationService } from '../Investigation/InvestigationService';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';

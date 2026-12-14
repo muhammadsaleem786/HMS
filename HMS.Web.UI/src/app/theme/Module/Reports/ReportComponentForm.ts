@@ -1,9 +1,8 @@
-﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, Type } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { ComponentRef, ViewContainerRef, ComponentFactoryResolver } from '@angular/core';
+﻿import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { FormBuilder } from '@angular/forms';
+import { ViewContainerRef, ComponentFactoryResolver } from '@angular/core';
 import { LoaderService } from '../../../CommonService/LoaderService';
 import { EncryptionService } from '../../../CommonService/encryption.service';
-import { ValidationVariables } from '../../../AngularConfig/global';
 import { CommonService } from '../../../CommonService/CommonService';
 //import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
 //import * as XLSX from 'xlsx';

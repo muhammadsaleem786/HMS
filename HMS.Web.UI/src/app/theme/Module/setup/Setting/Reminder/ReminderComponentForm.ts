@@ -1,17 +1,13 @@
 ﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Component, ViewChild, ElementRef } from '@angular/core';
+import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { ReminderService } from './ReminderService';
 import { ReminderModel, adm_reminder_dt } from './ReminderModel';
 import { ActivatedRoute } from '@angular/router';
-import { IMyDateModel } from 'mydatepicker';
-import jsPDF from 'jspdf';
-import { ValidationVariables, GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { filter } from 'rxjs/operators';
-import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 
 declare var $: any;

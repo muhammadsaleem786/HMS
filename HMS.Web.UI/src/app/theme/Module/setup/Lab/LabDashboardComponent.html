@@ -320,7 +320,7 @@
             <div class="row mb-3 align-items-center">
                 <div class="col-md-4 mb-2 mb-md-0">
                     <input class="form-control form-control-sm" placeholder="Search by patient, test ID, or sample ID..." type="text"
-                           [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" />
+                           [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="Refresh()" />
                 </div>
                 <div class="col-md-8 text-md-right">
                     <div class="form-inline justify-content-md-end">
@@ -477,85 +477,59 @@
                 <span aria-hidden="true">&times;</span>
             </button>
         </div>
-        <div class="modal-body" id="printBill-section" style="font-family: Arial, sans-serif; font-size: 14px; color: #555555; background: #FFFFFF;">
-            <div style="width: 100%;">
-                <header style="padding: 10px 0; margin-bottom: 20px; border-bottom: 1px solid #AAAAAA; overflow: hidden;">
-                    <div style="float: left; margin-top: 8px;" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null">
-                        <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px; height: 70px;">
+        <div class="modal-body" id="printBill-section">
+            <div style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45; color: #1a1a1a; background: #ffffff; width: 100%;">
+                <header style="overflow: hidden; padding: 0 0 14px; margin: 0 0 18px; border-bottom: 2px solid #111111;">
+                    <div style="float: left; max-width: 60%;">
+                        <img *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null" [src]="InvoiceCompanyInfo.CompanyLogo" alt="" style="display: block; max-height: 56px; max-width: 120px; object-fit: contain; margin: 0 0 8px;" (error)="$event.target.style.display='none'">
+                        <img *ngIf="!(InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null)" src="../assets/app/media/img/icons/doctor-logo.png" alt="" style="display: block; max-height: 56px; max-width: 120px; object-fit: contain; margin: 0 0 8px;">
+                        <div style="margin: 0 0 2px; font-size: 18px; font-weight: 700; color: #111111;">{{InvoiceCompanyInfo.CompanyName}}</div>
+                        <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.CompanyAddress">{{InvoiceCompanyInfo.CompanyAddress}}</div>
+                        <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.CompanyPhone">{{InvoiceCompanyInfo.CompanyPhone}}</div>
+                        <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.CompanyEmail">{{InvoiceCompanyInfo.CompanyEmail}}</div>
                     </div>
-                    <div style="float: left; margin-top: 8px;" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null">
-                        <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px; height: 70px;">
-                    </div>
-
                     <div style="float: right; text-align: right;">
-                        <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                        <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                        <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
-                        <div><a href="mailto:company@example.com" style="color: #0087C3; text-decoration: none;">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
+                        <div style="margin: 0 0 6px; font-size: 22px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #111111; line-height: 1.1;">Invoice</div>
+                        <div style="font-size: 12px; color: #444444;">Invoice no. <span style="color: #111111; font-weight: 600;">{{InvoiceCompanyInfo.invoiceNo}}</span></div>
+                        <div style="font-size: 12px; color: #444444;">Date <span style="color: #111111; font-weight: 600;">{{InvoiceCompanyInfo.CreatedDate | date: 'MM/dd/yyyy'}}</span></div>
                     </div>
                 </header>
-
-                <main>
-                    <div style="margin-bottom: 50px; overflow: hidden;">
-                        <div style="padding-left: 6px; border-left: 6px solid #0087C3; float: left;">
-                            <div style="color: #777777;">INVOICE TO:</div>
-                            <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.PatientName}}</h2>
-                            <div>{{InvoiceCompanyInfo.PatientAddress}}</div>
-                            <div><a href="mailto:john@example.com" style="color: #0087C3; text-decoration: none;">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
-                        </div>
-                        <div style="float: right; text-align: right;">
-                            <h1 style="color: #0087C3; font-size: 2.4em; line-height: 1em; font-weight: normal; margin: 0 0 10px 0;">INVOICE-{{InvoiceCompanyInfo.invoiceNo}}</h1>
-                            <div style="font-size: 1.1em; color: #777777;">Date of Invoice: {{InvoiceCompanyInfo.CreatedDate | date: 'MM/dd/yyyy'}}</div>
-                            <div style="font-size: 1.1em; color: #777777;">Due Date: 30/06/2014</div>
-                        </div>
+                <div style="overflow: hidden; margin: 0 0 20px;">
+                    <div style="float: left; width: 50%; padding-right: 16px; box-sizing: border-box;">
+                        <div style="font-size: 10.5px; letter-spacing: 0.08em; text-transform: uppercase; color: #666666; margin: 0 0 2px;">Bill to</div>
+                        <div style="font-size: 15px; font-weight: 600; color: #111111;">{{InvoiceCompanyInfo.PatientName}}</div>
+                        <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.PatientAddress">{{InvoiceCompanyInfo.PatientAddress}}</div>
+                        <div style="font-size: 12px; color: #444444;" *ngIf="InvoiceCompanyInfo.PatientEmail">{{InvoiceCompanyInfo.PatientEmail}}</div>
                     </div>
-
-                    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;" cellspacing="0" cellpadding="0">
-                        <thead>
-                            <tr>
-                                <th style="padding: 20px; background: #2f3479; text-align: center; color: #FFFFFF; font-size: 1.6em;">#</th>
-                                <th style="padding: 20px; background: #EEEEEE; text-align: left; border-bottom: 1px solid #FFFFFF; white-space: nowrap;">Item</th>
-                                <th style="padding: 20px; background: #DDDDDD; text-align: right; border-bottom: 1px solid #FFFFFF;">UNIT PRICE</th>
-                                <th style="padding: 20px; background: #2f3479; text-align: right; color: #FFFFFF; border-bottom: 1px solid #FFFFFF;">TOTAL</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let b of InvoiceTestModel">
-                                <td style="padding: 20px; background: #2f3479; text-align: center; color: #FFFFFF; font-size: 1.6em;">{{b.ID}}</td>
-                                <td style="padding: 20px; background: #EEEEEE; text-align: left; border-bottom: 1px solid #FFFFFF;">{{b.Investigation}}</td>
-                                <td style="padding: 20px; background: #DDDDDD; text-align: right; border-bottom: 1px solid #FFFFFF; font-size: 1.2em;">{{b.Price}}</td>
-                                <td style="padding: 20px; background: #2f3479; text-align: right; color: #FFFFFF; border-bottom: 1px solid #FFFFFF; font-size: 1.2em;">{{b.Price}}</td>
-                            </tr>
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA;"></td>
-                                <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">SUBTOTAL</td>
-                                <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">{{SubTotal}}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA;"></td>
-                                <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">Discount</td>
-                                <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">{{TotalDiscount}}</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #2f3479;"></td>
-                                <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #2f3479; color: #2f3479; font-size: 1.4em;">GRAND TOTAL</td>
-                                <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #2f3479; color: #2f3479; font-size: 1.4em;">{{Total}}</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-
-                    <div style="font-size: 2em; margin-bottom: 50px;">Thank you!</div>
-                    <div style="padding-left: 6px; border-left: 6px solid #0087C3;">
-                        <div>NOTICE:</div>
-                        <div style="font-size: 1.2em;">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
-                    </div>
-                </main>
-
-                <footer style="color: #777777; width: 100%; height: 30px; border-top: 1px solid #AAAAAA; padding: 8px 0; text-align: left;">
-                    {{valueForUser.RepotFooter}}
-                </footer>
+                </div>
+                <table cellspacing="0" cellpadding="0" style="width: 100%; border-collapse: collapse; border-spacing: 0; margin: 0 0 14px; background: #ffffff;">
+                    <thead>
+                        <tr>
+                            <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; width: 40px; text-align: left;">#</th>
+                            <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; text-align: left;">Description</th>
+                            <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; text-align: right; width: 120px;">Unit price</th>
+                            <th style="padding: 8px 10px; background: #ffffff; color: #111111; border: none; border-bottom: 1.5px solid #111111; font-size: 11px; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; white-space: nowrap; vertical-align: bottom; text-align: right; width: 120px;">Amount</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let b of InvoiceTestModel; let i = index">
+                            <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: left;">{{i + 1}}</td>
+                            <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: left;">{{b.Investigation}}</td>
+                            <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: right; white-space: nowrap;">{{b.Price}}</td>
+                            <td style="padding: 9px 10px; background: #ffffff; color: #1a1a1a; border: none; border-bottom: 1px solid #e2e2e2; font-size: 13px; vertical-align: top; text-align: right; white-space: nowrap;">{{b.Price}}</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="float: right; width: 280px; max-width: 100%; margin: 0 0 20px;">
+                    <div style="overflow: hidden; padding: 4px 10px;"><span style="float: left; color: #444444;">Subtotal</span><span style="float: right;">{{SubTotal}}</span></div>
+                    <div style="overflow: hidden; padding: 4px 10px;"><span style="float: left; color: #444444;">Discount</span><span style="float: right;">{{TotalDiscount}}</span></div>
+                    <div style="overflow: hidden; padding: 8px 10px; margin-top: 4px; border-top: 1.5px solid #111111; font-size: 15px; font-weight: 700; color: #111111;"><span style="float: left;">Grand total</span><span style="float: right;">{{Total}}</span></div>
+                </div>
+                <div style="clear: both; padding-top: 4px;">
+                    <p style="margin: 0 0 10px; font-size: 14px; font-weight: 600; color: #111111;">Thank you!</p>
+                    <p style="margin: 0; padding-top: 10px; border-top: 1px solid #e2e2e2; font-size: 12px; color: #555555;"><strong style="color: #111111;">Notice:</strong> A finance charge of 1.5% will be made on unpaid balances after 30 days.</p>
+                </div>
+                <footer style="margin-top: 18px; padding-top: 8px; border-top: 1px solid #e2e2e2; font-size: 11px; color: #666666; text-align: center;" *ngIf="valueForUser?.RepotFooter">{{valueForUser.RepotFooter}}</footer>
             </div>
         </div>
 
@@ -766,7 +740,7 @@
                                 <input type="text" id="PatientSearch" class="form-control form-control-sm form-control-alternative" formControlName="PatientName" [(ngModel)]="PatientTestmodel.PatientName" (click)="LoadPatient()" placeholder="Search by mobile no" autocomplete="off">
                                 <div class="input-group-prepend btn btn-light" style="width:50px;" (click)="openNewPatient()">
                                     <span class="svgIcon">
-                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" focusable="false" width="1em" height="1em" style="-ms-transform: rotate(360deg);-webkit-transform: rotate(360deg);transform: rotate(360deg);width: 22px;margin-right: 13px;height: 22px;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="#626262" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #5e72e4;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M20 8v6"></path><path d="M23 11h-6"></path></g></svg>
+                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" focusable="false" width="1em" height="1em" style="-ms-transform: rotate(360deg);-webkit-transform: rotate(360deg);transform: rotate(360deg);width: 22px;margin-right: 13px;height: 22px;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="#626262" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: var(--hms-primary);"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M20 8v6"></path><path d="M23 11h-6"></path></g></svg>
                                     </span>
                                 </div>
                             </div>

@@ -1,14 +1,12 @@
-﻿import { Component, OnInit } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { Router } from '@angular/router';
 import { PatientService } from './PatientService';
-import { emr_patient } from './PatientModel';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { forEach } from '@angular/router/src/utils/collection';
 declare var $: any;
 @Component({
     moduleId: module.id,

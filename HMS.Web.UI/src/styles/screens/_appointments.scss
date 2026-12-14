@@ -1,0 +1,820 @@
+// =============================================================================
+// Appointments / Schedule screen (theme/Module/setup/Appointment)
+// Layout: toolbar  |  queue (left) + FullCalendar or patient detail (right)
+// =============================================================================
+
+$hms-appt-toolbar-h: 68px;
+$hms-topbar-h: 60px;
+
+// Status colours. These mirror the colours the API assigns to calendar events
+// (emr_appointment_mfController: StatusId -> Color), so queue and calendar match.
+$hms-appt-status: (
+    1: #94a3b8,   // All / default
+    2: #fd8d64,   // Missed
+    5: #f2b33d,   // Arrival
+    6: #dd2626,   // Cancelled
+    7: #38bdf8,   // Delay
+    8: #6597ff,   // Waiting
+    9: #0bb8ab,   // Checkout
+    10: #fb64a7,  // Engaged
+    25: #6265fd   // Scheduled
+);
+
+body .appointmentWraper {
+    .AppointmentContainer {
+        padding: var(--hms-space-4) var(--hms-space-6) var(--hms-space-6) !important;
+
+        @media (max-width: 767px) {
+            padding: var(--hms-space-3) !important;
+        }
+    }
+
+    > .appointmentWraper > .AppointmentContainer > .row > .col > .Cardview {
+        margin: 0 !important;
+    }
+
+    // ---- Toolbar ----------------------------------------------------------
+    .hms-appt-header {
+        padding: 0;
+        background: transparent;
+    }
+
+    .hms-appt-toolbar {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--hms-space-3);
+        min-height: $hms-appt-toolbar-h;
+        margin: 0;
+        padding: var(--hms-space-3) var(--hms-space-4);
+        border-bottom: 1px solid var(--hms-border);
+
+        .page_title {
+            font-size: var(--hms-text-lg);
+            font-weight: var(--hms-weight-semibold);
+            margin: 0;
+        }
+    }
+
+    .hms-appt-toolbar__title {
+        display: flex;
+        align-items: center;
+        gap: var(--hms-space-2);
+        margin-right: auto;
+    }
+
+    .hms-appt-toolbar__count {
+        padding: 2px 9px;
+        font-size: var(--hms-text-xs);
+        font-weight: var(--hms-weight-medium);
+        color: var(--hms-primary-700);
+        background: var(--hms-primary-soft);
+        border-radius: var(--hms-radius-pill);
+    }
+
+    // Override legacy borderless search group
+    .AppointmentActionBlock .searchWraper.hms-appt-toolbar__filters {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: var(--hms-space-2);
+        margin: 0;
+        border: 0;
+    }
+
+    .hms-appt-toolbar__date,
+    .hms-appt-toolbar__search {
+        position: relative;
+        display: flex;
+        align-items: center;
+        height: var(--hms-control-height-sm);
+        padding-left: 32px;
+        background: var(--hms-surface);
+        border: 1px solid var(--hms-border-strong);
+        border-radius: var(--hms-radius-sm);
+        transition: border-color var(--hms-duration) var(--hms-ease), box-shadow var(--hms-duration) var(--hms-ease);
+
+        > svg {
+            position: absolute;
+            left: 10px;
+            color: var(--hms-text-subtle);
+            pointer-events: none;
+        }
+
+        &:focus-within {
+            border-color: var(--hms-primary-500);
+            box-shadow: var(--hms-focus-ring);
+        }
+    }
+
+    .hms-appt-toolbar__date {
+        width: 168px;
+
+        cursor: pointer;
+
+        // <Datetime-Component> host + its wrapper div must fill the chip, or the
+        // picker collapses and its buttons paint over the date text.
+        > datetime-component,
+        > datetime-component > div {
+            display: block;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 100%;
+        }
+
+        .mydp {
+            display: block;
+            width: 100% !important;
+            height: 100%;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+        }
+
+        // mydatepicker absolutely positions the input over the whole control;
+        // lay it out normally instead.
+        .mydp .selectiongroup {
+            display: flex !important;
+            align-items: center;
+            width: 100%;
+            height: 100%;
+            background: transparent !important;
+        }
+
+        .mydp .selection {
+            position: static !important;
+            flex: 1 1 auto;
+            min-width: 0;
+            height: 30px !important;
+            padding: 0 10px 0 0;
+            background: transparent !important;
+            border: 0 !important;
+            color: var(--hms-text);
+            font-family: var(--hms-font);
+            font-size: var(--hms-text-sm) !important;
+            cursor: pointer;
+        }
+
+        // The chip has its own calendar icon and the input opens the selector
+        // (openSelectorOnInputClick), so the library's clear/picker buttons are redundant.
+        .mydp .selbtngroup {
+            display: none !important;
+        }
+
+        .mydp .selector {
+            top: calc(100% + 4px);
+            left: -33px;
+            border-color: var(--hms-border);
+            border-radius: var(--hms-radius-md);
+            box-shadow: var(--hms-shadow-lg);
+            font-family: var(--hms-font);
+        }
+    }
+
+    .hms-appt-toolbar__search {
+        width: 220px;
+
+        .form-control {
+            height: 30px;
+            min-height: 0;
+            padding: 0 10px 0 0;
+            border: 0 !important;
+            background: transparent !important;
+            box-shadow: none !important;
+            font-size: var(--hms-text-sm);
+        }
+    }
+
+    .hms-appt-toolbar__quick .dropdown-toggle::after {
+        display: none;
+    }
+
+    .hms-appt-toolbar__actions {
+        display: flex;
+        align-items: center;
+        gap: var(--hms-space-2);
+    }
+
+    .hms-icon-btn {
+        width: var(--hms-control-height-sm);
+        padding: 0;
+    }
+
+    @media (max-width: 991px) {
+        .hms-appt-toolbar__title {
+            flex-basis: 100%;
+        }
+
+        .hms-appt-toolbar__filters {
+            flex: 1 1 auto;
+        }
+
+        .hms-appt-toolbar__search {
+            flex: 1 1 160px;
+            width: auto;
+        }
+    }
+
+    // ---- Layout -----------------------------------------------------------
+    .hms-appt-layout {
+        flex-wrap: nowrap;
+        align-items: stretch;
+
+        @media (max-width: 767px) {
+            flex-wrap: wrap;
+        }
+    }
+
+    .AppointmentLeftCol.hms-appt-queue {
+        flex: 0 0 292px;
+        max-width: 292px;
+        margin: 0;
+        border-right: 1px solid var(--hms-border);
+        background: var(--hms-surface-muted);
+
+        @media (max-width: 767px) {
+            flex-basis: 100%;
+            max-width: 100%;
+            border-right: 0;
+            border-bottom: 1px solid var(--hms-border);
+        }
+    }
+
+    .ShowpatientDetail .AppointmentLeftCol.hms-appt-queue {
+        max-width: 292px;
+    }
+
+    .AppointmentLeftCol .ApptPatientDetail {
+        padding: 0;
+
+        .overflow_container {
+            height: calc(100vh - #{$hms-topbar-h + $hms-appt-toolbar-h + 40px});
+            padding: var(--hms-space-3);
+            overflow-y: auto;
+
+            @media (max-width: 767px) {
+                height: auto;
+                max-height: 60vh;
+            }
+        }
+    }
+
+    .colFullCalendar.hms-appt-main {
+        max-width: none;
+        min-width: 0;
+        padding: var(--hms-space-3) !important;
+    }
+
+    // ---- Queue ------------------------------------------------------------
+    .hms-appt-queue__heading {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        padding: 0 2px var(--hms-space-2);
+        font-size: var(--hms-text-xs);
+        font-weight: var(--hms-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--hms-text-muted);
+    }
+
+    .hms-appt-queue__range {
+        font-weight: var(--hms-weight-medium);
+        text-transform: none;
+        letter-spacing: 0;
+    }
+
+    .hms-appt-queue__list {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .hms-appt-card {
+        --hms-appt-accent: #{map-get($hms-appt-status, 1)};
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 10px 10px 10px 12px;
+        background: var(--hms-surface);
+        border: 1px solid var(--hms-border);
+        border-left: 3px solid var(--hms-appt-accent);
+        border-radius: var(--hms-radius-md);
+        box-shadow: var(--hms-shadow-xs);
+        transition: border-color var(--hms-duration) var(--hms-ease), box-shadow var(--hms-duration) var(--hms-ease), background-color var(--hms-duration) var(--hms-ease);
+
+        &:hover {
+            box-shadow: var(--hms-shadow-sm);
+            border-color: var(--hms-gray-300);
+            border-left-color: var(--hms-appt-accent);
+        }
+
+        &.active {
+            background: var(--hms-primary-soft);
+            border-color: var(--hms-primary-300);
+            border-left-color: var(--hms-appt-accent);
+            box-shadow: 0 0 0 1px var(--hms-primary-300);
+
+            .hms-appt-card__name {
+                color: var(--hms-primary-800);
+            }
+        }
+    }
+
+    @each $id, $color in $hms-appt-status {
+        .hms-appt-card.hms-status-#{$id} {
+            --hms-appt-accent: #{$color};
+        }
+    }
+
+    .hms-appt-card__avatar {
+        flex: 0 0 auto;
+        width: 38px;
+        height: 38px;
+        padding: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 50%;
+        background: var(--hms-gray-100);
+        cursor: pointer;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .hms-appt-card__body {
+        min-width: 0;
+        flex: 1 1 auto;
+    }
+
+    .hms-appt-card__name {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+        padding: 0;
+        border: 0;
+        background: none;
+        text-align: left;
+        font-size: var(--hms-text-base);
+        font-weight: var(--hms-weight-semibold);
+        color: var(--hms-gray-900);
+        text-transform: capitalize;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        cursor: pointer;
+
+        &:hover {
+            color: var(--hms-primary-700);
+        }
+    }
+
+    .hms-appt-card__tag {
+        flex: 0 0 auto;
+        padding: 0 6px;
+        font-size: 10.5px;
+        font-weight: var(--hms-weight-medium);
+        line-height: 18px;
+        color: var(--hms-gray-600);
+        background: var(--hms-gray-100);
+        border-radius: var(--hms-radius-pill);
+        text-transform: none;
+
+        &:empty {
+            display: none;
+        }
+    }
+
+    .hms-appt-card__meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        margin-top: 4px;
+    }
+
+    .hms-appt-card__time {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        font-size: var(--hms-text-xs);
+        color: var(--hms-text-muted);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    // Status select styled as a pill in the status colour
+    select.hms-appt-card__status {
+        appearance: none;
+        -webkit-appearance: none;
+        max-width: 120px;
+        height: 22px;
+        min-height: 0;
+        margin: 0;
+        padding: 0 20px 0 9px;
+        font-size: 11.5px;
+        font-weight: var(--hms-weight-medium);
+        color: var(--hms-gray-800);
+        border: 1px solid var(--hms-border);
+        border-radius: var(--hms-radius-pill);
+        background: var(--hms-surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 7px center;
+        box-shadow: inset 3px 0 0 var(--hms-appt-accent);
+        cursor: pointer;
+
+        &:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        &:focus {
+            outline: none;
+            border-color: var(--hms-primary-500);
+        }
+    }
+
+    .hms-appt-queue__empty {
+        padding: var(--hms-space-6) var(--hms-space-2);
+        background: var(--hms-surface);
+        border: 1px dashed var(--hms-border-strong);
+        border-radius: var(--hms-radius-md);
+
+        .nodateFound {
+            margin: 0;
+            font-size: var(--hms-text-base);
+        }
+    }
+
+    .hms-appt-queue__pager {
+        justify-content: center;
+        margin: var(--hms-space-3) 0 0;
+
+        > li > a {
+            min-width: 30px;
+            height: 30px;
+            padding: 0 8px;
+        }
+    }
+
+    // ---- Filters ----------------------------------------------------------
+    .hms-appt-filters {
+        margin-top: var(--hms-space-4);
+
+        .card {
+            margin-bottom: var(--hms-space-2);
+            border: 1px solid var(--hms-border);
+            border-radius: var(--hms-radius-md) !important;
+            box-shadow: none;
+            overflow: hidden;
+        }
+
+        .card-header {
+            padding: 0 !important;
+            background: var(--hms-surface);
+            border-bottom: 0;
+
+            .btn-link {
+                display: flex !important;
+                align-items: center;
+                justify-content: space-between;
+                width: 100%;
+                min-height: 40px;
+                padding: 0 12px !important;
+                color: var(--hms-gray-800);
+                text-decoration: none;
+                box-shadow: none;
+
+                &:not(.collapsed) .hms-appt-filters__chevron {
+                    transform: rotate(180deg);
+                }
+            }
+        }
+
+        .card-body {
+            padding: 4px 12px 10px;
+            border-top: 1px solid var(--hms-gray-100);
+        }
+    }
+
+    .hms-appt-filters__title {
+        font-size: var(--hms-text-sm);
+        font-weight: var(--hms-weight-semibold);
+    }
+
+    .hms-appt-filters__chevron {
+        color: var(--hms-text-muted);
+        transition: transform var(--hms-duration) var(--hms-ease);
+    }
+
+    .hms-appt-filters__item {
+        display: flex;
+        align-items: center;
+        min-height: 30px;
+        margin: 0;
+
+        .custom-control-label {
+            flex: 1 1 auto;
+            margin: 0;
+            font-size: var(--hms-text-sm);
+            font-weight: var(--hms-weight-regular);
+            color: var(--hms-gray-700);
+            cursor: pointer;
+        }
+    }
+
+    .hms-appt-filters__count {
+        min-width: 24px;
+        padding: 0 6px;
+        font-size: 11px;
+        font-weight: var(--hms-weight-semibold);
+        line-height: 18px;
+        text-align: center;
+        color: var(--hms-gray-600);
+        background: var(--hms-gray-100);
+        border-radius: var(--hms-radius-pill);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .custom-control-input:checked ~ .custom-control-label::before {
+        background-color: var(--hms-primary);
+        border-color: var(--hms-primary);
+    }
+
+    // ---- Calendar (FullCalendar 3 + scheduler) ----------------------------
+    .fc-scroller.fc-time-grid-container {
+        height: calc(100vh - #{$hms-topbar-h + $hms-appt-toolbar-h + 120px}) !important;
+    }
+
+    .fc {
+        font-family: var(--hms-font);
+        font-size: var(--hms-text-sm);
+        color: var(--hms-text);
+    }
+
+    .fc-toolbar.fc-header-toolbar {
+        display: flex;
+        align-items: center;
+        margin: 0 0 var(--hms-space-3);
+
+        .fc-left,
+        .fc-right {
+            float: none;
+        }
+
+        .fc-center {
+            float: none;
+            flex: 1 1 auto;
+            width: auto;
+            text-align: center;
+
+            h2 {
+                font-size: var(--hms-text-md);
+                font-weight: var(--hms-weight-semibold);
+                font-family: var(--hms-font);
+                color: var(--hms-gray-900);
+            }
+        }
+    }
+
+    .fc-button,
+    .fc-state-default {
+        height: var(--hms-control-height-sm);
+        padding: 0 12px;
+        background: var(--hms-surface);
+        background-image: none;
+        border: 1px solid var(--hms-border-strong);
+        border-radius: var(--hms-radius-sm);
+        color: var(--hms-gray-700);
+        text-shadow: none;
+        box-shadow: none;
+        font-size: var(--hms-text-sm);
+        font-weight: var(--hms-weight-medium);
+        text-transform: capitalize;
+
+        &:hover {
+            background: var(--hms-surface-muted);
+            color: var(--hms-gray-900);
+        }
+
+        &.fc-state-disabled {
+            opacity: 0.5;
+        }
+    }
+
+    .fc-button-group > .fc-button {
+        border-radius: 0;
+
+        &:first-child {
+            border-radius: var(--hms-radius-sm) 0 0 var(--hms-radius-sm);
+        }
+
+        &:last-child {
+            border-radius: 0 var(--hms-radius-sm) var(--hms-radius-sm) 0;
+        }
+    }
+
+    .fc-today-button {
+        margin-left: var(--hms-space-2);
+    }
+
+    .fc-unthemed {
+        th,
+        td,
+        thead,
+        tbody,
+        .fc-divider,
+        .fc-row,
+        .fc-content,
+        .fc-popover,
+        .fc-list-view,
+        .fc-list-heading td {
+            border-color: var(--hms-gray-100);
+        }
+
+        td.fc-today {
+            background: transparent;
+        }
+    }
+
+    .fc-view-container {
+        background: var(--hms-surface);
+        border: 1px solid var(--hms-border);
+        border-radius: var(--hms-radius-md);
+        overflow: hidden;
+    }
+
+    th.fc-resource-cell,
+    .fc-head th {
+        padding: 10px 6px;
+        background: var(--hms-surface-muted);
+        font-size: var(--hms-text-sm);
+        font-weight: var(--hms-weight-semibold);
+        color: var(--hms-gray-700);
+        text-transform: capitalize;
+    }
+
+    .fc-axis,
+    .fc-time {
+        font-size: 11.5px;
+        color: var(--hms-text-muted);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .fc-time-grid .fc-slats td {
+        height: 26px;
+    }
+
+    .fc-time-grid .fc-slats .fc-minor td {
+        border-top-style: dashed;
+        border-top-color: var(--hms-gray-100);
+    }
+
+    .fc-nonbusiness {
+        background: repeating-linear-gradient(135deg, var(--hms-gray-50), var(--hms-gray-50) 6px, var(--hms-gray-100) 6px, var(--hms-gray-100) 12px);
+        opacity: 1;
+    }
+
+    .fc-highlight {
+        background: var(--hms-primary-100);
+        opacity: 0.6;
+    }
+
+    .fc-now-indicator {
+        border-color: var(--hms-danger);
+    }
+
+    .fc-now-indicator-arrow {
+        border-top-color: var(--hms-danger);
+        border-bottom-color: var(--hms-danger);
+    }
+
+    .fc-event {
+        padding: 2px 6px;
+        border-width: 0 0 0 3px;
+        border-radius: var(--hms-radius-sm);
+        box-shadow: var(--hms-shadow-xs);
+        font-size: 12px;
+        font-weight: var(--hms-weight-semibold);
+        // Server colours include light shades (#dddddd, #fdca66), so use dark text.
+        color: var(--hms-gray-900);
+
+        .fc-time,
+        .fc-title {
+            color: var(--hms-gray-900);
+        }
+
+        .fc-time {
+            font-size: 11px;
+            font-weight: var(--hms-weight-medium);
+            opacity: 0.8;
+        }
+
+        &:hover {
+            box-shadow: var(--hms-shadow-md);
+        }
+    }
+
+    // ---- Patient detail panel -------------------------------------------
+    .PatientDetailBox {
+        background: var(--hms-surface);
+        border-radius: var(--hms-radius-md);
+
+        > .row > .col > .card {
+            border: 0;
+            box-shadow: none;
+        }
+
+        .NavtabLine {
+            padding: 0 !important;
+        }
+
+        .nav-tabs {
+            position: sticky;
+            top: 60px;
+            z-index: 5;
+            flex-wrap: nowrap;
+            overflow-x: auto;
+            padding-right: 48px;
+            background: var(--hms-surface);
+            scrollbar-width: none;
+
+            &::-webkit-scrollbar {
+                display: none;
+            }
+
+            .nav-link {
+                white-space: nowrap;
+                cursor: pointer;
+            }
+        }
+
+        .tab-content {
+            padding-top: var(--hms-space-4);
+        }
+    }
+
+    .closePatietnDetail {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 34px;
+        height: 34px;
+        top: 4px;
+        right: 4px;
+        font-size: 15px;
+        color: var(--hms-gray-500);
+        background: var(--hms-surface);
+        border: 1px solid var(--hms-border);
+        border-radius: var(--hms-radius-sm);
+        z-index: 6;
+        transition: background-color var(--hms-duration) var(--hms-ease), color var(--hms-duration) var(--hms-ease);
+
+        &:hover {
+            color: var(--hms-gray-900);
+            background: var(--hms-gray-100);
+        }
+    }
+}
+
+// The legacy floating calendar actions are now in the toolbar.
+body .appointmentWraper .btn_calendar_right {
+    display: none;
+}
+
+// Calendar hover card (built in AppointmentComponentList.ts eventMouseover)
+body .tooltipevent {
+    min-width: 220px;
+    padding: 10px 2px;
+    background: var(--hms-surface);
+    color: var(--hms-text);
+    border: 1px solid var(--hms-border);
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-lg);
+    font-size: var(--hms-text-sm);
+
+    strong {
+        display: block;
+        font-size: 11px;
+        font-weight: var(--hms-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--hms-text-muted);
+    }
+
+    p {
+        margin: 0 0 6px;
+        color: var(--hms-gray-900);
+        font-weight: var(--hms-weight-medium);
+    }
+
+    hr {
+        margin: 4px 0 8px;
+        border-color: var(--hms-border);
+    }
+}

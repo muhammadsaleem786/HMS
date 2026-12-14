@@ -54,6 +54,30 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             _pur_vendorService = pur_vendorService;
             _adm_genericService = adm_genericService;
         }
+        /// <summary>
+        /// Normalises Model.Barcode (trimmed, empty -> null) and returns an error
+        /// message if it is not printable ASCII (Code 128) or another item of the
+        /// same clinic already uses it; null when it is fine.
+        /// </summary>
+        private string ValidateBarcode(adm_item Model, decimal CompanyID, decimal? currentItemId)
+        {
+            Model.Barcode = string.IsNullOrWhiteSpace(Model.Barcode) ? null : Model.Barcode.Trim();
+            if (Model.Barcode == null)
+                return null;
+
+            if (Model.Barcode.Length > 64 || Model.Barcode.Any(c => c < 32 || c > 126))
+                return "Barcode can only contain letters, numbers and symbols (max 64 characters).";
+
+            var barcode = Model.Barcode;
+            var duplicate = _service.Queryable()
+                .Where(a => a.CompanyId == CompanyID && a.Barcode == barcode
+                         && (currentItemId == null || a.ID != currentItemId))
+                .Select(a => a.Name)
+                .FirstOrDefault();
+
+            return duplicate == null ? null : "Barcode " + barcode + " is already used by " + duplicate + ".";
+        }
+
         public async Task<ResponseInfo> Save(adm_item Model)
         {
             var objResponse = new ResponseInfo();
@@ -74,6 +98,13 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 {
                     objResponse.IsSuccess = false;
                     objResponse.ErrorMessage = Model.Name + " " + "already exist.";
+                }
+                var barcodeError = ValidateBarcode(Model, CompanyID, null);
+                if (barcodeError != null)
+                {
+                    objResponse.IsSuccess = false;
+                    objResponse.ErrorMessage = barcodeError;
+                    return objResponse;
                 }
                 decimal ID = 1;
                 if (_service.Queryable().Count() > 0)
@@ -140,6 +171,13 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 decimal CompanyID = Request.CompanyID();
                 var oldModel = _service.Queryable().AsNoTracking()
                     .FirstOrDefault(x => x.ID == Model.ID && x.CompanyId == CompanyID);
+                var barcodeError = ValidateBarcode(Model, CompanyID, Model.ID);
+                if (barcodeError != null)
+                {
+                    objResponse.IsSuccess = false;
+                    objResponse.ErrorMessage = barcodeError;
+                    return objResponse;
+                }
                 Model.UnitDropDownID = (int)sys_dropdown_mfEnum.ItemUnitDropDownID;
                 Model.CategoryDropDownID = (int)sys_dropdown_mfEnum.CategoryDropDownID;
                 Model.ItemTypeDropDownID = (int)sys_dropdown_mfEnum.ItemTypeDropDownID;

@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpService } from './HttpService';
 import { EncryptionService } from './encryption.service';
-import { GlobalVariable, CultureInfo, LanguageInfo, UserScreens } from '../AngularConfig/global';
-import { Observable } from 'rxjs';
-import { FormGroup, FormControl, FormBuilder, Validators, ValidatorFn } from '@angular/forms';
+import { GlobalVariable, CultureInfo } from '../AngularConfig/global';
+import { FormControl, ValidatorFn } from '@angular/forms';
 
 interface MultilingualModel {
     CultureID: number,

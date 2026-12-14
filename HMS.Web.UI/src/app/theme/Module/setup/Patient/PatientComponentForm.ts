@@ -1,16 +1,13 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { emr_patient } from './PatientModel';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { PatientService } from './PatientService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
-import { PhoneMaskDirective } from '../../../../CommonComponent/PhoneMaskDirective';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { IMyDateModel } from 'mydatepicker';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { Observable } from 'rxjs';
 //import SlimSelect from 'slim-select';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';

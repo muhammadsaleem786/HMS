@@ -8,11 +8,12 @@ import { MyDatePickerModule } from 'mydatepicker';
 import { LayoutModule } from '../theme/layouts/layout.module';
 import { RouterModule } from '@angular/router';
 import { DatetimePickerComponent } from '../CommonComponent/DatetimePickerComponent/DatetimePickerComponent';
-import { DialogboxComponent } from '../CommonComponent/DialogboxComponent/DialogboxComponent';
 import { ViewerComponent } from '../CommonComponent/ReportViewer/ViewerComponent';
 import { FileUploadComponent } from '../CommonComponent/FileUploadComponent/FileUploadComponent';
 import { PaginationComponent } from '../CommonComponent/PaginationComponent';
 import { PhoneMaskDirective } from '../CommonComponent/PhoneMaskDirective';
+import { DebouncedKeyupDirective } from '../CommonComponent/DebouncedKeyupDirective';
+import { BarcodeComponent } from '../CommonComponent/Barcode/BarcodeComponent';
 import { MatStepperModule } from '@angular/material';
 import { MatInputModule, MatAutocompleteModule } from '@angular/material';
 import { MatCheckboxModule } from '@angular/material/checkbox';
@@ -55,8 +56,9 @@ import { FilterPipe } from '../angularfilter/filter.pipe'
         ViewerComponent,
         PaginationComponent,
         PhoneMaskDirective,
+        DebouncedKeyupDirective,
+        BarcodeComponent,
         DatetimePickerComponent,
-        DialogboxComponent,
         FilterPipe
     ],
     exports: [
@@ -83,8 +85,9 @@ import { FilterPipe } from '../angularfilter/filter.pipe'
         ViewerComponent,
         PaginationComponent,
         PhoneMaskDirective,
+        DebouncedKeyupDirective,
+        BarcodeComponent,
         DatetimePickerComponent,
-        DialogboxComponent,
         NgxPrintModule,
         FilterPipe
     ],

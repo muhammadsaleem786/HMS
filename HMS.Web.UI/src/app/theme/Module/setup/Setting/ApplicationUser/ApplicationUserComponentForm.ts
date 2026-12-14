@@ -1,19 +1,18 @@
-﻿import { Component, AfterViewInit, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener, Renderer2 } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators, AbstractControl } from '@angular/forms';
+﻿import { Component, Input, Output, OnInit, EventEmitter, ViewChild, ElementRef, HostListener, Renderer2 } from '@angular/core';
+import { FormGroup, FormBuilder, Validators, AbstractControl } from '@angular/forms';
 import { ApplicationUserModel, AssignDoctor } from './ApplicationUserModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { ApplicationUserService } from './ApplicationUserService';
 import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { IMyDpOptions, IMyDateModel, MyDatePicker } from 'mydatepicker';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AttendanceService } from '../../Employee/Attendance/AttendanceService';
-import { debounce, filter } from 'rxjs/operators';
+import { filter } from 'rxjs/operators';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
-import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
+import { DomSanitizer } from '@angular/platform-browser';
 
 declare var $: any;
 @Component({

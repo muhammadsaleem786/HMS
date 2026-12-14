@@ -1,24 +1,20 @@
-import { Component, OnInit, ViewChild, ElementRef, ChangeDetectorRef, Input, TemplateRef } from '@angular/core';
+import { Component, OnInit, ViewChild, TemplateRef } from '@angular/core';
 import { lab_patient_test, lab_result_mf, lab_result_dt } from '../Lab/CatalogModel';
-import { FormGroup, FormControl, FormBuilder, Validators, FormsModule } from '@angular/forms';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { LoaderService } from '../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { PatientService } from './../Patient/PatientService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { LabService } from './LabService';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { FileService } from '../../../../CommonService/FileService';
 import { AppointmentService } from '../Appointment/AppointmentService';
 import { emr_patient } from '../Appointment/AppointmentModel';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig'
 declare var $: any;
-import { debounce } from 'lodash';
-import { forEach } from '@angular/router/src/utils/collection';
 @Component({
     selector: 'app-LabDashboard',
     templateUrl: './LabDashboardComponent.html',

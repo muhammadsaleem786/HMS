@@ -1,14 +1,13 @@
-﻿import { Component, OnInit, ViewChild } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component, ViewChild } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { LoanModel, pr_loan_payment_dt, PayrollTempDetailModel, AdjustmentModel, PaginationSumModel, PaginationDetailSumModel } from './LoanModel';
+import { pr_loan_payment_dt, PayrollTempDetailModel, AdjustmentModel, PaginationSumModel, PaginationDetailSumModel } from './LoanModel';
 import { LoanService } from './LoanService';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { MatPaginator, MatSort, MatTableDataSource, MatTable, PageEvent } from '@angular/material';
-import { DataSource } from '@angular/cdk/table';
+import { MatPaginator, MatSort, MatTableDataSource, PageEvent } from '@angular/material';
 import { SelectionModel } from '@angular/cdk/collections';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 

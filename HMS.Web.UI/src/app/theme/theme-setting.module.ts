@@ -56,7 +56,6 @@ import { VendorComponentForm } from '../theme/Module/setup/Items/Vendor/VendorCo
 import { InvoiceComponentList } from '../theme/Module/setup/Items/Invoice/InvoiceComponentList';
 import { InvoiceComponentForm } from '../theme/Module/setup/Items/Invoice/InvoiceComponentForm';
 import { ItemPaymentComponentForm } from '../theme/Module/setup/Items/Payment/ItemPaymentComponentForm';
-import { ItemPaymentComponentList } from '../theme/Module/setup/Items/Payment/ItemPaymentComponentList';
 import { IncomeComponentForm } from '../theme/Module/setup/Income/IncomeComponentForm';
 import { IncomeComponentList } from '../theme/Module/setup/Income/IncomeComponentList';
 import { ExpenseComponentForm } from '../theme/Module/setup/Expense/ExpenseComponentForm';
@@ -262,7 +261,7 @@ const routes: Routes = [
         //Item Module
         IncomeComponentForm, IncomeComponentList, ItemComponentList, ItemComponentForm, VendorComponentList, VendorComponentForm,
         SaleInvoiceComponentList, SaleInvoiceComponentForm, QuoteInvoiceComponentList, QuoteInvoiceComponentForm,  InvoiceComponentList, InvoiceComponentForm, ItemPaymentComponentForm
-        , ExpenseComponentList, ExpenseComponentForm, ItemPaymentComponentList, RestockComponentList, ExpireComponentList, ImportItemComponent, SalePaymentComponentList, SalePaymentComponentForm,
+        , ExpenseComponentList, ExpenseComponentForm, RestockComponentList, ExpireComponentList, ImportItemComponent, SalePaymentComponentList, SalePaymentComponentForm,
         //end
         //admin module
         PaymentComponentForm, PaymentComponentList, SubscriberComponentList, RegisterComponentForm,

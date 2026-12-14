@@ -1,5 +1,5 @@
-import { Component, OnInit, ViewChild, ElementRef, Output, Input, EventEmitter, HostListener, OnDestroy } from '@angular/core';
-import { FormBuilder, FormGroup, Validators, ValidationErrors, ValidatorFn } from '@angular/forms';
+import { Component, OnInit, ViewChild, ElementRef, HostListener, OnDestroy } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { EmployeeService } from './EmployeeService';
 import { Router } from '@angular/router';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
@@ -28,9 +28,7 @@ import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { PayscheduleService } from '../Payschedule/PayScheduleService';
 import { Payschedule } from '../Payschedule/PayScheduleModel';
-import { Observable } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { debug } from 'util';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 
 @Component({

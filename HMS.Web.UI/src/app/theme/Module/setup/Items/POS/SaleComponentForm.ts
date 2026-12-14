@@ -3,12 +3,11 @@ import { Component, ViewChild, ElementRef, TemplateRef, ViewChildren, QueryList,
 import { Router } from '@angular/router';
 import { SaleService } from './SaleService';
 import { SaleHoldService } from './SaleHoldService';
-import { SaleModel, pur_sale_dt, SaleHoldModel, pur_sale_hold_dt } from './SaleModel';
+import { SaleModel, pur_sale_dt, SaleHoldModel } from './SaleModel';
 import { ActivatedRoute } from '@angular/router';
 import { IMyDateModel } from 'mydatepicker';
-import jsPDF from 'jspdf';
 import { AsidebarService } from '../../../../../CommonService/AsidebarService';
-import { ValidationVariables, GlobalVariable } from '../../../../../AngularConfig/global';
+import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { emr_patient } from '../../Appointment/AppointmentModel';
@@ -17,7 +16,7 @@ import { ItemService } from '../../Items/AddItems/ItemService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { VendorModel } from '../Vendor/VendorModel';
 import { VendorService } from '../Vendor/VendorService';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { filter } from 'rxjs/operators';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 declare var $: any;
@@ -307,48 +306,117 @@ export class SaleComponentForm {
                 $('#itemSearch').val(ui.item.label);
             },
             select: (event, ui) => {
-                if (ui.item.stock < 0 && !ui.item.IsAllowNegativeStock) {
-                    this.toastr.Error("Error", "The item is out of stock.");
-                    ui.item.value = null;
-                    return;
-                }
-                if (ui.item.ItemTypeId == 3 || ui.item.ItemTypeId == 4) {
-                    this.loadBatchAndSerialItem(ui.item.value);
-                    ui.item.value = null;
-                } else {
-                    var obj = new pur_sale_dt();
-                    obj.Quantity = 1;
-                    obj.ItemID = ui.item.value;
-                    obj.ItemName = ui.item.label;
-                    obj.Rate = ui.item.CostPrice;
-                    obj.DiscountType = 1;
-                    obj.TotalAmount = obj.Quantity * obj.Rate;
-                    obj.TypeValue = ui.item.TypeValue;
-                    obj.Stock = ui.item.stock;
-                    obj.GroupId = ui.item.GroupId;
-                    obj.IsAllowNegativeStock = ui.item.IsAllowNegativeStock;
-                    ui.item.value = null;
-                    var appendQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == obj.ItemID).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
-                    appendQty = appendQty + obj.Quantity;
-                    if (ui.item.stock < appendQty && !ui.item.IsAllowNegativeStock) {
-                        this.toastr.Error("Error", "The item is out of stock.");
-                        this.CalculateSubTotal();
-                        return;
-                    } else {
-                        this.Sale_itemdynamicArray.push(obj);
-                        this.CalculateSubTotal();
-                    }
-                    $('#itemSearch').val('');
-                    setTimeout(() => {
-                        const inputs = this.quantityInputs.toArray();
-                        if (inputs.length > 0) {
-                            inputs[inputs.length - 1].nativeElement.focus();
-                            inputs[inputs.length - 1].nativeElement.select();
-                        }
-                    }, 100);
-                }
+                this.AddSaleItem(ui.item, false);
+                ui.item.value = null;
             }
         });
+    }
+
+    /**
+     * Adds an item to the sale lines. Used by the name search (autocomplete) and
+     * the barcode scanner. `item` has the autocomplete shape: value (item ID),
+     * label, CostPrice (sale rate), ItemTypeId, stock, TypeValue, GroupId,
+     * IsAllowNegativeStock.
+     *
+     * A scan of an item that is already on the sale adds 1 to that line instead
+     * of adding a new line; the name search keeps its old behaviour (new line,
+     * cursor in its quantity box).
+     */
+    AddSaleItem(item: any, fromScan: boolean) {
+        if (item.stock < 0 && !item.IsAllowNegativeStock) {
+            this.toastr.Error("Error", "The item is out of stock.");
+            return;
+        }
+        if (item.ItemTypeId == 3 || item.ItemTypeId == 4) {
+            this.loadBatchAndSerialItem(item.value);
+            return;
+        }
+
+        var alreadyQty = this.Sale_itemdynamicArray.filter(a => a.ItemID == item.value).reduce((sum, a) => sum + parseInt(a.Quantity, 10), 0);
+        if (item.stock < alreadyQty + 1 && !item.IsAllowNegativeStock) {
+            this.toastr.Error("Error", "The item is out of stock.");
+            this.CalculateSubTotal();
+            return;
+        }
+
+        if (fromScan) {
+            var existing = this.Sale_itemdynamicArray.filter(a => a.ItemID == item.value && !a.BatchSarialNumber)[0];
+            if (existing) {
+                existing.Quantity = parseInt(existing.Quantity, 10) + 1;
+                existing.TotalAmount = existing.Rate * existing.Quantity;
+                this.CalculateSubTotal();
+                return;
+            }
+        }
+
+        var obj = new pur_sale_dt();
+        obj.Quantity = 1;
+        obj.ItemID = item.value;
+        obj.ItemName = item.label;
+        obj.Rate = item.CostPrice;
+        obj.DiscountType = 1;
+        obj.TotalAmount = obj.Quantity * obj.Rate;
+        obj.TypeValue = item.TypeValue;
+        obj.Stock = item.stock;
+        obj.GroupId = item.GroupId;
+        obj.IsAllowNegativeStock = item.IsAllowNegativeStock;
+        this.Sale_itemdynamicArray.push(obj);
+        this.CalculateSubTotal();
+
+        if (!fromScan) {
+            $('#itemSearch').val('');
+            setTimeout(() => {
+                const inputs = this.quantityInputs.toArray();
+                if (inputs.length > 0) {
+                    inputs[inputs.length - 1].nativeElement.focus();
+                    inputs[inputs.length - 1].nativeElement.select();
+                }
+            }, 100);
+        }
+    }
+
+    // Scans are processed one after another, so fast consecutive scans are not
+    // dropped or reordered while an earlier lookup is still in flight.
+    private scanQueue: Promise<any> = Promise.resolve();
+
+    /**
+     * POS "Start scanning" box: a scanner types the barcode and presses Enter.
+     * Looks the code up (exact match) and adds the item; the box is cleared
+     * at once and keeps focus, ready for the next scan.
+     */
+    ScanBarcode(event: any) {
+        event.preventDefault();
+        const input = event.target as HTMLInputElement;
+        const code = (input.value || '').trim();
+        input.value = '';
+        if (!code) {
+            return;
+        }
+        this.scanQueue = this.scanQueue.then(() =>
+            this._SaleService.SaleItemByBarcode(code).then(m => {
+                const item = m && m.ResultSet ? m.ResultSet.ItemInfo : null;
+                if (!item) {
+                    this.toastr.Error("Not found", "No item has barcode " + code + ".");
+                    return;
+                }
+                if (!item.POSItem) {
+                    this.toastr.Error("Not a POS item", item.label + " is not marked as a POS item.");
+                    return;
+                }
+                this.AddSaleItem({
+                    value: item.value,
+                    label: item.label,
+                    CostPrice: item.SalePrice,
+                    ItemTypeId: item.Type,
+                    stock: item.stock,
+                    CategoryId: item.CategoryId,
+                    TypeValue: item.TypeValue,
+                    GroupId: item.GroupId,
+                    TrackInventory: item.TrackInventory,
+                    IsAllowNegativeStock: item.IsAllowNegativeStock,
+                }, true);
+            }).catch(() => { /* HttpService already shows the error */ })
+        );
     }
     SelectBatchAndSerialItem(itemid: any, BatchNumber: any) {
         let itemfind = this.ItemCategoryList.filter(a => a.ID == itemid && a.BatchSarialNumber == BatchNumber);

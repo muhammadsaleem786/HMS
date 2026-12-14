@@ -1,5 +1,5 @@
-﻿import { FormGroup, FormControl, FormBuilder, Validators, FormsModule } from '@angular/forms';
-import { Component, OnInit, Output, EventEmitter, OnChanges } from '@angular/core';
+﻿import { FormGroup, FormBuilder, Validators } from '@angular/forms';
+import { Component, Output, EventEmitter } from '@angular/core';
 import { Router } from '@angular/router';
 import { ItemModel } from './ItemModel';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
@@ -9,7 +9,7 @@ import { ItemService } from './ItemService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { AsidebarService } from '../../../../../CommonService/AsidebarService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 
 @Component({
     moduleId: module.id,

@@ -1,7 +1,6 @@
 import { Component, OnInit, HostListener } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Login } from '../../model/Login.model';
-import { Router, ActivatedRouteSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthenticationService } from '../../../CommonService/AuthenticationService';
 import { AccountService } from '../account.service';
 //import { AuthService, FacebookLoginProvider, GoogleLoginProvider } from 'angular5-social-login';

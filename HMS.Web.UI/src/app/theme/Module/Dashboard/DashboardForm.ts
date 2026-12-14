@@ -1,8 +1,5 @@
-﻿import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { switchMap } from 'rxjs/operators';
-import { GlobalVariable } from '../../../AngularConfig/global';
-import { HttpService } from '../../../CommonService/HttpService';
+﻿import { Component, OnInit, ViewChild, TemplateRef } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { LoaderService } from '../../../CommonService/LoaderService';
 import { DashboardService } from './DashboardService';
 import { AsidebarService } from '../../../CommonService/AsidebarService';
@@ -11,17 +8,13 @@ import { EncryptionService } from '../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../CommonService/CommonToastrService';
 import { DashboardModel, DashboardSummaryDto } from './DashboardModel'
 import { Router } from '@angular/router';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { ValidationVariables } from '../../../AngularConfig/global';
-import { IMyDateModel } from 'mydatepicker';
-import { ECharts } from 'echarts';
-import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo, InvoiceCompanyInfo, emr_notes_favorite } from '../../Module/setup/Appointment/AppointmentModel';
+import { emr_Appointment } from '../../Module/setup/Appointment/AppointmentModel';
 import { AppointmentService } from '../setup/Appointment/AppointmentService';
 import { BillingService } from '../setup/Billing/BillingService';
 declare const require: any;
 import { DatePipe } from '@angular/common';
-import { debug } from 'util';
-import { concat } from 'rxjs';
 declare var $: any;
 @Component({
     selector: 'DashboardForm',
@@ -173,20 +166,30 @@ export class DashboardForm implements OnInit {
         ];
 
         this.options = {
-            tooltip: { trigger: 'item' },
+            // Brand palette (src/styles/_hms-tokens.scss) instead of the ECharts
+            // default, whose first colour is red: male / female / child / others.
+            color: ['#0b8394', '#5b8def', '#f59e0b', '#94a3b8'],
+            textStyle: { fontFamily: 'Inter, Segoe UI, sans-serif', color: '#475569' },
+            tooltip: { trigger: 'item', formatter: '{b}: {c} ({d}%)' },
             legend: {
-                top: '5%',
-                left: 'center'
+                bottom: 0,
+                left: 'center',
+                icon: 'circle',
+                itemWidth: 10,
+                itemHeight: 10,
+                itemGap: 18,
+                textStyle: { color: '#475569', fontSize: 13 }
             },
             series: [{
-                name: 'Population',
+                name: 'Patients',
                 type: 'pie',
-                radius: ['40%', '70%'],
+                radius: ['52%', '76%'],
+                center: ['50%', '46%'],
                 avoidLabelOverlap: false,
                 itemStyle: {
-                    borderRadius: 10,
+                    borderRadius: 6,
                     borderColor: '#fff',
-                    borderWidth: 2
+                    borderWidth: 3
                 },
                 label: {
                     show: false,

@@ -1,7 +1,7 @@
 ﻿import { Injectable } from '@angular/core';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { HttpService } from '../../../../../CommonService/HttpService';
-import { emr_service_mf, emr_service_item } from './ServiceModel';
+import { emr_service_mf } from './ServiceModel';
 @Injectable()
 export class Service {
     private urlToApi = GlobalVariable.BASE_Api_URL + "/api/Appointment/emr_service_mf"

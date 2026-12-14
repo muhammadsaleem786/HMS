@@ -2,11 +2,8 @@ import { Injectable } from '@angular/core';
 import { Http, Headers } from '@angular/http';
 //  import { HttpClient, HttpHeaders } from '@angular/common/http'
 import { Router } from '@angular/router';
-import { GlobalVariable } from '../AngularConfig/global'
-import { Observable } from 'rxjs';
 import { EncryptionService } from './encryption.service';
 import { CommonToastrService } from '../CommonService/CommonToastrService';
-import { ToastrService } from 'ngx-toastr';
 
 @Injectable()
 export class HttpService {
@@ -48,55 +45,69 @@ export class HttpService {
         //window.open(url);
         window.location.href = url;
     }
+    // Decrypting three AES blobs and parsing the whole user object on every
+    // request is wasted work: cache the header values, keyed on the raw stored
+    // strings, so login, logout or a company switch still take effect at once.
+    private headerCacheKey: string = null;
+    private headerCache: { userId: string, companyId: string, token: string } = null;
+
     public CreateAuthorizationHeader(): Headers {
         const headers = new Headers({
             'Content-Type': 'application/json;charset=utf-8'
         });
         try {
-            const encUser = localStorage.getItem("currentUser");
-            if (encUser) {
-                const userStr = this.encrypt.decryptionAES(encUser);
-                if (userStr) {
-                    const user = JSON.parse(userStr);
-                    if (user.ID) {
-                        headers.append("UserID", user.ID.toString());
-                        //headers.append("User", JSON.stringify(user)); // must be string
-                    }
-                }
+            const values = this.GetHeaderValues();
+            if (values.userId) {
+                headers.append("UserID", values.userId);
             }
-            const encCompany = localStorage.getItem("company");
-            if (encCompany) {
-                const compStr = this.encrypt.decryptionAES(encCompany);
-                if (compStr) {
-                    const company = JSON.parse(compStr);
-                    if (company.CompanyID) {
-                        headers.append("CompanyID", company.CompanyID.toString());
-                    }
-                }
+            if (values.companyId) {
+                headers.append("CompanyID", values.companyId);
             }
-            const token = this.encrypt.decryptionAES(localStorage.getItem("Token"));
-            if (token) {
-                headers.append("Authorization", `Bearer ${token}`);
+            if (values.token) {
+                headers.append("Authorization", `Bearer ${values.token}`);
             }
-
         } catch (err) {
             console.error("Header creation failed:", err);
         }
-        //if (localStorage.getItem("currentUser") !== null && localStorage.getItem("company") !== null) {
-        //    let UserObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem("currentUser")));
-        //    let CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem("company")));
-        //    let headers = new Headers({ 'Content-Type': 'application/json;charset=utf-8' });
-        //    if (localStorage.getItem("Token") !== null)
-        //        headers.set("Authorization", "Bearer " + this.encrypt.decryptionAES(localStorage.getItem("Token")));
-        //    if (CompanyObj.CompanyID !== null)
-        //        headers.set("CompanyID", CompanyObj.CompanyID);
-        //    if (UserObj.ID !== null)
-        //        headers.set("UserID", UserObj.ID);
-        //    if (UserObj !== null)
-        //        headers.set("User", UserObj);
-        //    return headers;
-        //}
         return headers;
+    }
+
+    private GetHeaderValues(): { userId: string, companyId: string, token: string } {
+        const encUser = localStorage.getItem("currentUser");
+        const encCompany = localStorage.getItem("company");
+        const encToken = localStorage.getItem("Token");
+        const key = encUser + '|' + encCompany + '|' + encToken;
+        if (this.headerCache && this.headerCacheKey === key) {
+            return this.headerCache;
+        }
+
+        const values = { userId: null, companyId: null, token: null };
+        if (encUser) {
+            const userStr = this.encrypt.decryptionAES(encUser);
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                if (user.ID) {
+                    values.userId = user.ID.toString();
+                }
+            }
+        }
+        if (encCompany) {
+            const compStr = this.encrypt.decryptionAES(encCompany);
+            if (compStr) {
+                const company = JSON.parse(compStr);
+                if (company.CompanyID) {
+                    values.companyId = company.CompanyID.toString();
+                }
+            }
+        }
+        const token = this.encrypt.decryptionAES(encToken);
+        if (token) {
+            values.token = token;
+        }
+
+        this.headerCache = values;
+        this.headerCacheKey = key;
+        return values;
     }
     private handleError(error: any): Promise<any> {
         if (error.status === 401) {
@@ -105,17 +116,39 @@ export class HttpService {
         } else if (error.status === 403) {
             this.toastr.ShowFullWidthError('Access Denied', 'You do not have permission to perform this action.');
         } else {
-            // Only an expired/invalid session (401) should send the user back to login.
-            // Other failures keep the user on the page so unsaved work is not lost.
+            // Any other failure (server error, API unreachable) ends the session and
+            // returns to the login page, as the application did originally.
             const errorMessage = ('The system has encountered an error, please try again. If the issue persists, please contact us for assistance.');
-            this.toastr.ShowFullWidthError('An error occurred', errorMessage);
+            this.toastr.ShowFullWidthError('An error occurred', errorMessage + ' Returning to login.');
+            this.redirectToLogin();
         }
         return Promise.reject(error.message || error);
     }
+
+    // Several requests often fail together (e.g. the dashboard loads many at
+    // once): only the first schedules the redirect.
+    private static redirecting = false;
+
     private redirectToLogin(): void {
-            setTimeout(function () {
-            window.location.href = "/";
-        }, 6000)
+        if (HttpService.redirecting) {
+            return;
+        }
+        HttpService.redirecting = true;
+        setTimeout(() => {
+            this.ClearSession();
+            // full reload onto the login route so no stale screen state survives
+            window.location.replace(window.location.pathname + '#/login');
+            window.location.reload();
+        }, 3000);
+    }
+
+    // Same keys as AuthenticationService.Logout() (that service depends on this
+    // one, so it cannot be injected here).
+    private ClearSession(): void {
+        ['IsLogin', 'currentUser', 'Token', 'PayrollRegion', 'Currency', 'ValidTo', 'Modules',
+            'Rights', 'ControlLevelRights', 'company', 'DateFormat'].forEach(k => localStorage.removeItem(k));
+        this.headerCache = null;
+        this.headerCacheKey = null;
     }
 }
 

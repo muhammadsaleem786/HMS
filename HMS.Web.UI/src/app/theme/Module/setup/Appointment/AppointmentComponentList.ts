@@ -1,28 +1,23 @@
-﻿import { Component, OnInit, OnDestroy, ViewChild, ElementRef, TemplateRef, AfterViewInit, ChangeDetectorRef } from '@angular/core';
+﻿import { Component, OnInit, OnDestroy, ViewChild, ElementRef, TemplateRef, ChangeDetectorRef } from '@angular/core';
 import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { DomSanitizer } from '@angular/platform-browser';
 import { Router } from '@angular/router';
-import { AttendanceService } from '../Employee/Attendance/AttendanceService';
 import { AppointmentService } from './AppointmentService';
 import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo, InvoiceCompanyInfo, emr_notes_favorite } from './AppointmentModel';
-import { emr_prescription_mf, emr_prescription_complaint, emr_prescription_diagnos, emr_prescription_investigation, emr_prescription_observation, emr_prescription_treatment, emr_prescription_treatment_template, emr_medicine } from './../Prescription/PrescriptionModel';
+import { emr_prescription_mf, emr_prescription_complaint, emr_prescription_diagnos, emr_prescription_investigation, emr_prescription_observation, emr_prescription_treatment, emr_medicine } from './../Prescription/PrescriptionModel';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { emr_patient_bill } from '../Billing/BillingModel';
-import { NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
-import { NgbModal, NgbModalRef, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { GlobalVariable } from '../../../../AngularConfig/global';
 import * as moment from 'moment/moment';
 import { IMyDateModel } from 'mydatepicker';
-import { ValidationVariables } from '../../../../AngularConfig/global';
 import { ApplicationUserService } from '../../setup/Setting/ApplicationUser/ApplicationUserService';
-import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
+import { IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
 import { BillingService } from './../Billing/BillingService';
 import { PatientService } from './../Patient/PatientService'; import { ActivatedRoute } from '@angular/router';
-import { debug } from 'util'; import { filter } from 'rxjs/operators';
-import { forEach } from '@angular/router/src/utils/collection';
 import { SaleService } from '../Items/POS/SaleService'
 import { PrescriptionService } from '../Prescription/PrescriptionService';
 declare var $: any;
@@ -1257,7 +1252,9 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
             },
             eventMouseover: (info) => {
                 var Appobj = this.AppointmentList.filter(a => a.ID == parseInt(info.id));
-                var tooltip = '<div class="tooltipevent"> <div class="col"> <strong> Name </strong> <p> ' + Appobj[0].PatientName + ' </p> </div> <div class="col"> <strong> Doctor Name </strong> <p> ' + Appobj[0].DoctorName + ' </p> </div><div class="col"><hr></div> <div class="col"> <strong> Mr/CNIC </strong> <p> ' + Appobj[0].CNIC + ' </p> </div> <div class="col"> <strong> Created </strong> <p> ' + Appobj[0].CreatedBy + ' </p> </div> <div class="col"> <strong> Appt No </strong> <p> <span class="badge badge-primary">' + Appobj[0].ID + '  </span> </p> </div> </div>';
+                // Values are user-entered: escape before building HTML (prevents stored XSS).
+                var esc = (v: any) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' } as any)[c]);
+                var tooltip = '<div class="tooltipevent"> <div class="col"> <strong> Name </strong> <p> ' + esc(Appobj[0].PatientName) + ' </p> </div> <div class="col"> <strong> Doctor Name </strong> <p> ' + esc(Appobj[0].DoctorName) + ' </p> </div><div class="col"><hr></div> <div class="col"> <strong> Mr/CNIC </strong> <p> ' + esc(Appobj[0].CNIC) + ' </p> </div> <div class="col"> <strong> Created </strong> <p> ' + esc(Appobj[0].CreatedBy) + ' </p> </div> <div class="col"> <strong> Appt No </strong> <p> <span class="badge badge-primary">' + esc(Appobj[0].ID) + '  </span> </p> </div> </div>';
                 var $tool = $(tooltip).appendTo('body');
                 this.Tooltip(event);
                 $(this).mouseover(function (e) {

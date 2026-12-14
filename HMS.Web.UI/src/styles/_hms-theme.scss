@@ -321,6 +321,119 @@ body .TopUserMenu {
     }
 }
 
+// Top bar (theme.component.html): section / page, patient search, date, facility
+body .hms-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    gap: var(--hms-space-4);
+    height: 60px;
+    padding: 0 var(--hms-space-6);
+    background: rgba(255, 255, 255, 0.88);
+    -webkit-backdrop-filter: saturate(160%) blur(8px);
+    backdrop-filter: saturate(160%) blur(8px);
+    border-bottom: 1px solid var(--hms-border);
+
+    .hms-topbar__title {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        min-width: 0;
+        flex: 0 1 auto;
+        white-space: nowrap;
+    }
+
+    .hms-topbar__section {
+        font-size: var(--hms-text-sm);
+        color: var(--hms-text-muted);
+    }
+
+    .hms-topbar__sep {
+        color: var(--hms-gray-300);
+    }
+
+    .hms-topbar__page {
+        font-size: var(--hms-text-md);
+        font-weight: var(--hms-weight-semibold);
+        color: var(--hms-gray-900);
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .hms-topbar__meta {
+        margin-left: auto;
+        display: flex;
+        align-items: center;
+        gap: var(--hms-space-3);
+        flex: 0 0 auto;
+        white-space: nowrap;
+    }
+
+    .hms-topbar__date {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: var(--hms-text-sm);
+        color: var(--hms-text-muted);
+    }
+
+    .hms-topbar__company {
+        max-width: 200px;
+        padding: 4px 10px;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-size: var(--hms-text-sm);
+        font-weight: var(--hms-weight-medium);
+        color: var(--hms-primary-800);
+        background: var(--hms-primary-soft);
+        border-radius: var(--hms-radius-pill);
+    }
+
+    @media (max-width: 1199px) {
+        .hms-topbar__company {
+            display: none;
+        }
+    }
+
+    @media (max-width: 991px) {
+        .hms-topbar__date {
+            display: none;
+        }
+    }
+
+    @media (max-width: 767px) {
+        height: auto;
+        // leave room for the fixed menu button (top-right)
+        padding: 12px 64px 12px var(--hms-space-4);
+
+        .hms-topbar__title {
+            min-height: 42px;
+            align-items: center;
+        }
+
+        .hms-topbar__meta {
+            display: none;
+        }
+    }
+
+    @media print {
+        display: none;
+    }
+}
+
+// Screens that used to pin their list search to the window top now keep it in
+// the table toolbar (the top bar owns that space).
+body .search_onTop .searchAddEmployee,
+body .search_onTop.search_large_left .searchAddEmployee,
+body .search_onTop.search_xlarge_left .searchAddEmployee {
+    position: static;
+    top: auto;
+    left: auto;
+    max-width: 360px;
+}
+
 // Mobile: rail becomes an off-canvas drawer with labels
 body .mobile-menu-toggle {
     background: var(--hms-nav-bg);
@@ -361,9 +474,14 @@ body .mobile-menu-toggle {
         z-index: 998;
     }
 
+    // The top bar now occupies the space the fixed menu button used to need.
     body .right-content.setMaxWidth,
     body .setMaxWidth {
-        margin-top: 64px;
+        margin-top: 0;
+    }
+
+    body .mobile-menu-toggle {
+        top: 9px;
     }
 
     body .main-container.toggleScreen .setMaxWidth {
@@ -374,11 +492,66 @@ body .mobile-menu-toggle {
 // -----------------------------------------------------------------------------
 // 3. Page header & cards
 // -----------------------------------------------------------------------------
+// Used by ~107 screens as: .row.headSection > .col-sm-8 (title + search) + .col-sm-4 (actions).
+// No `gap` here: the children are percentage-width grid columns, and a gap would
+// push the last column onto a new line.
 body .headSection {
     background: transparent;
     padding: var(--hms-space-5) var(--hms-space-6) var(--hms-space-4);
-    gap: var(--hms-space-3);
-    flex-wrap: wrap;
+    align-items: center;
+
+    // title + search (+ optional filter selects) row. The inner `.col`s would
+    // otherwise share the width equally, leaving the search and filter far apart.
+    > [class*="col"] > .row {
+        align-items: center;
+        flex-wrap: wrap;
+        row-gap: var(--hms-space-2);
+
+        > .col {
+            flex: 0 1 240px;
+            min-width: 170px;
+        }
+
+        > .max-content {
+            flex: 0 0 auto;
+            min-width: 0;
+        }
+    }
+
+    // Desktop: title + filters take whatever the action buttons leave, so
+    // screens with several filters (e.g. Items: search + 3 selects) stay on one
+    // line instead of wrapping beneath the title.
+    @media (min-width: 768px) {
+        > .col-sm-8 {
+            flex: 1 1 0;
+            max-width: none;
+        }
+
+        > .col-sm-4 {
+            flex: 0 0 auto;
+            width: auto;
+            max-width: none;
+        }
+    }
+
+    // filters wrapped in .form-group were pushed out of line by its bottom margin
+    .form-group {
+        margin-bottom: 0;
+    }
+
+    // actions column ("New …" buttons) sits right, vertically centred
+    > .col-sm-4.text-right,
+    > [class*="col"].flex-end {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: var(--hms-space-2);
+        flex-wrap: wrap;
+
+        .btn {
+            margin: 0;
+        }
+    }
 
     .page-heading,
     .page_title {
@@ -511,31 +684,49 @@ body .btn.p-0 {
     padding: 4px;
 }
 
+// Every state is pinned with !important: styles.scss has
+// `.btn-primary:hover, .btn-primary:focus { background: #2e80de }` and Bootstrap
+// has its own :focus / :active blues, so a clicked (still focused) or hovered
+// button turned blue.
 body .btn-primary,
 body .btn-danger,
 body .btn-green,
 body .btn-success {
-    background-color: var(--hms-primary);
-    border-color: var(--hms-primary);
+    background-color: var(--hms-primary) !important;
+    border-color: var(--hms-primary) !important;
     color: var(--hms-on-primary) !important;
     box-shadow: var(--hms-shadow-xs);
+    outline: none !important;
 
     &:hover,
+    &:active,
+    &.active,
     &:not(:disabled):not(.disabled):active,
-    &:not(:disabled):not(.disabled).active {
-        background-color: var(--hms-primary-hover);
-        border-color: var(--hms-primary-hover);
+    &:not(:disabled):not(.disabled).active,
+    .show > &.dropdown-toggle {
+        background-color: var(--hms-primary-hover) !important;
+        border-color: var(--hms-primary-hover) !important;
         color: var(--hms-on-primary) !important;
     }
 
-    &:focus {
-        box-shadow: var(--hms-focus-ring);
+    &:focus,
+    &.focus,
+    &:active:focus,
+    &:not(:disabled):not(.disabled):active:focus,
+    .show > &.dropdown-toggle:focus {
+        box-shadow: var(--hms-focus-ring) !important;
+    }
+
+    // keyboard focus without hover keeps the normal colour, just the ring
+    &:focus:not(:hover):not(:active) {
+        background-color: var(--hms-primary) !important;
+        border-color: var(--hms-primary) !important;
     }
 
     &:disabled,
     &.disabled {
-        background-color: var(--hms-primary);
-        border-color: var(--hms-primary);
+        background-color: var(--hms-primary) !important;
+        border-color: var(--hms-primary) !important;
     }
 }
 
@@ -561,15 +752,25 @@ body .btnDel {
 body .btn-secondary,
 body .btn-light,
 body .btn-default {
-    background-color: var(--hms-surface);
-    border-color: var(--hms-border-strong);
+    background-color: var(--hms-surface) !important;
+    border-color: var(--hms-border-strong) !important;
     color: var(--hms-gray-700) !important;
+    outline: none !important;
 
     &:hover,
-    &:not(:disabled):not(.disabled):active {
-        background-color: var(--hms-surface-muted);
-        border-color: var(--hms-gray-400);
+    &:active,
+    &.active,
+    &:not(:disabled):not(.disabled):active,
+    .show > &.dropdown-toggle {
+        background-color: var(--hms-surface-muted) !important;
+        border-color: var(--hms-gray-400) !important;
         color: var(--hms-gray-900) !important;
+    }
+
+    &:focus,
+    &.focus,
+    &:not(:disabled):not(.disabled):active:focus {
+        box-shadow: var(--hms-focus-ring) !important;
     }
 }
 
@@ -678,9 +879,7 @@ body .ng-invalid.ng-touched:not(form):not(.ng-untouched).form-control {
 }
 
 // Third-party pickers: colour/radius only, their internal sizing is left alone.
-body .mydp,
-body .ss-main .ss-single-selected,
-body .ss-main .ss-multi-selected {
+body .mydp {
     border-color: var(--hms-border-strong) !important;
     border-radius: var(--hms-radius-sm) !important;
 }
@@ -825,6 +1024,18 @@ body th a.sorting {
     }
 }
 
+// Buttons inside table rows stay compact (print / action dropdowns etc.)
+body table td .btn,
+body table td .btn-group > .btn {
+    min-height: 30px;
+    padding: 0 10px;
+    font-size: var(--hms-text-sm);
+}
+
+body table td .btn-group > .btn + .btn {
+    padding: 0 8px;
+}
+
 // Avatar in name column
 body table .user_img img {
     transform: none;
@@ -937,6 +1148,183 @@ body .hms-datatable {
     }
 }
 
+// The shared table is a Bootstrap `.row` (negative side margins) placed in a
+// padded card (`.Cardview.px-2`), so it spilled past the card edges. Let it sit
+// flush with the card instead, with the card's rounded corners.
+body .hms-datatable,
+body .hms-datatable .dataTables_wrapper.row {
+    margin-left: 0;
+    margin-right: 0;
+}
+
+body .Cardview.px-2 > app-pagination > .hms-datatable {
+    margin: 0 -0.5rem;
+    border-radius: var(--hms-radius-md);
+    overflow: hidden;
+}
+
+// Payroll's card is `p-3` (1rem all round)
+body .Cardview.p-3 > app-pagination > .hms-datatable {
+    margin: -1rem;
+    border-radius: var(--hms-radius-md);
+    overflow: hidden;
+}
+
+body .hms-datatable .uk-overflow-container {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+// Legacy `.dataTables_wrapper .table .thead-light th` (three classes) outranked
+// the base table-header rule, leaving the shared table with a white header in a
+// different font. Restate the header style at a higher specificity.
+body .dataTables_wrapper .table .thead-light th,
+body .dataTables_wrapper .table .grid-header th,
+body .dataTables_wrapper .uk-table .grid-header th {
+    padding: 11px 14px;
+    background: var(--hms-surface-muted);
+    border-bottom: 1px solid var(--hms-border);
+    border-radius: 0;
+    color: var(--hms-gray-500);
+    font-family: var(--hms-font);
+    font-size: var(--hms-text-xs);
+    font-weight: var(--hms-weight-semibold);
+    letter-spacing: 0.04em;
+
+    a {
+        color: inherit;
+        font-family: inherit;
+        font-size: inherit;
+        font-weight: inherit;
+        letter-spacing: inherit;
+    }
+}
+
+body .dataTables_wrapper table td {
+    padding: 12px 14px;
+}
+
+// Line-item editors: Purchase, Sale and Quote invoices (Items/*InvoiceComponentForm).
+// Scoped to `.noramal-padding` so the printed reports that share
+// `.Reports_table` keep their layout.
+body .Reports_table.noramal-padding {
+    width: 100%;
+    border: 1px solid var(--hms-border);
+    border-radius: var(--hms-radius-md);
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--hms-surface);
+
+    th {
+        padding: 10px 12px;
+        background: var(--hms-surface-muted);
+        border-top: 0;
+        border-bottom: 1px solid var(--hms-border);
+        color: var(--hms-gray-500);
+        font-family: var(--hms-font);
+        font-size: var(--hms-text-xs);
+        font-weight: var(--hms-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+
+        &:first-child { border-top-left-radius: var(--hms-radius-md); }
+        &:last-child { border-top-right-radius: var(--hms-radius-md); }
+    }
+
+    td {
+        padding: 8px 12px;
+        border-top: 0;
+        border-bottom: 1px solid var(--hms-gray-100);
+        font-size: var(--hms-text-sm);
+        vertical-align: middle;
+    }
+
+    tr:last-child > td {
+        border-bottom: 0;
+    }
+
+    // the item search box was `form-control-sm` while its neighbours were not
+    .form-control {
+        height: var(--hms-control-height-sm);
+        min-height: 0;
+        font-size: var(--hms-text-sm);
+    }
+
+    // amount + remove icon on one line
+    td.relative {
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+}
+
+// Row remove / batch icons beside a line item's amount (invoice, reminder and
+// service editors). The SVG had an inline red `color` but no fill, so it drew black.
+body .item-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 10px;
+    padding-left: 0 !important;
+    vertical-align: middle;
+
+    > span {
+        display: inline-flex;
+        cursor: pointer;
+    }
+
+    svg {
+        width: 18px !important;
+        height: 18px;
+        fill: currentColor;
+        color: var(--hms-gray-400) !important;
+        transition: color var(--hms-duration) var(--hms-ease);
+    }
+
+    > span:hover svg {
+        color: var(--hms-danger) !important;
+    }
+
+    .fa {
+        color: var(--hms-primary);
+        font-size: 18px;
+    }
+}
+
+// "Add Item" under line-item tables
+body .btn.add-btn {
+    color: var(--hms-primary) !important;
+    background-color: var(--hms-surface) !important;
+    border: 1px dashed var(--hms-primary-300) !important;
+    font-weight: var(--hms-weight-medium);
+
+    &:hover,
+    &:active {
+        background-color: var(--hms-primary-50) !important;
+        border-color: var(--hms-primary) !important;
+        color: var(--hms-primary-700) !important;
+    }
+}
+
+// mydatepicker's own clear/calendar buttons: quiet icons instead of black glyphs
+body .mydp .btnclear,
+body .mydp .btnpicker {
+    background: transparent;
+    color: var(--hms-gray-400);
+
+    &:hover,
+    &:focus {
+        background: var(--hms-gray-50);
+        color: var(--hms-gray-700);
+    }
+}
+
+body .mydp .icon-mydpremove,
+body .mydp .icon-mydpcalendar {
+    font-size: 14px;
+    color: inherit;
+}
+
 // Empty state
 body .hms-empty-state {
     display: flex;
@@ -972,6 +1360,81 @@ body .NoDataImg {
 body .dataTables_info {
     color: var(--hms-text-muted) !important;
     font-size: var(--hms-text-sm) !important;
+    font-weight: var(--hms-weight-regular) !important;
+    margin-top: var(--hms-space-4) !important; // legacy inline 30px offset
+}
+
+// Hand-rolled list pagers (~30 screens): `.dataTables_wrapper.form-inline` is a
+// flex row, so put "Showing x – y" and the page buttons on one centred line.
+body .dataTables_wrapper > .dataTables_info {
+    float: none !important;
+    margin: var(--hms-space-4) var(--hms-space-4) var(--hms-space-4) var(--hms-space-4) !important;
+}
+
+body .dataTables_wrapper > .dataTables_info + ul.uk-pagination {
+    margin-left: auto;
+    margin-right: var(--hms-space-4);
+}
+
+// Edge-to-edge list tables. The header band stopped short of the card on both
+// sides because (a) the scroll container also carries `col-sm-12` (15px
+// padding) and (b) list cards are `px-2` / `px-3`. Cancel both for the table
+// wrapper only; anything else in the card keeps the card padding.
+body .Cardview .uk-overflow-container {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+body .Cardview.px-3 > .TableView,
+body .Cardview.px-3 > .dataTables_wrapper {
+    width: auto !important;
+    max-width: none !important;
+    margin-left: -1rem;
+    margin-right: -1rem;
+}
+
+body .Cardview.px-2 > .TableView,
+body .Cardview.px-2 > .dataTables_wrapper {
+    width: auto !important;
+    max-width: none !important;
+    margin-left: -0.5rem;
+    margin-right: -0.5rem;
+}
+
+// .TableView holds a `col-sm-12` wrapper too
+body .Cardview .TableView > .dataTables_wrapper {
+    width: 100% !important;
+    max-width: none !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+}
+
+// round the header band into the card's top corners
+body .Cardview .uk-overflow-container > table > thead > tr:first-child > th:first-child {
+    border-top-left-radius: var(--hms-radius-md);
+}
+
+body .Cardview .uk-overflow-container > table > thead > tr:first-child > th:last-child {
+    border-top-right-radius: var(--hms-radius-md);
+}
+
+// Some lists float "Showing x – y" straight inside the card, after the table
+// wrapper; the card did not contain the float, so it dropped below the card.
+body .Cardview {
+    display: flow-root;
+}
+
+body .Cardview > .dataTables_info {
+    margin-left: var(--hms-space-1) !important;
+}
+
+body .Cardview > .dataTables_info + ul.uk-pagination {
+    float: right;
+    margin: var(--hms-space-3) 0 0;
+}
+
+body .dataTables_wrapper.form-inline {
+    align-items: center;
 }
 
 body ul.uk-pagination {
@@ -1085,6 +1548,12 @@ body .modal-header {
             color: var(--hms-gray-900);
         }
     }
+}
+
+// Argon-era `bg-secondary` on modal bodies/footers: plain surface like other modals
+body .modal-body.bg-secondary,
+body .modal-footer.bg-secondary {
+    background-color: var(--hms-surface) !important;
 }
 
 body .modal-body {
@@ -1329,15 +1798,24 @@ body .DashboardWraper {
 }
 
 // KPI tiles
+// 8 tiles: 4 x 2 on desktop, 2 x 4 on tablets, stacked on phones, so no row
+// is left half empty. No side margin: edges line up with the title and charts.
 body .hms-kpi-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--hms-space-4);
-    margin: 0 var(--hms-space-6) var(--hms-space-2);
+    margin: var(--hms-space-2) 0 var(--hms-space-2);
 
-    @media (max-width: 767px) {
-        margin: 0 var(--hms-space-3) var(--hms-space-2);
-        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    > .hms-kpi {
+        height: 100%;
+    }
+
+    @media (max-width: 1199px) {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @media (max-width: 575px) {
+        grid-template-columns: minmax(0, 1fr);
         gap: var(--hms-space-3);
     }
 }
@@ -1689,5 +2167,40 @@ body .hms-auth {
 
     body .right-content.setMaxWidth {
         width: 100% !important;
+    }
+}
+
+// Barcode preview under the item form's Barcode field (CommonComponent/Barcode)
+body .hms-barcode-preview {
+    display: inline-block;
+    margin-top: var(--hms-space-2);
+    padding: var(--hms-space-2);
+    background: #fff;
+    border: 1px solid var(--hms-border);
+    border-radius: var(--hms-radius-sm);
+    max-width: 100%;
+    overflow-x: auto;
+
+    svg.hms-barcode {
+        display: block;
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+body .hms-barcode__error {
+    color: var(--hms-danger-text);
+}
+
+// Icon + label action button (e.g. Admission > Charges "Print Invoice").
+body .btn.hms-print-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--hms-space-2);
+    font-weight: 500;
+
+    svg {
+        flex: 0 0 auto;
+        color: var(--hms-primary);
     }
 }

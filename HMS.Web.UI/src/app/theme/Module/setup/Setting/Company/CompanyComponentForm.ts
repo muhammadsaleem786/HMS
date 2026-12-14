@@ -1,17 +1,15 @@
-import { Component, Input, Output, OnInit, OnChanges, OnDestroy, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { Company } from '../../../models/company.model';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CompanyService } from '../Company/company.service';
 import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { Observable } from 'rxjs';
 //import SlimSelect from 'slim-select';
 import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
-import { FileService } from '../../../../../CommonService/FileService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 @Component({
     moduleId: module.id,

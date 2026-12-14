@@ -1,16 +1,15 @@
-﻿import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+﻿import { Component, TemplateRef, ViewChild } from '@angular/core';
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AdmitService } from './AdmitService';
-import { emr_patient, ipd_admission, ipd_admission_discharge } from './AdmitModel';
+import { ipd_admission, ipd_admission_discharge } from './AdmitModel';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { forEach } from '@angular/router/src/utils/collection';
-import { emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo, InvoiceCompanyInfo } from './../Appointment/AppointmentModel';
+import { InvoiceCompanyInfo } from './../Appointment/AppointmentModel';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { BillingService } from './../Billing/BillingService';
 

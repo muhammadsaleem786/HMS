@@ -1,7 +1,6 @@
 ﻿import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { IncomeService } from './IncomeService';
-import { emr_Income } from './IncomeModel';
 import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../CommonService/LoaderService';
@@ -9,7 +8,6 @@ import { EncryptionService } from '../../../../CommonService/encryption.service'
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { AsidebarService } from '../../../../CommonService/AsidebarService';
 import { ActivatedRoute } from '@angular/router';
-import { filter } from 'rxjs/operators';
 
 @Component({
     moduleId: module.id,

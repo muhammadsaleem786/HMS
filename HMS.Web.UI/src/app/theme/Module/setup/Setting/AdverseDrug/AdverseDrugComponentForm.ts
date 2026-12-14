@@ -1,13 +1,11 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ipd_adverse_drug_reaction } from '../AdverseDrug/AdverseDrugModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { AdverseDrugService } from './AdverseDrugService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { Observable } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { Router } from '@angular/router';

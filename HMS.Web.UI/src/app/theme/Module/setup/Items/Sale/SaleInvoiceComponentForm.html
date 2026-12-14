@@ -113,7 +113,7 @@
                             </table>
                             <div class="col-sm-5">
                                 <div class="row my-3">
-                                    <button class="btn btn-light add-btn btn-xs  margin-top10" style="color:#d64830;" type="button" (click)="Add()">
+                                    <button class="btn btn-light add-btn btn-xs  margin-top10" type="button" (click)="Add()">
 
                                         Add Item
                                     </button>
@@ -244,7 +244,7 @@
         </button>
     </div>
     <div class="col">
-        <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
+        <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
     </div>
     <div class="TableView">
         <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">

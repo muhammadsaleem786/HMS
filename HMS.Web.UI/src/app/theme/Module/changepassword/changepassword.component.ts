@@ -2,8 +2,6 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { LoaderService } from '../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../AngularConfig/global';
-import { SetupPass } from '../models/setup-pass.model';
 import { AccountService } from '../../../Module/account/account.service';
 import { User } from '../../../Module/model/User.model';
 import { CommonToastrService } from '../../../CommonService/CommonToastrService';

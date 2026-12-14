@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { QuoteInvoiceModel, BatchModel } from './QuoteInvoiceModel';
+import { QuoteInvoiceModel } from './QuoteInvoiceModel';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { HttpService } from '../../../../../CommonService/HttpService';
 @Injectable()

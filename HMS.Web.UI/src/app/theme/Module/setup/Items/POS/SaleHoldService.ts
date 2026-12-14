@@ -1,5 +1,5 @@
 ﻿import { Injectable } from '@angular/core';
-import { SaleModel, SaleHoldModel } from './SaleModel';
+import { SaleHoldModel } from './SaleModel';
 import { GlobalVariable } from '../../../../../AngularConfig/global';
 import { HttpService } from '../../../../../CommonService/HttpService';
 @Injectable()

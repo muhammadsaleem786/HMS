@@ -1,19 +1,24 @@
 ﻿<!--<div *ngIf="IsShowPayrollMasterList && payrolShow == false">-->
 <div *ngIf="IsShowPayrollMasterList">
-    <div class="row m-0">
+    <div class="row headSection paginationHead">
         <div class="col-sm-8">
-        <h2 class="grid-heading margin-t-15 mb-2"> Payroll</h2>
-    </div>
-    <div class="col-sm-4 text-right flex-row flex-end margin-t-15">
-
-        <a class="btn btn-light mr-1" routerLink="/home/setup">Back</a>
-        <a class="btn btn-danger" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">Run Payroll</a>
-
-    </div>
+            <div class="row">
+                <div class="col max-content">
+                    <h3 class="page-heading mt-d-inline-block">Payroll</h3>
+                </div>
+                <div class="col" *ngIf="payrolShow">
+                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (hmsDebouncedKeyup)="PModel.CurrentPage = 1; GetList()" maxlength="30" aria-label="Search" />
+                </div>
+            </div>
+        </div>
+        <div class="col-sm-4 text-right flex-row flex-end">
+            <a class="btn btn-light mr-1" routerLink="/home/setup">Back</a>
+            <a class="btn btn-danger" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">Run Payroll</a>
+        </div>
     </div>
     <div class="Cardview payroll_Wrap p-3" *ngIf="payrolShow">
 
-        <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="PayrollList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
+        <app-pagination [SearchInHeader]="true" [PModel]="PModel" [PConfig]="PConfig" [PData]="PayrollList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 
     </div>
 </div>

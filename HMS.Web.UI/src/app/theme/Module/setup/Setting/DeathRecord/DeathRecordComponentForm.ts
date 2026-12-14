@@ -1,13 +1,11 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
+import { Component, Input, OnInit } from '@angular/core';
+import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 import { ipd_death_record_register } from '../DeathRecord/DeathRecordModel';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { DeathRecordService } from './DeathRecordService';
-import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { Observable } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
 
 import { Router } from '@angular/router';

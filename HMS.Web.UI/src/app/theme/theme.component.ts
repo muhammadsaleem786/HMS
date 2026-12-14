@@ -1,7 +1,6 @@
-import { Component, OnInit, ViewEncapsulation, Input, EventEmitter, Output, HostListener, OnDestroy } from '@angular/core';
-import { Router, NavigationStart, NavigationEnd } from '@angular/router';
+import { Component, OnInit, ViewEncapsulation, HostListener, OnDestroy } from '@angular/core';
+import { Router, NavigationEnd } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Helpers } from '../helpers';
 import { CompanyService } from './Module/setup/Setting/Company/company.service';
 import { themeService } from './themeService';
 import { LoaderService } from '../CommonService/LoaderService';
@@ -35,6 +34,60 @@ export class ThemeComponent implements OnInit, OnDestroy {
     public Modules: number[] = [];
     public CompanyObj: any;
     public model = new Company();
+
+    // ---- Top bar -------------------------------------------------------
+    public PageTitle: string = '';
+    public PageSection: string = '';
+    public TodayLabel: string = new Date().toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    private static readonly PageTitles: { [segment: string]: [string, string] } = {
+        dashboard: ['Overview', 'Dashboard'],
+        Appoint: ['Clinical', 'Appointments'],
+        Patient: ['Clinical', 'Patients'],
+        Summary: ['Patients', 'Patient summary'],
+        Prescription: ['Clinical', 'Prescriptions'],
+        lab: ['Clinical', 'Laboratory'],
+        Admit: ['Inpatient', 'Admissions'],
+        AdmitSummary: ['Inpatient', 'Admission details'],
+        Billing: ['Finance', 'Billing'],
+        Income: ['Finance', 'Income'],
+        Expense: ['Finance', 'Expenses'],
+        salepayment: ['Finance', 'Sale payments'],
+        Payment: ['Finance', 'Payments'],
+        Sale: ['Pharmacy', 'Point of sale'],
+        Salehold: ['Pharmacy', 'Held sales'],
+        saleinv: ['Pharmacy', 'Sales'],
+        quoteinv: ['Pharmacy', 'Quotes'],
+        Item: ['Inventory', 'Items'],
+        Restock: ['Inventory', 'Restock'],
+        Expire: ['Inventory', 'Expiring items'],
+        ImportItem: ['Inventory', 'Import items'],
+        Invoice: ['Inventory', 'Purchases'],
+        Vendor: ['Inventory', 'Vendors'],
+        Employee: ['HR & Payroll', 'Employees'],
+        Payroll: ['HR & Payroll', 'Payroll'],
+        Attendance: ['HR & Payroll', 'Attendance'],
+        Timeattendance: ['HR & Payroll', 'Time attendance'],
+        Timelist: ['HR & Payroll', 'Time entries'],
+        Leaveentry: ['HR & Payroll', 'Leave'],
+        vacationsickleave: ['HR & Payroll', 'Vacation & sick leave'],
+        Loan: ['HR & Payroll', 'Loans'],
+        Allowance: ['HR & Payroll', 'Allowances'],
+        Deduction: ['HR & Payroll', 'Deductions'],
+        Department: ['HR & Payroll', 'Departments'],
+        Designation: ['HR & Payroll', 'Designations'],
+        Schedule: ['HR & Payroll', 'Pay schedules'],
+        holiday: ['HR & Payroll', 'Holidays'],
+        locations: ['HR & Payroll', 'Locations'],
+        zktlist: ['HR & Payroll', 'Attendance devices'],
+        report: ['Reports', 'Reports'],
+        session: ['Settings', 'Sessions'],
+        setup: ['Settings', 'Setup'],
+        aplicationUser: ['Settings', 'Users'],
+        userrole: ['Settings', 'Roles'],
+        Profile: ['Account', 'Profile'],
+        changepassword: ['Account', 'Change password'],
+        Admin: ['Platform', 'Subscriptions'],
+    };
     constructor(public _fb: FormBuilder, private encrypt: EncryptionService, public _router: Router, public companyService: CompanyService
         , public loader: LoaderService, public _AsidebarService: AsidebarService, public _themeService: themeService
         , public toastr: CommonToastrService, public commonservice: CommonService, ) {
@@ -59,11 +112,33 @@ export class ThemeComponent implements OnInit, OnDestroy {
             Fax: [''],
             Email: [''],
         });
+        this.UpdatePageTitle(this._router.url);
         this.routerSubscription = this._router.events.subscribe(event => {
-            if (event instanceof NavigationEnd && window.innerWidth < 768 && this.id === 1) {
-                this.id = 0;
+            if (event instanceof NavigationEnd) {
+                this.UpdatePageTitle(event.urlAfterRedirects || event.url);
+                if (window.innerWidth < 768 && this.id === 1) {
+                    this.id = 0;
+                }
             }
         });
+    }
+    UpdatePageTitle(url: string) {
+        // url looks like /home/<segment>[/...][?query]
+        const path = (url || '').split('?')[0].split('#')[0];
+        const parts = path.split('/').filter(p => p && p !== 'home');
+        const segment = parts.length ? parts[0].replace(/:.*$/, '') : 'dashboard';
+        const known = ThemeComponent.PageTitles[segment];
+        if (known) {
+            this.PageSection = known[0];
+            this.PageTitle = known[1];
+        } else {
+            this.PageSection = 'Settings';
+            this.PageTitle = segment.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, c => c.toUpperCase());
+        }
+        if (parts.length > 1 && /^save/i.test(parts[1])) {
+            this.PageSection = this.PageTitle;
+            this.PageTitle = 'Details';
+        }
     }
     SaveEditContactInfo(isValid: boolean): void {
         this.submitted = true; // set form submit to true

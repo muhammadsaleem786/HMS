@@ -25,6 +25,11 @@ export class SaleService {
         var data = { 'term': term };
         return this.http.Get(this.urlToApi + '/SaleItemByName', data).then(e => e);
     }
+    // Exact barcode lookup for the POS "Start scanning" box.
+    SaleItemByBarcode(barcode: string): Promise<any> {
+        var data = { 'barcode': barcode };
+        return this.http.Get(this.urlToApi + '/SaleItemByBarcode', data).then(e => e);
+    }
     ServiceItemByName(term: string): Promise<any> {
         var data = { 'term': term };
         return this.http.Get(this.urlToApi + '/ServiceItemByName', data).then(e => e);

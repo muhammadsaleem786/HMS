@@ -1,15 +1,14 @@
-﻿import { Component, OnInit, ViewChild } from '@angular/core';
+﻿import { Component, ViewChild } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
 import { EmployeeService } from './EmployeeService';
-import { EmployeeModel, EmpBulkUpdateModel, BulkEmpSumAmountModel } from './EmployeeModel';
+import { EmpBulkUpdateModel, BulkEmpSumAmountModel } from './EmployeeModel';
 import { PaginationModel, PaginationConfig } from '../../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
-import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
-import { MatPaginator, MatSort, MatTableDataSource, MatTable, PageEvent } from '@angular/material';
-import { DataSource } from '@angular/cdk/table';
+import { IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
+import { MatPaginator, MatSort, MatTableDataSource, PageEvent } from '@angular/material';
 import { SelectionModel } from '@angular/cdk/collections';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';
 export interface Element {

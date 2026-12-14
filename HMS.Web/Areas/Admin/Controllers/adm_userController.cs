@@ -319,7 +319,10 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             }
             return objResponse;
         }
+        // Returns every user of every company (passwords included) and no screen
+        // calls it, so it is limited to super admins like the other cross-tenant endpoints.
         [HttpGet]
+        [SuperAdminOnly]
         [ActionName("GetList")]
         public ResponseInfo GetList()
         {

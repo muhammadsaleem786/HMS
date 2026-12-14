@@ -2204,3 +2204,307 @@ body .btn.hms-print-btn {
         color: var(--hms-primary);
     }
 }
+
+// -----------------------------------------------------------------------------
+// Mobile (phones / narrow tablets)
+// -----------------------------------------------------------------------------
+@media (max-width: 767px) {
+    // Page header (title | search … | actions): title and action buttons share
+    // the first line, search and filters go full width underneath.
+    body .headSection:has(> .col-sm-8 + .col-sm-4) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        column-gap: var(--hms-space-3);
+        row-gap: var(--hms-space-3);
+        margin-left: 0;
+        margin-right: 0;
+
+        > .col-sm-8,
+        > .col-sm-8 > .row {
+            display: contents;
+        }
+
+        > .col-sm-4,
+        > .col-sm-8 > [class*="col"],
+        > .col-sm-8 > .row > [class*="col"] {
+            padding: 0;
+            width: auto;
+            min-width: 0;
+            max-width: none;
+            flex: none;
+        }
+
+        > .col-sm-4 {
+            grid-column: 2;
+            grid-row: 1;
+        }
+
+        > .col-sm-8 > .row > :not(:first-child) {
+            grid-column: 1 / -1;
+        }
+
+        .page-heading,
+        .page_title {
+            margin: 0;
+        }
+
+        .form-control {
+            max-width: none;
+        }
+    }
+
+    // Wide tables scroll inside their card instead of pushing the page sideways
+    // (some screens set overflow: visible for their row menus).
+    body .uk-overflow-container {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body .Cardview {
+        max-width: calc(100% - 2 * var(--hms-space-3));
+    }
+
+    // "No record found" stays in view instead of centring across the full table width
+    body .uk-overflow-container td[colspan] > p,
+    body .uk-overflow-container td[colspan] > .nodateFound {
+        position: sticky;
+        left: 0;
+        display: block;
+        width: calc(100vw - 4rem);
+        text-align: center;
+    }
+
+    // Tab strips scroll sideways instead of wrapping into rows
+    body .nav-tabs {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        overflow-y: hidden;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+
+        .nav-item,
+        .nav-link {
+            flex: 0 0 auto;
+            white-space: nowrap;
+        }
+    }
+
+    // Checkbox groups (e.g. patient illnesses): the desktop ml-* offsets made
+    // wrapped items zig-zag; lay them out as an even two-column grid.
+    body .row > .custom-control.custom-checkbox {
+        margin-left: 0 !important;
+        margin-right: var(--hms-space-2);
+        flex: 1 1 140px;
+    }
+}
+
+@media (max-width: 575px) {
+    // Form labels in right-aligned label columns sit above their field on
+    // phones, so align them with it.
+    body [class*="col-sm-"].text-right:has(> label) {
+        text-align: left !important;
+    }
+}
+
+// Required field labels: neutral text with a red asterisk (the whole label
+// used to be red). Applies to <label class="required"> only; other .required
+// elements keep the danger colour.
+body label.required {
+    color: var(--hms-gray-700);
+
+    &::after {
+        content: " *";
+        color: var(--hms-danger-text);
+    }
+}
+
+// mydatepicker styles are view-encapsulated (higher specificity than the theme),
+// so its black clear / calendar glyphs need !important to be quietened.
+body .mydp .btnclear,
+body .mydp .btnpicker {
+    background: transparent !important;
+    color: var(--hms-gray-400) !important;
+
+    &:hover,
+    &:focus {
+        background: var(--hms-gray-50) !important;
+        color: var(--hms-gray-700) !important;
+    }
+}
+
+body .mydp .icon-mydpremove,
+body .mydp .icon-mydpcalendar {
+    font-size: 13px !important;
+    color: inherit !important;
+}
+
+// Form footer: Delete on the left, Save/Update + Cancel on the right, on one
+// line at every width (wraps cleanly if there is no room).
+body .row.border-top:has(.btnDel) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--hms-space-2);
+    margin-left: 0;
+    margin-right: 0;
+
+    > [class*="col"] {
+        flex: 0 1 auto;
+        width: auto;
+        max-width: none;
+        padding-left: 0;
+        padding-right: 0;
+        display: flex;
+        align-items: center;
+        gap: var(--hms-space-2);
+    }
+
+    > [class*="col"]:last-child {
+        margin-left: auto;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        float: none;
+        margin: 0 !important;
+    }
+}
+
+// Line-item editors (Purchase / Sale / Quote invoices) on phones: the table
+// scrolls sideways inside the form with readable column widths, and the
+// totals keep label and amount on one line.
+@media (max-width: 767px) {
+    body div:has(> table.Reports_table.noramal-padding) {
+        width: 100% !important;
+        max-width: 100%;
+    }
+
+    body table.Reports_table.noramal-padding {
+        display: block;
+        max-width: 100%;
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+
+        th,
+        td {
+            width: auto !important;
+            min-width: 96px;
+        }
+
+        th:first-child,
+        td:first-child {
+            min-width: 190px;
+        }
+
+        th:last-child,
+        td:last-child {
+            min-width: 110px;
+            white-space: nowrap;
+        }
+    }
+
+    body .SummaryWrap {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        margin-left: 0;
+        margin-right: 0;
+
+        > [class*="col-sm-"] {
+            flex: 1 1 auto;
+            width: auto;
+            max-width: none;
+            float: none;
+        }
+
+        > .col-sm-12,
+        > hr {
+            flex: 0 0 100%;
+        }
+
+        h2 {
+            margin: 0;
+        }
+    }
+}
+
+// Wizard steppers (Employee etc.): completed-step tick in white on the teal
+// circle (legacy green tick was barely visible).
+body .mat-step-icon .mat-icon::before {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+@media (max-width: 767px) {
+    // Step bar scrolls inside its own strip instead of pushing the page sideways
+    body .mat-horizontal-stepper-header-container {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding: 0 var(--hms-space-2);
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+    }
+
+    body .mat-horizontal-stepper-header {
+        flex: 0 0 auto;
+        padding: var(--hms-space-3) var(--hms-space-2) !important;
+        height: auto !important;
+    }
+
+    body .mat-horizontal-stepper-header .mat-step-icon {
+        width: 32px;
+        height: 32px;
+    }
+
+    body .mat-step-label {
+        min-width: 0;
+        max-width: 88px;
+        white-space: normal;
+        text-align: center;
+        font-size: var(--hms-text-xs);
+        line-height: 1.25;
+    }
+
+    body .mat-stepper-horizontal-line {
+        flex: 1 0 12px;
+        min-width: 12px;
+        margin: 0 !important;
+    }
+
+    body .mat-horizontal-content-container {
+        padding: 0 var(--hms-space-3) 96px !important;
+    }
+
+    body .mt-wizardForm form {
+        margin: var(--hms-space-3) auto;
+    }
+}
+
+// Role permissions matrix (Settings > Roles): on phones the screen-name column
+// drops its fixed 220px minimum so View/Create/Edit/Delete fit inside the card;
+// anything still too wide (Reports has more columns) scrolls within the card.
+@media (max-width: 767px) {
+    body .card:has(> .role-table) {
+        overflow-x: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    body .role-table {
+        td,
+        th {
+            padding: var(--hms-space-2) !important;
+        }
+
+        thead td:first-child,
+        tbody td:first-child {
+            min-width: 110px !important;
+        }
+
+        .permission {
+            font-size: var(--hms-text-xs);
+            text-align: center;
+            white-space: nowrap;
+        }
+    }
+}

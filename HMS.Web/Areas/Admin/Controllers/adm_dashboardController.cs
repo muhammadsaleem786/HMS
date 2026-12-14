@@ -301,9 +301,13 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     Gender = a.emr_patient_mf.Gender,
                 })
     .ToListAsync();
+                // Only the patients seen in this range matter for the "new patient"
+                // count, so look up just those instead of every patient ever seen.
+                var rangePatientIds = appointments.Select(a => a.PatientId).Distinct().ToList();
                 var previousAppointments = await _emr_appointment_mfService.Queryable()
     .AsNoTracking()
-    .Where(mf => mf.CompanyId == CompanyID && mf.AppointmentDate < start)
+    .Where(mf => mf.CompanyId == CompanyID && mf.AppointmentDate < start
+              && rangePatientIds.Contains(mf.PatientId))
     .Select(mf => mf.PatientId)
     .Distinct()
     .ToListAsync();
@@ -460,50 +464,35 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             .Select(m => new DateTime(start.Year, m, 1))
             .ToList();
 
-                var expenselist = await _emr_expenseService.Queryable()
-    .Where(e => e.CompanyId == CompanyID)
+                // Monthly totals for the chart year, summed in SQL (previously every
+                // expense, income and bill row of the company was loaded into memory).
+                var yearEnd = startOfYear.AddYears(1);
+                var expensesG = await _emr_expenseService.Queryable()
+    .AsNoTracking()
+    .Where(e => e.CompanyId == CompanyID && e.Date >= startOfYear && e.Date < yearEnd)
+    .GroupBy(e => e.Date.Month)
+    .Select(g => new { Month = g.Key, Amount = g.Sum(x => (decimal?)x.Amount) })
+    .ToListAsync();
+                var incomeFromEmr = await _emr_incomeService.Queryable()
+    .AsNoTracking()
+    .Where(i => i.CompanyId == CompanyID && i.Date >= startOfYear && i.Date < yearEnd)
+    .GroupBy(i => i.Date.Month)
+    .Select(g => new { Month = g.Key, Amount = g.Sum(x => (decimal?)x.ReceivedAmount) })
+    .ToListAsync();
+                var incomeFromBills = await _emr_patient_billService.Queryable()
+    .AsNoTracking()
+    .Where(b => b.CompanyId == CompanyID && b.BillDate >= startOfYear && b.BillDate < yearEnd)
+    .GroupBy(b => b.BillDate.Month)
+    .Select(g => new { Month = g.Key, Amount = g.Sum(x => (decimal?)x.PaidAmount) })
     .ToListAsync();
 
-                var expensesG = expenselist
-    .GroupBy(e => new DateTime(e.Date.Year, e.Date.Month, 1))
-    .Select(g => new
-    {
-        MonthStart = g.Key,
-        Amount = g.Sum(x => x.Amount)
-    })
-    .ToList();
-                var incomelist = await _emr_incomeService.Queryable()
-           .Where(i => i.CompanyId == CompanyID).ToListAsync();
-                var incomeFromEmr = incomelist.GroupBy(e => new DateTime(e.Date.Year, e.Date.Month, 1))
-           .Select(g => new
-           {
-               MonthStart = g.Key,
-               Amount = g.Sum(x => (decimal?)x.ReceivedAmount)
-           }).ToList();
-
-                var Billlist = await _emr_patient_billService.Queryable()
-            .Where(b => b.CompanyId == CompanyID).ToListAsync();
-                var incomeFromBills = Billlist.GroupBy(e => new DateTime(e.BillDate.Year, e.BillDate.Month, 1))
-            .Select(g => new
-            {
-                MonthStart = g.Key,
-                Amount = g.Sum(x => (decimal?)x.PaidAmount)
-            }).ToList();
-
-                var incomes = incomeFromEmr.Concat(incomeFromBills)
-                    .GroupBy(x => x.MonthStart)
-                    .Select(g => new
-                    {
-                        MonthStart = g.Key,
-                        Amount = g.Sum(x => x.Amount)
-                    })
-                    .ToList();
                 var result = months.Select(m => new IncomeAndExpense
                 {
                     MonthNumber = m.Month,
                     MonthName = m.ToString("MMMM"),
-                    ExAmount = expensesG.FirstOrDefault(e => e.MonthStart == m)?.Amount ?? 0,
-                    Income = incomes.FirstOrDefault(i => i.MonthStart == m)?.Amount ?? 0
+                    ExAmount = expensesG.FirstOrDefault(e => e.Month == m.Month)?.Amount ?? 0,
+                    Income = (incomeFromEmr.FirstOrDefault(i => i.Month == m.Month)?.Amount ?? 0)
+                           + (incomeFromBills.FirstOrDefault(i => i.Month == m.Month)?.Amount ?? 0)
                 }).OrderBy(r => r.MonthNumber) // Sort by number, not name
 .ToList();
 

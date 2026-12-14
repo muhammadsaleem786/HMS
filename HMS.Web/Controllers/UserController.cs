@@ -154,25 +154,38 @@ namespace HMS.Web.API.Controllers
                 }
                 await _unitOfWorkAsync.SaveChangesAsync();
                 //Company & Role Data
-                var company = await _adm_user_companyService.Queryable()
+                // One query for the user's company rows (company details + role ids).
+                var userCompanies = await _adm_user_companyService.Queryable()
+                    .AsNoTracking()
                     .Where(e => e.UserID == user.ID)
-                    .Include(x => x.adm_company)
                     .Select(x => new
                     {
                         x.CompanyID,
+                        x.RoleID,
                         x.adm_company.CompanyName,
                         x.adm_company.DateFormatId,
                         x.adm_company.IsCNICMandatory,
                         x.adm_company.ReceiptFooter,
                         x.adm_company.IsPOSCategory,
-                    }).FirstOrDefaultAsync();
+                    }).ToListAsync();
+                var firstCompany = userCompanies.FirstOrDefault();
+                var company = firstCompany == null ? null : new
+                {
+                    firstCompany.CompanyID,
+                    firstCompany.CompanyName,
+                    firstCompany.DateFormatId,
+                    firstCompany.IsCNICMandatory,
+                    firstCompany.ReceiptFooter,
+                    firstCompany.IsPOSCategory,
+                };
 
                 var companyId = company?.CompanyID ?? 0;
-                var roleIds = await _adm_user_companyService.Queryable().Where(e => e.CompanyID == companyId && e.UserID == user.ID).Select(s => s.RoleID).ToArrayAsync();
+                var roleIds = userCompanies.Where(e => e.CompanyID == companyId).Select(s => s.RoleID).ToArray();
                 var roleName = await _adm_role_mfService.Queryable().Where(r => r.CompanyID == companyId && roleIds.Contains(r.ID)).Select(r => r.RoleName).FirstOrDefaultAsync();
-                var rightsQuery = _adm_role_dtService.Queryable().Where(e => e.CompanyID == companyId && roleIds.Contains(e.RoleID));
-                var rights = await rightsQuery.Where(e => e.ViewRights).Select(e => e.ScreenID).Distinct().ToListAsync();
-                var controlRights = await rightsQuery
+                // Rights rows fetched once; view rights and control-level rights derive from them.
+                var controlRights = (await _adm_role_dtService.Queryable()
+                    .AsNoTracking()
+                    .Where(e => e.CompanyID == companyId && roleIds.Contains(e.RoleID))
                     .Select(e => new
                     {
                         e.ScreenID,
@@ -180,7 +193,8 @@ namespace HMS.Web.API.Controllers
                         e.CreateRights,
                         e.EditRights,
                         e.DeleteRights
-                    }).Distinct().ToListAsync();
+                    }).ToListAsync()).Distinct().ToList();
+                var rights = controlRights.Where(e => e.ViewRights).Select(e => e.ScreenID).Distinct().ToList();
                 var modules = await _sys_drop_down_valueService.Queryable().Where(e => (e.CompanyID == null || e.CompanyID == companyId)
                      && e.DropDownID == 7 && rights.Contains(e.ID)).Select(e => e.DependedDropDownValueID).Distinct().ToArrayAsync();
                 //Date Format
@@ -192,6 +206,10 @@ namespace HMS.Web.API.Controllers
                         .Select(d => d.Value)
                         .FirstOrDefaultAsync();
                 }
+                // Never send secrets back to the browser (changes are already saved).
+                user.Pwd = null;
+                user.ForgotToken = null;
+                user.ActivationToken = null;
                 //Final Response
                 response.ResultSet = new
                 {

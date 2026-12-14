@@ -351,7 +351,7 @@
                         <div class="btnArea-footer btnFixed">
                             <button id="saveSchedule" type="submit" class="btn btn-primary" *ngIf="!IsEdit && !IsAdmin && ControlRights.CreateRights">Save</button>
                             <button type="submit" class="btn btn-primary" *ngIf="model.ID && ControlRights.EditRights">Update</button>
-                            <button type="button" class="btn btn-danger btnDel pull-left" *ngIf="model.ID && !IsAdmin && ControlRights.DeleteRights" (click)="Delete()">Delete</button>
+                            <button type="button" class="btn btn-red btnDel pull-left" *ngIf="model.ID && !IsAdmin && ControlRights.DeleteRights" (click)="Delete()">Delete</button>
                             <button type="button" class="btn btn-light" routerLink="/home/aplicationUser">Cancel</button>
                         </div>
                     </form>

@@ -83,198 +83,104 @@
 
     </div>
     <div>
-        <div class="row dashboardSummary">
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-2">
-                                <img src="../assets/app/media/img/icons/newPatient.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-10 text-right ps-0">
-                                <h2 class="card-title mb-0">
-                                    <span class="text-sm mb-0">Appointment</span>
-                                    {{ dashboardSummary.TotalAppointments | number:'1.0-0' }}
-                                </h2>
-                                <div class="row">
-                                    <div class="col-sm-12 text-right ps-0">
-                                        <p class="mb-0">
-                                            <span class="text-sm mb-0">New</span>
-                                            <strong class="card-title text-uppercase mb-0">
-                                                {{ dashboardSummary.NewPatients | number:'1.0-0' }}
-                                            </strong>
-                                            &nbsp;
-
-                                            <span class="text-sm mb-0">Missed</span>
-                                            <strong class="card-title text-uppercase mb-0">
-                                                {{ dashboardSummary.MissedAppointments | number:'1.0-0' }}
-                                            </strong>
-                                            &nbsp;
-
-                                            <span class="text-sm mb-0">Visit</span>
-                                            <strong class="card-title text-uppercase mb-0">
-                                                {{ dashboardSummary.PatientVisits | number:'1.0-0' }}
-                                            </strong>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+        <div class="hms-kpi-grid dashboardSummary">
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--primary" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">Appointments</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.TotalAppointments | number:'1.0-0' }}</span>
+                    <div class="hms-kpi__meta">
+                        <span>New <strong>{{ dashboardSummary.NewPatients | number:'1.0-0' }}</strong></span>
+                        <span>Missed <strong>{{ dashboardSummary.MissedAppointments | number:'1.0-0' }}</strong></span>
+                        <span>Visits <strong>{{ dashboardSummary.PatientVisits | number:'1.0-0' }}</strong></span>
                     </div>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-2">
-                                <img src="../assets/app/media/img/icons/2.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-10 text-right">
-                                <div class="d-flex justify-content-end">
-                                    <span class="text-sm mb-0">OPD Income</span>  &nbsp;
-                                    <h2 class="card-title text-uppercase mb-0">
-                                        {{ dashboardSummary.PaymentCollection | number:'1.0-0' }}
-                                    </h2>
-
-                                </div>
-
-                                <div class="d-flex justify-content-end">
-                                    <span class="text-sm mb-0">Professional Fees</span> &nbsp;
-                                    <h2 class="card-title text-uppercase mb-0">
-                                        {{ dashboardSummary.ProfessionalFees | number:'1.0-0' }}
-                                    </h2>
-
-                                </div>
-                            </div>
-                        </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--info" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6 6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3" /><path d="M8 15v1a6 6 0 0 0 6 6 6 6 0 0 0 6-6v-4" /><circle cx="20" cy="10" r="2" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">OPD Income</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.PaymentCollection | number:'1.0-0' }}</span>
+                    <div class="hms-kpi__meta">
+                        <span>Professional fees <strong>{{ dashboardSummary.ProfessionalFees | number:'1.0-0' }}</strong></span>
                     </div>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/3.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.IPDIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">IPD Income</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--violet" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4v16M2 8h18a2 2 0 0 1 2 2v10M2 17h20M6 8v9" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">IPD Income</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.IPDIncome | number:'1.0-0' }}</span>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/4.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.PharmacyIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Pharmacy Income</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--success" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" /><path d="m8.5 8.5 7 7" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">Pharmacy Income</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.PharmacyIncome | number:'1.0-0' }}</span>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/5.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.PathologyIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Pathology Income</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--warning" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2v6l-5 9a3 3 0 0 0 2.6 4.5h10.8A3 3 0 0 0 20 17l-5-9V2" /><path d="M8 2h8M7 15h10" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">Pathology Income</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.PathologyIncome | number:'1.0-0' }}</span>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/6.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.GeneralIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">General Income</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--primary" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="2" /><circle cx="12" cy="12" r="2.5" /><path d="M6 12h.01M18 12h.01" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">General Income</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.GeneralIncome | number:'1.0-0' }}</span>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/7.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.DueIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Outstanding Amount</span>
-                            </div>
-                        </div>
-                    </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--danger" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">Outstanding Amount</span>
+                    <span class="hms-kpi__value">{{ dashboardSummary.DueIncome | number:'1.0-0' }}</span>
                 </div>
             </div>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row" style="flex-wrap: nowrap;">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/8.png" class="img-fluid radius">
-                            </div>
-
-                            <div class="col text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ (dashboardSummary.Expenses + dashboardSummary.ProExpenses + dashboardSummary.PurPayment) | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Expense</span>
-                            </div>
-
-                            <div class="col text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{
-                                (
-                                    dashboardSummary.PaymentCollection +
-                                    dashboardSummary.IPDIncome +
-                                    dashboardSummary.PharmacyIncome +
-                                    dashboardSummary.PathologyIncome +
-                                    dashboardSummary.GeneralIncome -
-                                    (dashboardSummary.Expenses + dashboardSummary.ProExpenses + dashboardSummary.PurPayment)
-                                )
-                                | number:'1.0-0'
-                                    }}
-                                </h2>
-                                <span class="text-sm mb-0">Earning</span>
-                            </div>
-                        </div>
+            <div class="hms-kpi">
+                <span class="hms-kpi__icon hms-kpi__icon--success" aria-hidden="true">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.5 8.5-5-5L2 17" /><path d="M16 7h6v6" /></svg>
+                </span>
+                <div class="hms-kpi__body">
+                    <span class="hms-kpi__label">Earning</span>
+                    <span class="hms-kpi__value">{{
+                        (
+                            dashboardSummary.PaymentCollection +
+                            dashboardSummary.IPDIncome +
+                            dashboardSummary.PharmacyIncome +
+                            dashboardSummary.PathologyIncome +
+                            dashboardSummary.GeneralIncome -
+                            (dashboardSummary.Expenses + dashboardSummary.ProExpenses + dashboardSummary.PurPayment)
+                        )
+                        | number:'1.0-0'
+                    }}</span>
+                    <div class="hms-kpi__meta">
+                        <span>Expense <strong>{{ (dashboardSummary.Expenses + dashboardSummary.ProExpenses + dashboardSummary.PurPayment) | number:'1.0-0' }}</strong></span>
                     </div>
                 </div>
             </div>

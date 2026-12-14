@@ -1,0 +1,1693 @@
+// =============================================================================
+// HMS theme layer
+// Re-skins the shared class names used across all screens (shell, page header,
+// cards, buttons, forms, tables, pagination, modals, dropdowns, tabs, badges,
+// toasts, loader) using the tokens in _hms-tokens.scss.
+//
+// Loaded LAST from styles.scss so it wins over legacy rules without touching
+// templates. Rules are prefixed with `body` where the legacy selector is more
+// specific. Layout/behaviour is intentionally left alone: only visuals change.
+// =============================================================================
+
+// -----------------------------------------------------------------------------
+// 1. Base
+// -----------------------------------------------------------------------------
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+// Angular [hidden] bindings must win over display rules below (e.g. .btn inline-flex).
+[hidden] {
+    display: none !important;
+}
+
+body {
+    font-family: var(--hms-font);
+    font-size: var(--hms-text-base);
+    line-height: var(--hms-leading);
+    color: var(--hms-text);
+    background-color: var(--hms-bg);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+// Unify the four legacy families (Poppins / Open Sans / Averta / Proxima) on Inter.
+// Icon fonts are excluded so glyphs keep rendering.
+body h1, body h2, body h3, body h4, body h5, body h6,
+body p, body label, body table, body th, body td,
+body input, body select, body textarea, body button, body .btn,
+body .title, body span.title, body .page-heading, body .page_title,
+body .modal-title, body .grid-heading, body .dropdown-item, body .nav-link,
+body .form-control, body .badge, body small {
+    font-family: var(--hms-font);
+}
+
+body h1, body h2, body h3, body h4, body h5, body h6 {
+    color: var(--hms-gray-900);
+    font-weight: var(--hms-weight-semibold);
+    letter-spacing: -0.01em;
+}
+
+body h6 {
+    font-weight: var(--hms-weight-semibold);
+}
+
+a {
+    color: var(--hms-link);
+    transition: color var(--hms-duration) var(--hms-ease);
+
+    &:hover {
+        color: var(--hms-primary-800);
+    }
+}
+
+::selection {
+    background: var(--hms-primary-100);
+    color: var(--hms-gray-900);
+}
+
+// Thin, unobtrusive scrollbars (WebKit + Firefox)
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--hms-gray-300) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--hms-gray-300);
+    border-radius: var(--hms-radius-pill);
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background-color: var(--hms-gray-400);
+}
+
+// Visible keyboard focus everywhere, without changing mouse behaviour.
+body a:focus-visible,
+body button:focus-visible,
+body .btn:focus-visible,
+body [tabindex]:focus-visible {
+    outline: none;
+    box-shadow: var(--hms-focus-ring);
+    border-radius: var(--hms-radius-sm);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 2. App shell: navigation rail + content area
+// -----------------------------------------------------------------------------
+body .right-content {
+    background-color: var(--hms-bg);
+}
+
+body .sidebar-container {
+    background: linear-gradient(180deg, var(--hms-nav-bg) 0%, var(--hms-nav-bg-2) 100%);
+    width: var(--hms-nav-width);
+    max-width: var(--hms-nav-width);
+    box-shadow: 1px 0 0 rgba(255, 255, 255, 0.04), 4px 0 24px -12px rgba(15, 23, 42, 0.5);
+
+    // Keep the rail pinned while content scrolls on desktop. No overflow here:
+    // the avatar menu and "More" flyout must be able to escape the rail.
+    @media (min-width: 768px) {
+        position: sticky;
+        top: 0;
+        align-self: flex-start;
+    }
+
+    ul.MenuBar {
+        margin-top: var(--hms-space-2);
+        padding: 0 var(--hms-space-2) 64px;
+
+        > li {
+            float: none;
+            margin-bottom: 2px;
+            border-radius: var(--hms-radius-md);
+            // no position here: the Logout link is absolutely positioned against the rail
+            transition: background var(--hms-duration) var(--hms-ease), box-shadow var(--hms-duration) var(--hms-ease);
+
+            > a,
+            > .dropdown > a {
+                float: none;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 4px;
+                padding: 10px 4px;
+                color: var(--hms-nav-text);
+                border-radius: var(--hms-radius-md);
+                transition: color var(--hms-duration) var(--hms-ease);
+
+                .iconImage,
+                svg {
+                    color: inherit;
+                    font-size: 20px;
+                    top: 0;
+                }
+
+                span.title {
+                    font-size: 11px;
+                    font-weight: var(--hms-weight-medium);
+                    letter-spacing: 0.01em;
+                    line-height: 1.2;
+                    color: inherit;
+                }
+            }
+
+            > .dropdown > a {
+                font-size: 11px;
+                font-weight: var(--hms-weight-medium);
+                letter-spacing: 0.01em;
+            }
+
+            &:hover {
+                background: var(--hms-nav-item-hover);
+
+                > a,
+                > .dropdown > a {
+                    color: var(--hms-nav-text-active);
+                }
+            }
+
+            &.active {
+                background: var(--hms-nav-item-active);
+                box-shadow: inset 3px 0 0 var(--hms-nav-accent);
+
+                > a,
+                > .dropdown > a {
+                    color: var(--hms-nav-text-active);
+                }
+            }
+
+            // Logout pinned to the bottom of the rail
+            a#LogOut {
+                color: var(--hms-nav-text) !important;
+
+                &:hover {
+                    color: #fff !important;
+                }
+            }
+        }
+
+        // "More" flyout menu
+        li.more-menu .dropdown-menu {
+            background: var(--hms-surface);
+            border: 1px solid var(--hms-border);
+            border-radius: var(--hms-radius-md);
+            box-shadow: var(--hms-shadow-lg);
+            padding: var(--hms-space-2);
+            min-width: 220px;
+
+            ul {
+                padding: 0;
+            }
+
+            li {
+                float: none;
+                border-radius: var(--hms-radius-sm);
+
+                a {
+                    float: none;
+                    display: flex;
+                    flex-direction: row;
+                    gap: 10px;
+                    padding: 9px 10px;
+                    border-radius: var(--hms-radius-sm);
+                    color: var(--hms-gray-700) !important;
+
+                    .iconImage {
+                        color: var(--hms-gray-500);
+                        font-size: 16px;
+                        margin: 0;
+                    }
+
+                    .title {
+                        font-size: var(--hms-text-base);
+                        font-weight: var(--hms-weight-medium);
+                        letter-spacing: 0;
+                        color: inherit;
+                    }
+
+                    &:hover {
+                        background: var(--hms-surface-muted);
+                        color: var(--hms-gray-900) !important;
+
+                        .iconImage {
+                            color: var(--hms-primary);
+                        }
+                    }
+                }
+
+                &.active {
+                    box-shadow: none;
+                }
+
+                &.active a {
+                    background: var(--hms-primary-soft);
+                    color: var(--hms-primary-700) !important;
+
+                    .iconImage {
+                        color: var(--hms-primary);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// User avatar menu at the top of the rail
+body .TopUserMenu {
+    display: flex;
+    justify-content: center;
+    padding: var(--hms-space-4) 0 var(--hms-space-2);
+
+    > .dropdown-toggle {
+        cursor: pointer;
+
+        &::after {
+            display: none;
+        }
+
+        img {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 0 0 3px rgba(34, 192, 204, 0.18);
+            background: #fff;
+            transition: box-shadow var(--hms-duration) var(--hms-ease);
+        }
+
+        &:hover img {
+            box-shadow: 0 0 0 3px rgba(34, 192, 204, 0.45);
+        }
+    }
+
+    .dropdown-menu {
+        min-width: 240px;
+        padding: var(--hms-space-2);
+
+        .user_info {
+            padding: var(--hms-space-2) var(--hms-space-3) 0 !important;
+
+            p {
+                font-size: var(--hms-text-xs);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+
+            h6 {
+                font-size: var(--hms-text-md);
+                margin-top: 2px !important;
+            }
+
+            hr {
+                margin: var(--hms-space-3) 0 var(--hms-space-1);
+                border-color: var(--hms-border);
+            }
+        }
+    }
+}
+
+// Mobile: rail becomes an off-canvas drawer with labels
+body .mobile-menu-toggle {
+    background: var(--hms-nav-bg);
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-md);
+}
+
+@media (max-width: 767px) {
+    body .sidebar-container ul.MenuBar {
+        column-count: 1;
+    }
+
+    body .main-container.toggleScreen .sidebar-container {
+        width: 264px;
+        max-width: 264px;
+        height: 100vh;
+        overflow-y: auto;
+        box-shadow: var(--hms-shadow-lg);
+
+        ul.MenuBar > li > a,
+        ul.MenuBar > li > .dropdown > a {
+            flex-direction: row;
+            justify-content: flex-start;
+            gap: 12px;
+            padding: 11px 14px;
+
+            span.title {
+                font-size: var(--hms-text-base);
+            }
+        }
+    }
+
+    body .main-container.toggleScreen::after {
+        content: '';
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.45);
+        z-index: 998;
+    }
+
+    body .right-content.setMaxWidth,
+    body .setMaxWidth {
+        margin-top: 64px;
+    }
+
+    body .main-container.toggleScreen .setMaxWidth {
+        margin-left: 0;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 3. Page header & cards
+// -----------------------------------------------------------------------------
+body .headSection {
+    background: transparent;
+    padding: var(--hms-space-5) var(--hms-space-6) var(--hms-space-4);
+    gap: var(--hms-space-3);
+    flex-wrap: wrap;
+
+    .page-heading,
+    .page_title {
+        font-size: var(--hms-text-lg);
+        font-weight: var(--hms-weight-semibold);
+        color: var(--hms-gray-900);
+        letter-spacing: -0.015em;
+    }
+
+    .form-control {
+        background: var(--hms-surface);
+        border-color: var(--hms-border);
+        border-radius: var(--hms-radius-sm);
+        max-width: 320px;
+    }
+
+    @media (max-width: 767px) {
+        padding: var(--hms-space-4);
+    }
+}
+
+// Search inputs in page headers get a leading magnifier
+body .headSection input.form-control[placeholder="Search"],
+body .searchAddEmployee input.form-control[placeholder="Search"] {
+    padding-left: 34px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2394a3b8' stroke-width='2' stroke-linecap='round' viewBox='0 0 24 24'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: 11px center;
+    background-size: 15px;
+    background-color: var(--hms-surface);
+}
+
+body .Cardview,
+body .card,
+body .box-shadow,
+body .grid-box.box-shadow {
+    background: var(--hms-surface);
+    border: 1px solid var(--hms-border);
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-xs);
+}
+
+body .Cardview {
+    margin: 0 var(--hms-space-6) var(--hms-space-6);
+
+    @media (max-width: 767px) {
+        margin: 0 var(--hms-space-3) var(--hms-space-4);
+    }
+}
+
+body .box-shadow {
+    border-top: 1px solid var(--hms-border);
+}
+
+body .card-header {
+    background: transparent;
+    border-bottom: 1px solid var(--hms-border);
+    font-weight: var(--hms-weight-semibold);
+}
+
+body .grid-heading,
+body h3.grid-heading {
+    font-size: var(--hms-text-md);
+    font-weight: var(--hms-weight-semibold);
+    color: var(--hms-gray-900);
+}
+
+body .text-color-blue,
+body .blue-text,
+body .theme-clr {
+    color: var(--hms-primary-700) !important;
+}
+
+// -----------------------------------------------------------------------------
+// 4. Buttons
+//    Mapping (based on how classes are used across templates):
+//      .btn-primary, .btn-danger  -> primary brand action ("New …", "Save", "Print")
+//      .btn-red, .btnDel          -> destructive action ("Delete")
+//      .btn-secondary, .btn-light, .btn-default -> neutral
+// -----------------------------------------------------------------------------
+body .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: var(--hms-control-height);
+    padding: 0 var(--hms-space-4);
+    font-size: var(--hms-text-base);
+    font-weight: var(--hms-weight-medium);
+    line-height: 1;
+    border-radius: var(--hms-radius-sm);
+    border: 1px solid transparent;
+    box-shadow: none;
+    text-transform: none;
+    letter-spacing: 0;
+    white-space: nowrap;
+    transition: background-color var(--hms-duration) var(--hms-ease),
+                border-color var(--hms-duration) var(--hms-ease),
+                color var(--hms-duration) var(--hms-ease),
+                box-shadow var(--hms-duration) var(--hms-ease);
+
+    &:focus,
+    &.focus {
+        box-shadow: var(--hms-focus-ring);
+    }
+
+    &:disabled,
+    &.disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+    }
+}
+
+body .btn-sm {
+    min-height: var(--hms-control-height-sm);
+    padding: 0 var(--hms-space-3);
+    font-size: var(--hms-text-sm);
+}
+
+body .btn-lg {
+    min-height: 44px;
+    padding: 0 var(--hms-space-6);
+    font-size: var(--hms-text-md);
+}
+
+// Icon-only / bare buttons inside tables keep their compact look
+body td .btn:not([class*="btn-"]),
+body .btn.p-0 {
+    min-height: 0;
+    padding: 4px;
+}
+
+body .btn-primary,
+body .btn-danger,
+body .btn-green,
+body .btn-success {
+    background-color: var(--hms-primary);
+    border-color: var(--hms-primary);
+    color: var(--hms-on-primary) !important;
+    box-shadow: var(--hms-shadow-xs);
+
+    &:hover,
+    &:not(:disabled):not(.disabled):active,
+    &:not(:disabled):not(.disabled).active {
+        background-color: var(--hms-primary-hover);
+        border-color: var(--hms-primary-hover);
+        color: var(--hms-on-primary) !important;
+    }
+
+    &:focus {
+        box-shadow: var(--hms-focus-ring);
+    }
+
+    &:disabled,
+    &.disabled {
+        background-color: var(--hms-primary);
+        border-color: var(--hms-primary);
+    }
+}
+
+body .btn-red,
+body .btnDel {
+    background-color: var(--hms-danger);
+    border-color: var(--hms-danger);
+    color: #fff !important;
+
+    &:hover,
+    &:focus,
+    &:active {
+        background-color: var(--hms-danger-hover) !important;
+        border-color: var(--hms-danger-hover) !important;
+        color: #fff !important;
+    }
+
+    &:focus {
+        box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.25);
+    }
+}
+
+body .btn-secondary,
+body .btn-light,
+body .btn-default {
+    background-color: var(--hms-surface);
+    border-color: var(--hms-border-strong);
+    color: var(--hms-gray-700) !important;
+
+    &:hover,
+    &:not(:disabled):not(.disabled):active {
+        background-color: var(--hms-surface-muted);
+        border-color: var(--hms-gray-400);
+        color: var(--hms-gray-900) !important;
+    }
+}
+
+body .btn-outline-primary {
+    color: var(--hms-primary-700);
+    border-color: var(--hms-primary-300);
+
+    &:hover {
+        background: var(--hms-primary-soft);
+        color: var(--hms-primary-800);
+        border-color: var(--hms-primary-400);
+    }
+}
+
+body .btn-link {
+    color: var(--hms-link);
+    padding-left: var(--hms-space-1);
+    padding-right: var(--hms-space-1);
+}
+
+// -----------------------------------------------------------------------------
+// 5. Forms
+// -----------------------------------------------------------------------------
+body label {
+    font-size: var(--hms-text-sm);
+    font-weight: var(--hms-weight-medium);
+    color: var(--hms-gray-700);
+    margin-bottom: 6px;
+}
+
+body .form-control,
+body .m-input,
+body select.form-control {
+    min-height: var(--hms-control-height);
+    padding: 7px 12px;
+    font-size: var(--hms-text-base);
+    color: var(--hms-text);
+    background-color: var(--hms-surface);
+    border: 1px solid var(--hms-border-strong);
+    border-radius: var(--hms-radius-sm);
+    box-shadow: var(--hms-shadow-xs);
+    transition: border-color var(--hms-duration) var(--hms-ease), box-shadow var(--hms-duration) var(--hms-ease);
+
+    &::placeholder {
+        color: var(--hms-text-subtle);
+        opacity: 1;
+    }
+
+    &:hover:not(:disabled):not([readonly]) {
+        border-color: var(--hms-gray-400);
+    }
+
+    &:focus {
+        border-color: var(--hms-primary-500);
+        box-shadow: var(--hms-focus-ring);
+        outline: none;
+    }
+
+    &:disabled,
+    &[readonly] {
+        background-color: var(--hms-surface-muted);
+        color: var(--hms-gray-600);
+    }
+}
+
+body .form-control-sm {
+    min-height: var(--hms-control-height-sm);
+    padding: 4px 10px;
+    font-size: var(--hms-text-sm);
+}
+
+body textarea.form-control {
+    min-height: 80px;
+    line-height: var(--hms-leading);
+}
+
+body select.form-control:not([multiple]) {
+    appearance: none;
+    -webkit-appearance: none;
+    padding-right: 32px;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 11px center;
+    background-size: 12px;
+}
+
+// Validation messages (templates render <small> under the field)
+body .form-group small,
+body .text-danger,
+body .required {
+    color: var(--hms-danger-text);
+}
+
+body .form-group small {
+    display: block;
+    margin-top: 4px;
+    font-size: var(--hms-text-xs);
+}
+
+body .form-group {
+    margin-bottom: var(--hms-space-4);
+}
+
+body .ng-invalid.ng-touched:not(form):not(.ng-untouched).form-control {
+    border-color: #f1a5a5;
+}
+
+// Third-party pickers: colour/radius only, their internal sizing is left alone.
+body .mydp,
+body .ss-main .ss-single-selected,
+body .ss-main .ss-multi-selected {
+    border-color: var(--hms-border-strong) !important;
+    border-radius: var(--hms-radius-sm) !important;
+}
+
+body .mydp .selectiongroup,
+body .mydp .selection {
+    border-radius: var(--hms-radius-sm);
+}
+
+body .input-group-addon,
+body .input-group-text {
+    background: var(--hms-surface-muted);
+    border-color: var(--hms-border-strong);
+    color: var(--hms-gray-600);
+}
+
+body input[type=checkbox],
+body input[type=radio] {
+    accent-color: var(--hms-primary);
+}
+
+// Angular Material form controls
+body .mat-form-field-appearance-legacy .mat-form-field-underline {
+    background-color: var(--hms-border-strong);
+}
+
+body .mat-focused .mat-form-field-ripple,
+body .mat-checkbox-checked.mat-accent .mat-checkbox-background,
+body .mat-checkbox-indeterminate.mat-accent .mat-checkbox-background,
+body .mat-step-header .mat-step-icon-selected,
+body .mat-step-header .mat-step-icon-state-done,
+body .mat-step-header .mat-step-icon-state-edit {
+    background-color: var(--hms-primary) !important;
+}
+
+body .mat-focused .mat-form-field-label,
+body .mat-select-value {
+    color: var(--hms-primary-700);
+}
+
+// -----------------------------------------------------------------------------
+// 6. Data tables (shared PaginationComponent + hand-written list tables)
+// -----------------------------------------------------------------------------
+body .uk-overflow-container,
+body .table-responsive {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+}
+
+body table.uk-table,
+body table.table,
+body .dataTables_wrapper table {
+    width: 100%;
+    margin-bottom: 0;
+    border-collapse: separate;
+    border-spacing: 0;
+    background: var(--hms-surface);
+    font-size: var(--hms-text-sm);
+    color: var(--hms-text);
+
+    > thead > tr > th,
+    thead.grid-header th,
+    thead th {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        padding: 11px 14px;
+        background: var(--hms-surface-muted);
+        border-top: 0;
+        border-bottom: 1px solid var(--hms-border);
+        color: var(--hms-gray-500);
+        font-size: var(--hms-text-xs);
+        font-weight: var(--hms-weight-semibold);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        white-space: nowrap;
+        vertical-align: middle;
+
+        a,
+        a.sorting {
+            color: inherit !important;
+            cursor: pointer;
+            text-decoration: none;
+        }
+    }
+
+    > tbody > tr > td,
+    tbody td {
+        padding: 12px 14px;
+        border-top: 0;
+        border-bottom: 1px solid var(--hms-gray-100);
+        vertical-align: middle;
+    }
+
+    // Row backgrounds are left to the table so highlight classes on rows/cells still show.
+    > tbody > tr {
+        transition: background-color var(--hms-duration) var(--hms-ease);
+    }
+
+    > tbody > tr:hover {
+        background-color: #f7fbfc;
+    }
+
+    > tbody > tr:last-child > td {
+        border-bottom: 0;
+    }
+}
+
+// Bordered tables (forms/reports) keep a full grid
+body table.table-bordered {
+    border-collapse: collapse;
+
+    > thead > tr > th,
+    > tbody > tr > td,
+    > tfoot > tr > td {
+        border: 1px solid var(--hms-border) !important;
+    }
+}
+
+// Sort indicators on sortable headers
+body th a.sorting {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    &::after {
+        content: '';
+        width: 8px;
+        height: 12px;
+        opacity: 0.45;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M4 0 8 5H0zM4 12 0 7h8z' fill='%2364748b'/%3E%3C/svg%3E") no-repeat center;
+    }
+
+    &.sorting_asc::after {
+        opacity: 1;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M4 0 8 5H0z' fill='%230b8394'/%3E%3Cpath d='M4 12 0 7h8z' fill='%23cbd5e1'/%3E%3C/svg%3E");
+    }
+
+    &.sorting_desc::after {
+        opacity: 1;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='12' viewBox='0 0 8 12'%3E%3Cpath d='M4 0 8 5H0z' fill='%23cbd5e1'/%3E%3Cpath d='M4 12 0 7h8z' fill='%230b8394'/%3E%3C/svg%3E");
+    }
+}
+
+// Avatar in name column
+body table .user_img img {
+    transform: none;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    border: 1px solid var(--hms-border);
+    box-shadow: none;
+    object-fit: cover;
+    margin-right: 10px;
+}
+
+// Row action icons
+body table .ts_remove_row,
+body table td > a.btn {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: var(--hms-radius-sm);
+    color: var(--hms-gray-500);
+    transition: background-color var(--hms-duration) var(--hms-ease), color var(--hms-duration) var(--hms-ease);
+
+    &:hover {
+        background: var(--hms-primary-soft);
+        color: var(--hms-primary-700);
+    }
+
+    .material-icons,
+    svg {
+        font-size: 19px !important;
+        color: inherit !important;
+    }
+}
+
+// Shared data table component (CommonComponent/PaginationComponent)
+body .hms-datatable {
+    padding: 0;
+
+    .hms-datatable__toolbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--hms-space-3);
+        padding: var(--hms-space-3) var(--hms-space-4);
+    }
+
+    .hms-datatable__search {
+        flex: 1 1 240px;
+        max-width: 360px;
+
+        .form-control {
+            width: 100%;
+            max-width: none;
+        }
+    }
+
+    .hms-datatable__row {
+        cursor: pointer;
+    }
+
+    .hms-datatable__actions {
+        text-align: right;
+        white-space: nowrap;
+
+        a + a {
+            margin-left: 2px;
+        }
+    }
+
+    a.hms-datatable__text-action {
+        width: auto !important;
+        padding: 0 10px;
+        font-size: var(--hms-text-xs);
+        font-weight: var(--hms-weight-medium);
+        border: 1px solid var(--hms-border);
+    }
+
+    .hms-datatable__footer {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: var(--hms-space-3);
+        padding: var(--hms-space-2) var(--hms-space-4);
+        border-top: 1px solid var(--hms-border);
+        background: var(--hms-surface);
+
+        .dataTables_info {
+            float: none !important;
+            margin: 0 !important;
+
+            strong {
+                color: var(--hms-gray-800);
+                font-weight: var(--hms-weight-semibold);
+            }
+        }
+
+        ul.uk-pagination {
+            margin: 0;
+        }
+    }
+
+    tr.hms-datatable__empty-row,
+    tr.hms-datatable__empty-row:hover {
+        background: var(--hms-surface) !important;
+        cursor: default;
+    }
+}
+
+// Empty state
+body .hms-empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--hms-space-2);
+    padding: var(--hms-space-8) var(--hms-space-4);
+    text-align: center;
+    color: var(--hms-text-subtle);
+
+    strong {
+        color: var(--hms-gray-700);
+        font-size: var(--hms-text-base);
+        font-weight: var(--hms-weight-semibold);
+    }
+
+    .hms-empty-state__hint {
+        font-size: var(--hms-text-sm);
+        color: var(--hms-text-muted);
+    }
+}
+
+body td .nodateFound {
+    color: var(--hms-text-muted);
+}
+
+body .NoDataImg {
+    max-width: 120px;
+    opacity: 0.85;
+}
+
+// Pagination footer
+body .dataTables_info {
+    color: var(--hms-text-muted) !important;
+    font-size: var(--hms-text-sm) !important;
+}
+
+body ul.uk-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    list-style: none;
+    padding: 0;
+    margin: var(--hms-space-4) 0;
+
+    > li {
+        float: none;
+
+        > a,
+        > span {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 34px;
+            height: 34px;
+            padding: 0 10px;
+            border: 1px solid var(--hms-border);
+            border-radius: var(--hms-radius-sm);
+            background: var(--hms-surface);
+            color: var(--hms-gray-700);
+            font-size: var(--hms-text-sm);
+            font-weight: var(--hms-weight-medium);
+            cursor: pointer;
+            text-decoration: none;
+            transition: all var(--hms-duration) var(--hms-ease);
+
+            &:hover {
+                border-color: var(--hms-primary-300);
+                color: var(--hms-primary-700);
+                background: var(--hms-primary-soft);
+            }
+        }
+
+        &.uk-active > a,
+        &.uk-active > span {
+            background: var(--hms-primary);
+            border-color: var(--hms-primary);
+            color: #fff;
+        }
+
+        &.uk-disabled > a,
+        &.uk-disabled > span {
+            opacity: 0.45;
+            pointer-events: none;
+        }
+    }
+}
+
+// Bootstrap pagination (used by some screens)
+body .pagination .page-link {
+    color: var(--hms-gray-700);
+    border-color: var(--hms-border);
+}
+
+body .pagination .page-item.active .page-link {
+    background: var(--hms-primary);
+    border-color: var(--hms-primary);
+    color: #fff;
+}
+
+// -----------------------------------------------------------------------------
+// 7. Modals, dropdowns, popovers, tooltips
+// -----------------------------------------------------------------------------
+body .modal-backdrop.show {
+    opacity: 1;
+    background: rgba(15, 23, 42, 0.5);
+}
+
+body .modal-content {
+    border: 0;
+    border-radius: var(--hms-radius-lg);
+    box-shadow: var(--hms-shadow-lg);
+    overflow: hidden;
+}
+
+body .modal-header {
+    align-items: center;
+    padding: var(--hms-space-4) var(--hms-space-6);
+    border-bottom: 1px solid var(--hms-border);
+    background: var(--hms-surface);
+
+    .modal-title,
+    h3,
+    h4,
+    h5 {
+        font-size: var(--hms-text-md) !important;
+        font-weight: var(--hms-weight-semibold);
+        color: var(--hms-gray-900) !important;
+        margin: 0;
+    }
+
+    .close {
+        width: 32px;
+        height: 32px;
+        margin: 0 -8px 0 auto;
+        padding: 0;
+        border-radius: var(--hms-radius-sm);
+        color: var(--hms-gray-500);
+        opacity: 1;
+        text-shadow: none;
+        font-size: 16px;
+        transition: background-color var(--hms-duration) var(--hms-ease);
+
+        &:hover {
+            background: var(--hms-gray-100);
+            color: var(--hms-gray-900);
+        }
+    }
+}
+
+body .modal-body {
+    padding: var(--hms-space-6);
+}
+
+body .modal-footer {
+    gap: var(--hms-space-2);
+    padding: var(--hms-space-3) var(--hms-space-6);
+    border-top: 1px solid var(--hms-border);
+    background: var(--hms-surface-muted);
+
+    > * {
+        margin: 0;
+    }
+}
+
+body .modal-footer .btn + .btn {
+    margin-left: 0;
+}
+
+@media (max-width: 575px) {
+    body .modal-dialog:not(.modal-sm) {
+        margin: 0;
+        max-width: none;
+        min-height: 100%;
+
+        .modal-content {
+            border-radius: 0;
+            min-height: 100vh;
+        }
+    }
+}
+
+body .dropdown-menu {
+    border: 1px solid var(--hms-border);
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-lg);
+    padding: var(--hms-space-1);
+    font-size: var(--hms-text-base);
+}
+
+body .dropdown-item {
+    border-radius: var(--hms-radius-sm);
+    padding: 8px 12px;
+    color: var(--hms-gray-700);
+    cursor: pointer;
+
+    &:hover,
+    &:focus {
+        background: var(--hms-surface-muted);
+        color: var(--hms-gray-900);
+    }
+
+    &.active,
+    &:active {
+        background: var(--hms-primary-soft);
+        color: var(--hms-primary-700);
+    }
+}
+
+body .dropdown-divider {
+    border-color: var(--hms-border);
+}
+
+body .tooltip-inner {
+    background: var(--hms-gray-900);
+    border-radius: var(--hms-radius-sm);
+    font-size: var(--hms-text-xs);
+    padding: 6px 10px;
+}
+
+body .popover {
+    border-color: var(--hms-border);
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-lg);
+}
+
+// -----------------------------------------------------------------------------
+// 8. Tabs
+// -----------------------------------------------------------------------------
+body .nav-tabs {
+    border-bottom: 1px solid var(--hms-border);
+    gap: var(--hms-space-1);
+
+    .nav-link {
+        border: 0;
+        border-bottom: 2px solid transparent;
+        border-radius: 0;
+        padding: 10px 14px;
+        color: var(--hms-gray-500);
+        font-weight: var(--hms-weight-medium);
+        margin-bottom: -1px;
+
+        &:hover {
+            color: var(--hms-gray-800);
+            border-bottom-color: var(--hms-gray-300);
+        }
+
+        &.active {
+            color: var(--hms-primary-700);
+            background: transparent;
+            border-bottom-color: var(--hms-primary);
+        }
+    }
+}
+
+body .nav-pills .nav-link.active,
+body .nav-pills .show > .nav-link {
+    background: var(--hms-primary);
+}
+
+// -----------------------------------------------------------------------------
+// 9. Badges & status pills
+// -----------------------------------------------------------------------------
+body .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 9px;
+    font-size: var(--hms-text-xs);
+    font-weight: var(--hms-weight-medium);
+    line-height: 1.4;
+    border-radius: var(--hms-radius-pill);
+    min-width: 0;
+}
+
+body .badge-primary { background: var(--hms-primary-soft); color: var(--hms-primary-700); }
+body .badge-success { background: var(--hms-success-soft); color: var(--hms-success-text); }
+body .badge-warning { background: var(--hms-warning-soft); color: var(--hms-warning-text); }
+body .badge-danger  { background: var(--hms-danger-soft);  color: var(--hms-danger-text); }
+body .badge-info    { background: var(--hms-info-soft);    color: var(--hms-info-text); }
+body .badge-secondary,
+body .badge-light   { background: var(--hms-gray-100);     color: var(--hms-gray-700); }
+
+// MRNO / identifier chip used in patient lists
+body span.badge.badge-danger-light {
+    background: var(--hms-gray-100);
+    color: var(--hms-gray-700);
+    font-family: var(--hms-font-mono);
+    font-size: 11.5px;
+    min-width: 0;
+    padding: 3px 8px;
+    border-radius: var(--hms-radius-sm);
+}
+
+// -----------------------------------------------------------------------------
+// 10. Feedback: toasts, alerts, loader
+// -----------------------------------------------------------------------------
+body #toast-container > div {
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-lg);
+    opacity: 1;
+    padding: 14px 16px 14px 48px;
+    font-size: var(--hms-text-base);
+}
+
+body #toast-container > div:hover {
+    box-shadow: var(--hms-shadow-lg);
+}
+
+body .toast-success { background-color: var(--hms-success); }
+body .toast-error   { background-color: var(--hms-danger); }
+body .toast-warning { background-color: var(--hms-warning); }
+body .toast-info    { background-color: var(--hms-info); }
+
+body .toast-title {
+    font-weight: var(--hms-weight-semibold);
+}
+
+body .alert {
+    border-radius: var(--hms-radius-md);
+    border-width: 1px;
+}
+
+body .alert-success { background: var(--hms-success-soft); border-color: #a7f3d0; color: var(--hms-success-text); }
+body .alert-warning { background: var(--hms-warning-soft); border-color: #fde68a; color: var(--hms-warning-text); }
+body .alert-danger  { background: var(--hms-danger-soft);  border-color: #fecaca; color: var(--hms-danger-text); }
+body .alert-info    { background: var(--hms-info-soft);    border-color: #bfdbfe; color: var(--hms-info-text); }
+
+// Global page loader (app.component.html): spinner instead of GIF
+body .blockUI.blockOverlay {
+    background: rgba(244, 247, 250, 0.65) !important;
+    backdrop-filter: blur(1.5px);
+}
+
+body .hms-spinner {
+    display: block;
+    width: 44px;
+    height: 44px;
+    margin: 0 auto;
+    border-radius: 50%;
+    border: 3px solid var(--hms-primary-100);
+    border-top-color: var(--hms-primary);
+    animation: hms-spin 0.8s linear infinite;
+}
+
+body .hms-spinner-label {
+    display: block;
+    margin-top: var(--hms-space-3);
+    text-align: center;
+    color: var(--hms-gray-600);
+    font-size: var(--hms-text-sm);
+    font-weight: var(--hms-weight-medium);
+}
+
+@keyframes hms-spin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+// Skeleton placeholder, for use in new/updated screens
+body .hms-skeleton {
+    display: block;
+    border-radius: var(--hms-radius-sm);
+    background: linear-gradient(90deg, var(--hms-gray-100) 25%, var(--hms-gray-50) 50%, var(--hms-gray-100) 75%);
+    background-size: 200% 100%;
+    animation: hms-shimmer 1.4s ease-in-out infinite;
+    min-height: 12px;
+}
+
+@keyframes hms-shimmer {
+    from { background-position: 200% 0; }
+    to   { background-position: -200% 0; }
+}
+
+// -----------------------------------------------------------------------------
+// 11. Dashboard widgets
+// -----------------------------------------------------------------------------
+body .DashboardWraper {
+    .card,
+    .Cardview,
+    [class*="col-summary"] > div {
+        transition: box-shadow var(--hms-duration) var(--hms-ease), transform var(--hms-duration) var(--hms-ease);
+    }
+
+    .card:hover,
+    [class*="col-summary"] > div:hover {
+        box-shadow: var(--hms-shadow-md);
+    }
+}
+
+// KPI tiles
+body .hms-kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(232px, 1fr));
+    gap: var(--hms-space-4);
+    margin: 0 var(--hms-space-6) var(--hms-space-2);
+
+    @media (max-width: 767px) {
+        margin: 0 var(--hms-space-3) var(--hms-space-2);
+        grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+        gap: var(--hms-space-3);
+    }
+}
+
+body .hms-kpi {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--hms-space-3);
+    padding: var(--hms-space-4) var(--hms-space-5);
+    background: var(--hms-surface);
+    border: 1px solid var(--hms-border);
+    border-radius: var(--hms-radius-md);
+    box-shadow: var(--hms-shadow-xs);
+    min-width: 0;
+    transition: box-shadow var(--hms-duration) var(--hms-ease), border-color var(--hms-duration) var(--hms-ease);
+
+    &:hover {
+        box-shadow: var(--hms-shadow-md);
+        border-color: var(--hms-gray-300);
+    }
+
+    .hms-kpi__icon {
+        flex: 0 0 auto;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: var(--hms-radius-md);
+
+        &--primary { background: var(--hms-primary-soft); color: var(--hms-primary-700); }
+        &--info    { background: var(--hms-info-soft);    color: var(--hms-info); }
+        &--success { background: var(--hms-success-soft); color: var(--hms-success); }
+        &--warning { background: var(--hms-warning-soft); color: var(--hms-warning); }
+        &--danger  { background: var(--hms-danger-soft);  color: var(--hms-danger); }
+        &--violet  { background: #f5f3ff;                 color: #7c3aed; }
+    }
+
+    .hms-kpi__body {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .hms-kpi__label {
+        font-size: var(--hms-text-sm);
+        font-weight: var(--hms-weight-medium);
+        color: var(--hms-text-muted);
+    }
+
+    .hms-kpi__value {
+        font-size: var(--hms-text-xl);
+        font-weight: var(--hms-weight-bold);
+        line-height: 1.2;
+        color: var(--hms-gray-900);
+        letter-spacing: -0.02em;
+        font-variant-numeric: tabular-nums;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .hms-kpi__meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        margin-top: 6px;
+        font-size: var(--hms-text-xs);
+        color: var(--hms-text-muted);
+
+        strong {
+            color: var(--hms-gray-800);
+            font-weight: var(--hms-weight-semibold);
+            font-variant-numeric: tabular-nums;
+        }
+    }
+
+    @media (max-width: 767px) {
+        padding: var(--hms-space-3);
+
+        .hms-kpi__icon {
+            width: 36px;
+            height: 36px;
+
+            svg {
+                width: 18px;
+                height: 18px;
+            }
+        }
+
+        .hms-kpi__value {
+            font-size: var(--hms-text-lg);
+        }
+    }
+}
+
+body .dashboard-refresh-btn {
+    border-color: var(--hms-border-strong) !important;
+    border-radius: var(--hms-radius-sm) !important;
+    color: var(--hms-gray-600) !important;
+
+    &:hover {
+        color: var(--hms-primary-700) !important;
+        background: var(--hms-primary-soft) !important;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 12. Auth screens (login / forgot / reset)
+// -----------------------------------------------------------------------------
+body .hms-auth-brand-accent {
+    color: var(--hms-primary);
+}
+
+body .hms-auth {
+    background: var(--hms-surface);
+
+    .loginRow {
+        box-shadow: none;
+        margin: 0;
+        min-height: 100vh;
+        height: auto;
+        font-size: var(--hms-text-base);
+    }
+
+    .loginRow a,
+    .loginRow button,
+    .loginRow input,
+    .loginRow p,
+    .loginRow span,
+    .loginRow h1,
+    .loginRow h2 {
+        font-family: var(--hms-font);
+    }
+
+    // Brand panel
+    #loginRightContent.hms-auth__brand {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--hms-space-8);
+        border: 0;
+        border-radius: 0;
+        color: #e6f4f6;
+        background: radial-gradient(1200px 600px at -10% -20%, rgba(34, 192, 204, 0.35), transparent 60%),
+                    radial-gradient(900px 500px at 120% 120%, rgba(10, 162, 176, 0.28), transparent 60%),
+                    linear-gradient(160deg, #0c2a3a 0%, #0a2230 100%);
+        overflow: hidden;
+
+        &::after {
+            // subtle medical cross pattern
+            content: '';
+            position: absolute;
+            inset: 0;
+            opacity: 0.06;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='48' viewBox='0 0 48 48'%3E%3Cpath d='M22 16h4v6h6v4h-6v6h-4v-6h-6v-4h6z' fill='%23ffffff'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+
+        @media (max-width: 767px) {
+            display: none;
+        }
+    }
+
+    .hms-auth__brand-inner {
+        position: relative;
+        z-index: 1;
+        max-width: 440px;
+        text-align: left;
+    }
+
+    .hms-auth__logo {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: var(--hms-space-8);
+        font-size: var(--hms-text-md);
+        font-weight: var(--hms-weight-semibold);
+        color: #fff;
+    }
+
+    .hms-auth__logo-mark {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 36px;
+        height: 36px;
+        border-radius: var(--hms-radius-md);
+        background: var(--hms-primary-500);
+        color: #fff;
+        box-shadow: 0 6px 20px -6px rgba(10, 162, 176, 0.8);
+    }
+
+    .hms-auth__headline {
+        font-size: 2.25rem;
+        line-height: 1.15;
+        font-weight: var(--hms-weight-bold);
+        letter-spacing: -0.025em;
+        color: #fff;
+        margin: 0 0 var(--hms-space-3);
+    }
+
+    .hms-auth__lede {
+        font-size: var(--hms-text-md);
+        color: #b6c8d3;
+        margin-bottom: var(--hms-space-6);
+    }
+
+    .hms-auth__points {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+
+        li {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 6px 0;
+            color: #dbe8ee;
+        }
+
+        svg {
+            flex: 0 0 auto;
+            color: var(--hms-primary-300);
+        }
+    }
+
+    // Form panel
+    .loginLeftContent.hms-auth__panel {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: var(--hms-space-8) var(--hms-space-6);
+        background: var(--hms-surface);
+    }
+
+    .hms-auth__card {
+        max-width: 400px;
+        width: 100%;
+        margin: 0 auto;
+    }
+
+    .hms-auth__heading {
+        margin-bottom: var(--hms-space-6);
+
+        h2 {
+            font-size: 1.75rem;
+            font-weight: var(--hms-weight-bold);
+            letter-spacing: -0.02em;
+            margin: 0 0 6px;
+        }
+
+        p {
+            color: var(--hms-text-muted);
+            margin: 0;
+        }
+    }
+
+    .hms-auth__label-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+
+        .btn-link {
+            font-size: var(--hms-text-sm);
+            font-weight: var(--hms-weight-medium);
+            padding: 0;
+        }
+    }
+
+    .loginLeftContent input.form-control {
+        height: 44px;
+        border: 1px solid var(--hms-border-strong);
+        border-radius: var(--hms-radius-sm);
+        box-shadow: var(--hms-shadow-xs);
+
+        &:focus {
+            border-color: var(--hms-primary-500);
+            box-shadow: var(--hms-focus-ring);
+        }
+    }
+
+    .loginLeftContent .btn-primary.hms-auth__submit {
+        width: 100%;
+        min-height: 44px;
+        margin-top: var(--hms-space-2);
+        background-color: var(--hms-primary);
+        border: 1px solid var(--hms-primary);
+        border-radius: var(--hms-radius-sm) !important;
+        font-size: var(--hms-text-base);
+        font-weight: var(--hms-weight-semibold);
+        text-transform: none;
+
+        &:hover {
+            background-color: var(--hms-primary-hover);
+        }
+
+        // Loading state: keep full width, show spinner instead of label
+        &.changeloadbtn {
+            width: 100%;
+            height: 44px;
+            border-radius: var(--hms-radius-sm) !important;
+            pointer-events: none;
+
+            span {
+                display: none;
+            }
+
+            &::before {
+                content: '';
+                width: 20px;
+                height: 20px;
+                border-radius: 50%;
+                border: 2px solid rgba(255, 255, 255, 0.45);
+                border-top-color: #fff;
+                animation: hms-spin 0.7s linear infinite;
+            }
+        }
+    }
+
+    .hms-auth__footnote {
+        margin-top: var(--hms-space-6);
+        font-size: var(--hms-text-xs);
+        color: var(--hms-text-subtle);
+        text-align: center;
+    }
+}
+
+// -----------------------------------------------------------------------------
+// 13. Print: keep reports clean
+// -----------------------------------------------------------------------------
+@media print {
+    body {
+        background: #fff !important;
+    }
+
+    body .sidebar-container,
+    body .mobile-menu-toggle,
+    body .TopUserMenu {
+        display: none !important;
+    }
+
+    body .Cardview,
+    body .card {
+        box-shadow: none !important;
+        border-color: #ddd !important;
+    }
+
+    body .right-content.setMaxWidth {
+        width: 100% !important;
+    }
+}

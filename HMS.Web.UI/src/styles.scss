@@ -5236,3 +5236,10 @@ label.custom-control-label {
         font-size: 20px;
     }
 }
+
+// ---------------------------------------------------------------------------
+// HMS design system: tokens + theme layer. Keep these imports LAST so they
+// override the legacy rules above. See src/styles/_hms-tokens.scss.
+// ---------------------------------------------------------------------------
+@import "styles/hms-tokens";
+@import "styles/hms-theme";

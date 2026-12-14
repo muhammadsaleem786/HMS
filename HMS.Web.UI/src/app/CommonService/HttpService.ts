@@ -105,9 +105,10 @@ export class HttpService {
         } else if (error.status === 403) {
             this.toastr.ShowFullWidthError('Access Denied', 'You do not have permission to perform this action.');
         } else {
+            // Only an expired/invalid session (401) should send the user back to login.
+            // Other failures keep the user on the page so unsaved work is not lost.
             const errorMessage = ('The system has encountered an error, please try again. If the issue persists, please contact us for assistance.');
             this.toastr.ShowFullWidthError('An error occurred', errorMessage);
-            this.redirectToLogin();
         }
         return Promise.reject(error.message || error);
     }

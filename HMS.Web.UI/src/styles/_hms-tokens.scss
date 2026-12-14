@@ -1,0 +1,123 @@
+// =============================================================================
+// HMS design tokens
+// Single source of truth for colour, type, spacing, radius, shadow and motion.
+// Exposed as CSS custom properties so screens, components and print/report
+// views can all read them. Change values here, not in individual screens.
+// =============================================================================
+
+:root {
+    // ---- Brand (clinical teal) -------------------------------------------
+    --hms-primary-50: #ecfdfd;
+    --hms-primary-100: #cff7f8;
+    --hms-primary-200: #a2eef1;
+    --hms-primary-300: #5fdde4;
+    --hms-primary-400: #22c0cc;
+    --hms-primary-500: #0aa2b0;
+    --hms-primary-600: #0b8394;  // primary actions
+    --hms-primary-700: #0f6a79;  // hover / pressed
+    --hms-primary-800: #135663;
+    --hms-primary-900: #144853;
+    --hms-primary: var(--hms-primary-600);
+    --hms-primary-hover: var(--hms-primary-700);
+    --hms-primary-soft: var(--hms-primary-50);
+    --hms-on-primary: #ffffff;
+
+    // ---- Neutrals (slate) ------------------------------------------------
+    --hms-gray-0: #ffffff;
+    --hms-gray-25: #fbfcfd;
+    --hms-gray-50: #f6f8fa;
+    --hms-gray-100: #eef2f6;
+    --hms-gray-200: #e2e8f0;
+    --hms-gray-300: #cbd5e1;
+    --hms-gray-400: #94a3b8;
+    --hms-gray-500: #64748b;
+    --hms-gray-600: #475569;
+    --hms-gray-700: #334155;
+    --hms-gray-800: #1e293b;
+    --hms-gray-900: #0f172a;
+
+    // ---- Semantic ----------------------------------------------------------
+    --hms-success: #059669;
+    --hms-success-soft: #ecfdf5;
+    --hms-success-text: #047857;
+    --hms-warning: #d97706;
+    --hms-warning-soft: #fffbeb;
+    --hms-warning-text: #b45309;
+    --hms-danger: #dc2626;
+    --hms-danger-hover: #b91c1c;
+    --hms-danger-soft: #fef2f2;
+    --hms-danger-text: #b91c1c;
+    --hms-info: #2563eb;
+    --hms-info-soft: #eff6ff;
+    --hms-info-text: #1d4ed8;
+
+    // ---- Surfaces & text -------------------------------------------------
+    --hms-bg: #f4f7fa;                 // app canvas
+    --hms-surface: var(--hms-gray-0);  // cards, tables, modals
+    --hms-surface-muted: var(--hms-gray-50);
+    --hms-border: var(--hms-gray-200);
+    --hms-border-strong: var(--hms-gray-300);
+    --hms-text: var(--hms-gray-800);
+    --hms-text-muted: var(--hms-gray-500);
+    --hms-text-subtle: var(--hms-gray-400);
+    --hms-link: var(--hms-primary-700);
+
+    // ---- Navigation rail -------------------------------------------------
+    --hms-nav-bg: #0c2a3a;
+    --hms-nav-bg-2: #0a2230;
+    --hms-nav-text: #b6c8d3;
+    --hms-nav-text-active: #ffffff;
+    --hms-nav-item-hover: rgba(255, 255, 255, 0.06);
+    --hms-nav-item-active: rgba(34, 192, 204, 0.16);
+    --hms-nav-accent: var(--hms-primary-400);
+    --hms-nav-width: 88px;
+
+    // ---- Typography ------------------------------------------------------
+    --hms-font: 'Inter', 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --hms-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --hms-text-xs: 0.75rem;    // 12px  captions, badges
+    --hms-text-sm: 0.8125rem;  // 13px  table cells, helper text
+    --hms-text-base: 0.875rem; // 14px  body, inputs
+    --hms-text-md: 1rem;       // 16px  card titles
+    --hms-text-lg: 1.25rem;    // 20px  page titles
+    --hms-text-xl: 1.625rem;   // 26px  KPI values
+    --hms-leading: 1.5;
+    --hms-weight-regular: 400;
+    --hms-weight-medium: 500;
+    --hms-weight-semibold: 600;
+    --hms-weight-bold: 700;
+
+    // ---- Spacing (4px grid) -----------------------------------------------
+    --hms-space-1: 4px;
+    --hms-space-2: 8px;
+    --hms-space-3: 12px;
+    --hms-space-4: 16px;
+    --hms-space-5: 20px;
+    --hms-space-6: 24px;
+    --hms-space-8: 32px;
+
+    // ---- Shape & depth -----------------------------------------------------
+    --hms-radius-sm: 6px;   // inputs, buttons, badges
+    --hms-radius-md: 10px;  // cards, dropdowns
+    --hms-radius-lg: 14px;  // modals, hero cards
+    --hms-radius-pill: 999px;
+    --hms-shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --hms-shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08), 0 1px 2px rgba(15, 23, 42, 0.04);
+    --hms-shadow-md: 0 6px 16px -4px rgba(15, 23, 42, 0.10), 0 2px 6px -2px rgba(15, 23, 42, 0.06);
+    --hms-shadow-lg: 0 20px 40px -12px rgba(15, 23, 42, 0.22);
+    --hms-focus-ring: 0 0 0 3px rgba(10, 162, 176, 0.25);
+
+    // ---- Controls ----------------------------------------------------------
+    --hms-control-height: 38px;
+    --hms-control-height-sm: 32px;
+
+    // ---- Motion ------------------------------------------------------------
+    --hms-ease: cubic-bezier(0.2, 0, 0, 1);
+    --hms-duration: 160ms;
+}
+
+// SCSS aliases for places where a compile-time value is needed (e.g. rgba()).
+$hms-bp-sm: 576px;
+$hms-bp-md: 768px;
+$hms-bp-lg: 992px;
+$hms-bp-xl: 1200px;

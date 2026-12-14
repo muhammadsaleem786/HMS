@@ -209,36 +209,53 @@ export class DashboardForm implements OnInit {
         var incomeList = this.IncomeList || [];
         var expenseList = this.ExpenseList || [];
 
+        // Colours follow the design tokens (src/styles/_hms-tokens.scss):
+        // income = primary teal, expense = muted slate.
         var commonBarStyle = {
-            barWidth: '10',
+            barWidth: '12',
+            barGap: '30%',
             itemStyle: {
-                barBorderRadius: 5,
-                shadowColor: '#efefef',
-                shadowBlur: 3
+                barBorderRadius: [4, 4, 0, 0]
             }
         };
 
         this.incomeANDexpense = {
+            textStyle: { fontFamily: 'Inter, Segoe UI, sans-serif', color: '#475569' },
+            grid: { left: 8, right: 16, top: 40, bottom: 8, containLabel: true },
             tooltip: {
                 trigger: 'axis',
+                backgroundColor: '#0f172a',
+                borderWidth: 0,
+                padding: [8, 12],
+                textStyle: { color: '#fff', fontSize: 12 },
                 axisPointer: {
-                    type: 'cross',
-                    crossStyle: { color: '#999' }
+                    type: 'shadow',
+                    shadowStyle: { color: 'rgba(148, 163, 184, 0.12)' }
                 }
             },
             legend: {
-                data: ['Income', 'Expense']
+                data: ['Income', 'Expense'],
+                top: 0,
+                right: 0,
+                icon: 'roundRect',
+                itemWidth: 10,
+                itemHeight: 10,
+                textStyle: { color: '#475569' }
             },
-            color: ['#0d3b5a', '#83d0cf'], // trimmed to only 2 colors
+            color: ['#0b8394', '#94a3b8'],
             xAxis: [{
                 type: 'category',
                 data: monthList,
-                axisPointer: { type: 'shadow' }
+                axisLine: { lineStyle: { color: '#e2e8f0' } },
+                axisTick: { show: false },
+                axisLabel: { color: '#64748b' }
             }],
             yAxis: [{
                 type: 'value',
-                nameLocation: 'middle',
-                nameTextStyle: { padding: [0, 0, 20] }
+                axisLine: { show: false },
+                axisTick: { show: false },
+                axisLabel: { color: '#64748b' },
+                splitLine: { lineStyle: { color: '#eef2f6' } }
             }],
             series: [
                 Object.assign({

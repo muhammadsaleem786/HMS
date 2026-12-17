@@ -897,6 +897,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                          e.SaveStatus,
                          e.VendorId,
                          e.GenericId,
+                         e.BrandDropdownId,
                          e.BrandId,
                          e.POSItem,
                          e.CreatedBy,

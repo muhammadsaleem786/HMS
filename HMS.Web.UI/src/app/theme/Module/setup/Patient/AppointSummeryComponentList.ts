@@ -1,116 +1,70 @@
-import { Component, OnInit, ViewChild, ElementRef, TemplateRef, Input, Output } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { LoaderService } from '../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
+import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
+import { PaginationModel } from '../../../../CommonComponent/PaginationComponentConfig';
+import { CommonService } from '../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
-import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo } from './../Appointment/AppointmentModel';
-import { emr_patient_bill } from '../Billing/BillingModel';
-import { emr_prescription_mf, emr_prescription_complaint, emr_prescription_diagnos, emr_prescription_investigation, emr_prescription_observation, emr_prescription_treatment, emr_prescription_treatment_template, emr_medicine } from './../Prescription/PrescriptionModel';
-import { Observable } from 'rxjs';
+import { LoaderService } from '../../../../CommonService/LoaderService';
+import { DIALOG_OPTIONS, PrintCoupon, StylePatientResults } from '../../../components/dialog';
+import { emr_Appointment } from './../Appointment/AppointmentModel';
 import { AppointmentService } from './../Appointment/AppointmentService';
 import { BillingService } from './../Billing/BillingService';
-import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
-import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { filter } from 'rxjs/operators';
-import { IMyDateModel } from 'mydatepicker';
-import { CommonService } from '../../../../CommonService/CommonService';
-import { GlobalVariable } from '../../../../AngularConfig/global';
 declare var $: any;
+
+const SEARCH_DELAY = 300;
+const SCHEDULED = 25;
+
+/** "Appointments" tab of the patient summary. */
 @Component({
+    selector: 'patient-appointments',
     templateUrl: './AppointSummeryComponentList.html',
+    styleUrls: ['./summary-tab.scss'],
     moduleId: module.id,
     providers: [AppointmentService, BillingService],
 })
-
-export class AppointSummeryComponentList implements OnInit {
-    public submitted: boolean;
-    @Input() ScreenName: string;
-    @Input() id: number;
-    public Id: string;
-    public IsReadOnly = false;
-    public ScreenLists = [];
-    public Modules = [];
-    public filterdData = []; public PatientVitalList: any[] = [];
-    public ID: number = 10;
-    public IsAdmin: boolean = false;
-    public PayrollRegion: string; public PModel = new PaginationModel(); public PConfig = new PaginationConfig();
-    public Keywords: any[] = [];
-    public sub: any;
-    public IsEdit: boolean = false;
-    public CompanyInfo: any[] = []; public FutureAppList: any[] = []; public PreviousAppList: any[] = [];
-    public ClinicName: string = "";
-    public PatientId: any; previousPage: number = 1;
-    nextPage: number = 1;
-    totalPages: number = 0;
-    pagesRange: number[] = [];
-    public Form2: FormGroup;
-    public Rights: any;
+export class AppointSummeryComponentList implements OnInit, OnDestroy {
+    @Input() patient: any;
+    public PModel = new PaginationModel();
+    public FutureAppList: any[] = [];
+    public PreviousAppList: any[] = [];
+    public FutureSearch: string = '';
+    public IsFutureOpen: boolean = true;
+    public IsPreviousOpen: boolean = true;
+    public IsLoaded: boolean = false;
     public ControlRights: any;
-    public patientInfo: any;
-    public ServiceType: any;
-    public TokenNo: any;
-    public DisabledSlot: any;
-    public Step: number = 30;
+    public HasBilling: boolean;
+    public CompanyObj: any;
+    public Currency: string;
+    // Appointment dialog
+    public Form2: FormGroup;
     public AppointmentModel = new emr_Appointment();
-    public ReminderList: any[] = [];
+    public submitted: boolean = false;
     public DoctorList: any[] = [];
-    public StatusList: any[] = []; public CompanyObj: any;
-    public DoctorClanderList: any[] = []; public AppointmentList: any[] = [];
-    @ViewChild("longContent") ModelContent: TemplateRef<any>;
-    openAppointmentModal(longContent) {
-        this.loader.ShowLoader();
-        this.AppointmentModel = new emr_Appointment();
-        this._AppointmentService.GetAllDoctorList().then(m => {
-            if (m.IsSuccess) {
-                this.AppointmentList = m.ResultSet.AppointmentList;
-                this.DoctorList = m.ResultSet.DoctorList;
-                this.DoctorClanderList = m.ResultSet.DoctorCalander;
-                this.StatusList = m.ResultSet.AllStatusList;
-                this.ServiceType = m.ResultSet.ServiceType;
-                this.TokenNo = m.ResultSet.TokenNo;
-                this.ReminderList = m.ResultSet.ReminderList;
-                if (this.Rights.indexOf(12) > -1) {
-                    if (m.ResultSet.ServiceType != null) {
-                        this.AppointmentModel.ServiceId = this.ServiceType.ID;
-                        this.AppointmentModel.ServiceName = this.ServiceType.ServiceName;
-                        this.AppointmentModel.Price = this.ServiceType.Price;
-                        this.AppointmentModel.TokenNo = this.TokenNo;
-                        this.AppointmentModel.AppointmentDate = new Date();
-                        this.AppointmentModel.BillDate = new Date();
-                        if (this.ReminderList.length > 0)
-                            this.AppointmentModel.ReminderId = this.ReminderList[0].ID;
-                        this.CalAmount();
-                    }
-                }
-                this.modalService.open(longContent, { size: 'lg' });
-            }
-            this.loader.HideLoader();
-        });
-    }
-    constructor(public _fb: FormBuilder,
-        public loader: LoaderService,
-        public commonservice: CommonService
-        , public toastr: CommonToastrService, private encrypt: EncryptionService, public _BillingService: BillingService, public _CommonService: CommonService, public route: ActivatedRoute, public _router: Router, public _AppointmentService: AppointmentService, private modalService: NgbModal) {
-        this.PayrollRegion = this.commonservice.getPayrollRegion();
-        this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
+    public StatusList: any[] = [];
+    public ReminderList: any[] = [];
+    private appointments: any[] = [];
+    private dialog: NgbModalRef;
+    private searchTimer: any;
+    private lastRequest: number = 0;
+
+    constructor(private _fb: FormBuilder, private loader: LoaderService, private toastr: CommonToastrService, encrypt: EncryptionService, private _CommonService: CommonService
+        , private _AppointmentService: AppointmentService, private _BillingService: BillingService, private modalService: NgbModal) {
         this.ControlRights = this._CommonService.ScreenRights("13");
-        this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
-        this.ClinicName = this.CompanyObj.CompanyName;
-    }
-    ngOnInit() {
-        this.PatientId = localStorage.getItem('PatientId');
-        this.PModel.ShowSearch == true
+        this.HasBilling = JSON.parse(encrypt.decryptionAES(localStorage.getItem('Rights'))).indexOf(12) > -1;
+        this.CompanyObj = JSON.parse(encrypt.decryptionAES(localStorage.getItem('company')));
+        this.Currency = this._CommonService.getCurrency() || 'Rs';
         this.PModel.SortName = "";
-        this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
-        this.selectPage(this.PModel.CurrentPage);
+        this.PModel.TotalRecord = 0;
+        this.PModel.VisibleColumnInfo = "StartDate#StartDate,Doctor#Doctor,Note#Note,Status#Status,BillingStatus#BillingStatus";
+    }
+
+    ngOnInit(): void {
         this.Form2 = this._fb.group({
             PatientName: [''],
             PatientId: ['', [Validators.required]],
-            CNIC: ['', [Validators.required, Validators.pattern(ValidationVariables.CNICPattern)]],
-            Mobile: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.NumberPattern)]],
+            CNIC: [''],
+            Mobile: [''],
             DoctorId: [''],
             PatientProblem: [''],
             Notes: [''],
@@ -130,248 +84,203 @@ export class AppointSummeryComponentList implements OnInit {
             Remarks: [''],
             OutstandingBalance: [''],
         });
+        this.LoadList();
     }
-    CalAmount() {
-        if (this.AppointmentModel.Discount == undefined || this.AppointmentModel.Discount == null)
-            this.AppointmentModel.Discount = 0;
-        if (this.AppointmentModel.Price == undefined || this.AppointmentModel.Price == null)
-            this.AppointmentModel.Price = 0;
 
-        this.AppointmentModel.PaidAmount = this.AppointmentModel.Price - this.AppointmentModel.Discount;
-        this.AppointmentModel.OutstandingBalance = this.AppointmentModel.Price - this.AppointmentModel.Discount - this.AppointmentModel.PaidAmount;
-
+    ngOnDestroy(): void {
+        clearTimeout(this.searchTimer);
     }
-    PaidCalAmount() {
-        if (this.AppointmentModel.Discount == undefined || this.AppointmentModel.Discount == null)
-            this.AppointmentModel.Discount = 0;
-        if (this.AppointmentModel.Price == undefined || this.AppointmentModel.Price == null)
-            this.AppointmentModel.Price = 0;
-        this.AppointmentModel.OutstandingBalance = this.AppointmentModel.Price - this.AppointmentModel.Discount - this.AppointmentModel.PaidAmount;
-    }
-    AppointmentSaveOrUpdate(isValid: boolean): void {
 
-        let CurrentDate = this._CommonService.GetFormatDate(new Date());
-        let Appdate = this._CommonService.GetFormatDate(this.AppointmentModel.AppointmentDate);
-        if (Appdate < CurrentDate) {
-            this.toastr.Error("You can not add appointment previous date.");
+    // Lists
+
+    get FutureShown(): any[] {
+        const text = this.FutureSearch.trim().toLowerCase();
+        if (!text) return this.FutureAppList;
+        return this.FutureAppList.filter(x => [x.Time, x.DoctorName, x.PatientProblem, x.Note, x.Status].join(' ').toLowerCase().indexOf(text) > -1);
+    }
+
+    Search(): void {
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => this.GoToPage(1), SEARCH_DELAY);
+    }
+
+    GoToPage(page: number): void {
+        this.PModel.CurrentPage = page;
+        this.LoadList();
+    }
+
+    LoadList(): void {
+        const request = ++this.lastRequest;
+        this.loader.ShowLoader();
+        this._AppointmentService
+            .GetPreviousList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText, this.patient.ID).then(m => {
+                if (request !== this.lastRequest) return; // a newer search is on its way
+                this.PModel.TotalRecord = m.TotalRecord || 0;
+                this.PreviousAppList = this.ToRows(m.DataList);
+                this.FutureAppList = this.ToRows(m.OtherDataModel);
+                this.IsLoaded = true;
+                this.loader.HideLoader();
+            });
+    }
+
+    Delete(id: string): void {
+        if (!confirm("Are you sure you want to delete selected record.")) return;
+        this.loader.ShowLoader();
+        this._AppointmentService.DeleteAppoint(id).then(m => {
+            if (m.ErrorMessage) this.toastr.Error('Error', m.ErrorMessage);
+            this.LoadList();
+        });
+    }
+
+    private ToRows(list: any[]): any[] {
+        return (list || []).map(x => {
+            const start = x.StartDate.split(' '); // "2026-12-24 11:30:00"
+            x.Time = start[0].split('-').reverse().join('/') + ' · ' + this._CommonService.GetTimeLabel(start[1]);
+            x.Tone = this._CommonService.StatusTone(x.Status);
+            return x;
+        });
+    }
+
+    // Appointment dialog
+
+    openAppointmentModal(longContent: TemplateRef<any>): void {
+        this.loader.ShowLoader();
+        this._AppointmentService.GetAllDoctorList().then(m => {
+            this.loader.HideLoader();
+            if (!m.IsSuccess) return;
+            const result = m.ResultSet;
+            this.appointments = result.AppointmentList || [];
+            this.DoctorList = result.DoctorList;
+            this.StatusList = result.AllStatusList;
+            this.ReminderList = result.ReminderList || [];
+            const model = new emr_Appointment();
+            model.PatientId = this.patient.ID;
+            model.PatientName = this.patient.PatientName;
+            model.CNIC = this.patient.CNIC;
+            model.Mobile = this.patient.Mobile;
+            model.MrNo = this.patient.MRNO;
+            model.StatusId = SCHEDULED;
+            model.AppointmentDate = new Date();
+            this.AppointmentModel = model;
+            if (this.HasBilling && result.ServiceType) {
+                model.ServiceId = result.ServiceType.ID;
+                model.ServiceName = result.ServiceType.ServiceName;
+                model.Price = result.ServiceType.Price;
+                model.TokenNo = result.TokenNo;
+                model.BillDate = new Date();
+                if (this.ReminderList.length) model.ReminderId = this.ReminderList[0].ID;
+                this.CalAmount();
+            }
+            this.submitted = false;
+            this.Form2.reset(model);
+            this.dialog = this.modalService.open(longContent, DIALOG_OPTIONS);
+            this.dialog.result.catch(() => { }); // dismissed
+        });
+    }
+
+    CalAmount(): void {
+        this.AppointmentModel.PaidAmount = (this.AppointmentModel.Price || 0) - (this.AppointmentModel.Discount || 0);
+        this.PaidCalAmount();
+    }
+
+    PaidCalAmount(): void {
+        const model = this.AppointmentModel;
+        model.Discount = model.Discount || 0;
+        model.Price = model.Price || 0;
+        model.OutstandingBalance = model.Price - model.Discount - model.PaidAmount;
+    }
+
+    Save(print: boolean): void {
+        this.submitted = true;
+        const error = this.FindError();
+        if (error) {
+            this.toastr.Error("Error", error);
             return;
-        }
-        this.submitted = true; // set form submit to true
-        //if (isValid) {
-        if (this.AppointmentModel.PatientId == undefined || this.AppointmentModel.PatientId == null) {
-            this.toastr.Error("Error", "Please select patient.");
-            return;
-        }
-        if (this.AppointmentModel.AppointmentDate == undefined || this.AppointmentModel.AppointmentDate == null) {
-            this.toastr.Error("Error", "Please select appointment date.");
-            return;
-        }
-        if (this.Rights.indexOf(12) > -1) {
-            if (this.AppointmentModel.ServiceId == undefined || this.AppointmentModel.ServiceId == null) {
-                this.toastr.Error("Error", "Please select service.");
-                return;
-            }
-            if (this.AppointmentModel.BillDate == undefined || this.AppointmentModel.BillDate == null) {
-                this.toastr.Error("Error", "Please select bill date.");
-                return;
-            }
-            if (this.AppointmentModel.Price == undefined || this.AppointmentModel.Price == null) {
-                this.toastr.Error("Error", "Please select price.");
-                return;
-            }
-            if (this.AppointmentModel.AppointmentTime == undefined || this.AppointmentModel.AppointmentTime == null) {
-                this.toastr.Error("Error", "Please select time.");
-                return;
-            }
         }
         this.submitted = false;
         this.loader.ShowLoader();
-        if (this.AppointmentModel.AppointmentTime == undefined)
-            this.AppointmentModel.AppointmentTime = $('#basicExample').val();
-        this.AppointmentModel.AppointmentTime = this.Convert12TO24(this.AppointmentModel.AppointmentTime);
-        this._AppointmentService.AppSaveOrUpdate(this.AppointmentModel).then(m => {
-            var result = JSON.parse(m._body);
-            if (result.IsSuccess) {
-                this.toastr.Success(result.Message);
-                this.modalService.dismissAll(this.ModelContent);
-                this.PModel.SortName = "";
-                this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
-                this.selectPage(this.PModel.CurrentPage);
-                this.AppointmentModel = new emr_Appointment();
-                this.loader.HideLoader();
-            }
-            else {
+        const entity = Object.assign(new emr_Appointment(), this.AppointmentModel, { AppointmentTime: this.To24Hours(this.AppointmentModel.AppointmentTime), IsExistFollowUp: false });
+        this._AppointmentService.AppSaveOrUpdate(entity).then(m => {
+            const result = JSON.parse(m._body);
+            this.loader.HideLoader();
+            if (!result.IsSuccess) {
                 this.toastr.Error('Error', result.ErrorMessage);
-                this.loader.HideLoader();
-            }
-        });
-    }
-    handlePrint(val: any) {
-        let selectedDate = new Date(this.AppointmentModel.AppointmentDate);
-        let currentDate = new Date();
-        selectedDate.setHours(0, 0, 0, 0);
-        currentDate.setHours(0, 0, 0, 0);
-        if (this.AppointmentModel.Discount > this.AppointmentModel.Price) {
-            this.toastr.Error("discount not greater price amount.");
-            return;
-        }
-        this.submitted = true;
-        if (this.AppointmentModel.PatientId == undefined || this.AppointmentModel.PatientId == null) {
-            this.toastr.Error("Error", "Please select patient.");
-            return;
-        }
-        if (this.AppointmentModel.AppointmentDate == undefined || this.AppointmentModel.AppointmentDate == null) {
-            this.toastr.Error("Error", "Please select appointment date.");
-            return;
-        }
-        if (this.AppointmentModel.AppointmentTime == undefined || this.AppointmentModel.AppointmentTime == null) {
-            this.toastr.Error("Error", "Please select time.");
-            return;
-        }
-        if (this.AppointmentModel.ServiceId == undefined || this.AppointmentModel.ServiceId == null) {
-            this.toastr.Error("Error", "Please select service.");
-            return;
-        }
-        if (this.AppointmentModel.BillDate == undefined || this.AppointmentModel.BillDate == null) {
-            this.toastr.Error("Error", "Please select bill date.");
-            return;
-        }
-        if (this.AppointmentModel.Price == undefined || this.AppointmentModel.Price == null) {
-            this.toastr.Error("Error", "Please select price.");
-            return;
-        }
-        if (val == "P") {
-            this.AppointmentModel.IsExistFollowUp = false;
-            this.PrintContent();
-            this.AppointmentSaveOrUpdate(true);
-        } else {
-            this.AppointmentModel.IsExistFollowUp = false;
-            this.AppointmentSaveOrUpdate(true);
-        }
-    }
-    PrintContent() {
-        const printSection = document.getElementById('print-section');
-        const printContents = printSection ? printSection.innerHTML : '';
-        if (printContents) {
-            const popupWin = window.open('', '_blank', 'width=800,height=600');
-            if (popupWin) {
-                popupWin.document.open();
-                popupWin.document.write(`
-  <html>
-    <head>
-      <title>Print</title>
-    </head>
-    <body onload="window.print();window.close()">${printContents}</body>
-  </html>
-`);
-                popupWin.document.close();
-            }
-        }
-    }
-    Convert12TO24(time12h: any) {
-        const [time, modifier] = time12h.split(' ');
-
-        let [hours, minutes] = time.split(':');
-
-        //if (hours === '12') {
-        //    hours = '00';
-        //}
-
-        if (modifier === 'pm') {
-            hours = parseInt(hours, 10) + 12;
-        }
-
-        return hours + ':' + minutes + ':00';
-    }
-    onAppDateChanged(event: IMyDateModel) {
-        let CurrentDate = this._CommonService.GetFormatDate(new Date());
-        let date = this._CommonService.GetFormatDate(event.jsdate);
-        if (date < CurrentDate) {
-            this.toastr.Error("You can not add appointment previous date.");
-            return;
-        }
-    }
-    SelectTime() {
-        if (this.AppointmentModel.DoctorId != null && this.AppointmentModel.DoctorId != undefined) {
-            var doctorid = this.DoctorClanderList.filter(a => a.ID == this.AppointmentModel.DoctorId);
-            var Appobj = this.AppointmentList.filter(a => a.DoctorId == this.AppointmentModel.DoctorId);
-            let minTime = this.formatAMPM(doctorid[0].StartTime);
-            let maxTime = this.formatAMPM(doctorid[0].EndTime);
-            if (doctorid[0].SlotTime == null || doctorid[0].SlotTime == undefined) {
-                this.toastr.Error("Please set the doctor's checkup duration first.")
                 return;
             }
-            if (doctorid[0].SlotTime != null) {
-                this.Step = parseInt(doctorid[0].SlotTime.split(':')[1]);
-            }
-            if (Appobj.length > 0) {
-                this.FindDisabledSlot(Appobj);
-                $("#basicExample").timepicker({
-                    'disableTimeRanges': this.DisabledSlot,
-                    'minTime': minTime,
-                    'maxTime': maxTime,
-                    'step': this.Step,
-                    'timeFormat': 'h:i A'
-                });
-            } else {
-                $("#basicExample").timepicker({
-                    'minTime': minTime,
-                    'maxTime': maxTime,
-                    'step': this.Step,
-                    'timeFormat': 'h:i A'
-                });
-            }
-            if ($("#basicExample").val() != null && $("#basicExample").val() != "")
-                this.AppointmentModel.AppointmentTime = $("#basicExample").val();
-        }
-        else {
-            this.toastr.Error("please select doctor.")
-        }
+            this.toastr.Success(result.Message);
+            if (print) PrintCoupon();
+            this.dialog.close();
+            this.LoadList();
+        });
     }
 
-    formatAMPM(time: any) {
-        var hours = time.split(':')[0];
-        var minutes = time.split(':')[1];
-        var ampm = hours >= 12 ? 'pm' : 'am';
-        hours = hours % 12;
-        hours = hours ? hours : 12; // the hour '0' should be '12'
-        //minutes = minutes < 10 ? '0' + minutes : minutes;
-        var strTime = hours + ':' + minutes + ' ' + ampm;
-        return strTime;
+    private FindError(): string {
+        const model = this.AppointmentModel;
+        if (!model.PatientId) return "Please select patient.";
+        if (!model.AppointmentDate) return "Please select appointment date.";
+        if (this.IsPast(model.AppointmentDate)) return "You can not add appointment previous date.";
+        if (!model.AppointmentTime) return "Please select time.";
+        if (!this.HasBilling) return null;
+        if (!model.ServiceId) return "Please select service.";
+        if (!model.BillDate) return "Please select bill date.";
+        if (model.Price === undefined || model.Price === null) return "Please select price.";
+        if (Number(model.Discount) > Number(model.Price)) return "discount not greater price amount.";
+        return null;
     }
-    DoctorChange() {
+
+    private IsPast(date: any): boolean {
+        return this._CommonService.GetFormatDate(date) < this._CommonService.GetFormatDate(new Date());
+    }
+
+    /** "02:30 PM" as "14:30:00". */
+    private To24Hours(time: string): string {
+        const parts = /^(\d+):(\d+)\s*(am|pm)?/i.exec(time || '');
+        if (!parts) return time;
+        let hours = Number(parts[1]);
+        const half = (parts[3] || '').toLowerCase();
+        if (half === 'pm' && hours < 12) hours += 12;
+        if (half === 'am' && hours === 12) hours = 0;
+        return hours + ':' + parts[2] + ':00';
+    }
+
+    onAppDateChanged(event: any): void {
+        if (event && this.IsPast(event.jsdate)) this.toastr.Error("You can not add appointment previous date.");
+    }
+
+    DoctorChange(): void {
         this.AppointmentModel.AppointmentTime = null;
+        $('#basicExample').timepicker('remove'); // the next list is made for the new doctor
     }
-    FindDisabledSlot(Appobj: any) {
-        this.DisabledSlot = "";
-        Appobj.forEach(x => {
-            var stime = this.calculateTimeFormateDisabled(x.StartDate.split('T')[1]);
-            var etime = this.calculateTimeFormateDisabled(x.EndDate.split('T')[1]);
-            this.DisabledSlot += stime + ',' + etime + ',';
+
+    SelectTime(): void {
+        debugger;
+        const doctor = this.DoctorList.filter(a => a.ID == this.AppointmentModel.DoctorId)[0];
+        if (!doctor) {
+            this.toastr.Error("please select doctor.");
+            return;
+        }
+        if (!doctor.SlotTime) {
+            this.toastr.Error("Please set the doctor's checkup duration first.");
+            return;
+        }
+        const time = (value: string) => this._CommonService.GetTimeLabel(value).replace(' ', '').toLowerCase(); // "9:30am"
+        const input = $('#basicExample');
+        input.timepicker({
+            'disableTimeRanges': this.appointments.filter(a => a.DoctorId == doctor.ID).map(a => [time(a.StartDate.split('T')[1]), time(a.EndDate.split('T')[1])]),
+            'minTime': time(doctor.StartTime),
+            'maxTime': time(doctor.EndTime),
+            'step': parseInt(doctor.SlotTime.split(':')[1]) || 60,
+            'timeFormat': 'h:i A'
         });
-        var time_arr = this.DisabledSlot.split(","), new_arr = [];
-        time_arr.forEach(function (v, k, arr) {
-            if (k % 2 & 1) new_arr.push([arr[k - 1], arr[k]]);  // check for odd keys
-        })
-        this.DisabledSlot = new_arr;
+        input.timepicker('show'); // the click that brought us here came before the list was there
+        if (input.val()) this.AppointmentModel.AppointmentTime = input.val();
     }
-    calculateTimeFormateDisabled(time: any) {
-        let hours = time.split(":")[0];
-        let minutes = time.split(":")[1];
-        let ampm = hours >= 12 ? 'pm' : 'am';
-        hours = hours % 12;
-        hours = hours ? hours : 12;
-        minutes = minutes.toString().padStart(2, '0');
-        let strTime = hours + ':' + minutes + '' + ampm;
-        return strTime;
-    }
-    LoadPatient() {
-        //Search By Name
+
+    LoadPatient(): void {
         $('#PatientSearchByName').autocomplete({
             source: (request, response) => {
                 this.loader.ShowLoader();
                 this._AppointmentService.searchByName(request.term).then(m => {
-                    this.patientInfo = m.ResultSet.PatientInfo;
                     response(m.ResultSet.PatientInfo);
                     this.loader.HideLoader();
                 });
@@ -384,33 +293,23 @@ export class AppointSummeryComponentList implements OnInit {
             select: (event, ui) => {
                 this.AppointmentModel.PatientName = ui.item.label;
                 this.AppointmentModel.PatientId = ui.item.value;
-                this.AppointmentModel.CNIC = this.patientInfo.filter(a => a.value == ui.item.value)[0].CNIC;
-                this.AppointmentModel.Mobile = this.patientInfo.filter(a => a.value == ui.item.value)[0].Phone;
+                this.AppointmentModel.CNIC = ui.item.CNIC;
+                this.AppointmentModel.Mobile = ui.item.Phone;
+                this.AppointmentModel.MrNo = ui.item.MRNO;
             }
         });
+        StylePatientResults('#PatientSearchByName');
     }
-    onTabChange(event: any) {
-        if (event.nextId === 'tab-selectbyid2') {
-            this.LoadService();
-        }
-    }
-    LoadService() {
-        let patientBill;
+
+    LoadService(): void {
+        let patientBill: any[] = [];
         $("#ServiceSearch").autocomplete({
             source: (request, response) => {
                 this.loader.ShowLoader();
-                let patValue = "";
-                let patId = this.AppointmentModel.PatientId;
-                if (patId != null || patId != undefined) {
-                    patValue = this.AppointmentModel.PatientId.toString();
-                }
-                this._BillingService.ServiceSearch(request.term, patValue).then(m => {
-                    if (m.ResultSet.result.length == 0)
-                        $("#ServiceSearch").val('');
-                    if (m.ResultSet.result.length != 0) {
-                        response(m.ResultSet.result);
-                        patientBill = m.ResultSet.patientBillList;
-                    }
+                this._BillingService.ServiceSearch(request.term, String(this.AppointmentModel.PatientId || '')).then(m => {
+                    if (m.ResultSet.result.length === 0) $("#ServiceSearch").val('');
+                    patientBill = m.ResultSet.patientBillList || [];
+                    response(m.ResultSet.result);
                     this.loader.HideLoader();
                 });
             },
@@ -420,117 +319,18 @@ export class AppointSummeryComponentList implements OnInit {
                 $('#ServiceSearch').val(ui.item.label);
             },
             select: (event, ui) => {
-                if (patientBill == undefined || patientBill.length == 0) {
-                    this.AppointmentModel.TotalSessions = 0;
-                    this.AppointmentModel.ConsumedSessions = 0;
-                } else {
-                    var billObj = patientBill[0];
-                    this.AppointmentModel.TotalSessions = billObj.TotalSessions;
-                    this.AppointmentModel.ConsumedSessions = billObj.ConsumedSessions;
-                }
-                this.AppointmentModel.ServiceId = ui.item.value;
-                this.AppointmentModel.ServiceName = ui.item.label;
-                this.AppointmentModel.Price = ui.item.Price;
-                this.AppointmentModel.CategoryId = ui.item.CategoryId;
-                if (this.AppointmentModel.TotalSessions == 0) {
-                    this.AppointmentModel.ConsumedSessions = ui.item.TotalSessions;
-                }
-                this.AppointmentModel.TotalSessions = ui.item.TotalSessions;
-                if ((ui.item.CategoryId == 3 || ui.item.CategoryId == 4) && this.AppointmentModel.TotalSessions != this.AppointmentModel.ConsumedSessions)
-                    this.AppointmentModel.Price = 0;
-                return ui.item.label;
+                const model = this.AppointmentModel, service = ui.item, bill = patientBill[0];
+                const isPackage = service.CategoryId == 3 || service.CategoryId == 4;
+                model.ServiceId = service.value;
+                model.ServiceName = service.label;
+                model.CategoryId = service.CategoryId;
+                model.TotalSessions = service.TotalSessions;
+                // Sessions left of a package the patient has paid for; a new package has them all
+                model.ConsumedSessions = bill && bill.TotalSessions ? bill.ConsumedSessions : service.TotalSessions;
+                model.Price = isPackage && model.TotalSessions != model.ConsumedSessions ? 0 : service.Price;
+                this.CalAmount();
+                return service.label;
             }
         });
-    }
-    onPatientNameEvent(event: any) {
-        if (event != null && event != undefined) {
-            //var patientList = this.PatientList.filter(a => a.PatientName == event);
-            //if (patientList.length == 0 || patientList.length == null) {
-            //    swal({
-            //        title: "Are you sure?",
-            //        text: "Are you sure to add new patient.",
-            //        icon: "warning",
-            //        buttons: ['Cancel', 'Yes'],
-            //        dangerMode: true,
-            //    })
-            //        .then((willDelete) => {
-            //            if (willDelete) {
-            //                this.loader.ShowLoader();
-            //                this._AppointmentService.GetEMRNO().then(m => {
-            //                    this.model.MRNO = m.ResultSet.MRNO;
-            //                    this.model.PatientName = event;
-            //                    this.modalService.open(this.PatientContent, { size: 'lg' });
-            //                    this.loader.HideLoader();
-            //                });
-            //            }
-            //        });
-            //}
-
-        }
-    }
-    selectPage(page: number) {
-        if (page == 0 || (page != 1 && this.PModel.CurrentPage == page && this.pagesRange.length > 0)) return;
-        this.PModel.CurrentPage = page;
-        this.GetPreviousAppList();
-    }
-    getPages(totalRecord: number, recordPerPage: number) {
-
-        if (!isNaN(totalRecord))
-            this.totalPages = this.getTotalPages(totalRecord, recordPerPage);
-        this.getpagesRange();
-    }
-    getpagesRange() {
-        if (this.pagesRange.indexOf(this.PModel.CurrentPage) == -1 || this.totalPages <= 10)
-            this.papulatePagesRange();
-        else if (this.pagesRange.length == 1 && this.totalPages > 10)
-            this.papulatePagesRange();
-    }
-    papulatePagesRange() {
-        this.pagesRange = [];
-        var Result = Math.ceil(Math.max(this.PModel.CurrentPage, 1) / Math.max(this.PModel.RecordPerPage, 1));
-        this.previousPage = ((Result - 1) * this.PModel.RecordPerPage)
-        this.nextPage = (Result * this.PModel.RecordPerPage) + 1;
-        if (this.nextPage > this.totalPages)
-            this.nextPage = this.totalPages;
-        for (var i = 1; i <= 10; i++) {
-            if ((this.previousPage + i) > this.totalPages) return;
-            this.pagesRange.push(this.previousPage + i)
-        }
-    }
-    getTotalPages(totalRecord: number, recordPerPage: number): number {
-
-        return Math.ceil(Math.max(totalRecord, 1) / Math.max(recordPerPage, 1));
-    }
-
-    GetPreviousAppList() {
-        this.PreviousGridList();
-    }
-    PreviousGridList() {
-        this.PModel.VisibleColumnInfo = "StartDate#StartDate,Doctor#Doctor,Note#Note,Status#Status,BillingStatus#BillingStatus";
-        this.loader.ShowLoader();
-        this.Id = "0";
-        this._AppointmentService
-            .GetPreviousList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText, this.PatientId).then(m => {
-                this.PModel.TotalRecord = m.TotalRecord;
-                this.PreviousAppList = m.DataList;
-                this.FutureAppList = m.OtherDataModel;
-              
-                this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
-                this.loader.HideLoader();
-            });
-    }
-    Delete(id: string) {
-        var result = confirm("Are you sure you want to delete selected record.");
-        if (result == true) {
-            this.loader.ShowLoader();
-            this._AppointmentService.DeleteAppoint(id).then(m => {
-
-                if (m.ErrorMessage != null) {
-
-                    alert(m.ErrorMessage);
-                }
-                this.GetPreviousAppList();
-            });
-        }
     }
 }

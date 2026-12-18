@@ -1,0 +1,74 @@
+@import '../../../tokens';
+
+:host {
+    position: relative;
+    display: block;
+    height: 36px;
+    font-family: $font-sans;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.trigger {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    height: 100%;
+    padding: 8px 12px;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: transparent;
+    box-shadow: $shadow-sm;
+    color: $foreground;
+    font: inherit;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 1px $primary, $shadow-sm;
+    }
+
+    svg {
+        @include icon(16px);
+        opacity: .5;
+    }
+}
+
+.menu {
+    position: absolute;
+    top: calc(100% + 4px);
+    right: 0;
+    z-index: 50;
+    min-width: 128px;
+    width: 100%;
+    margin: 0;
+    padding: 4px;
+    border: 1px solid $border;
+    border-radius: 10px;
+    background: $card;
+    box-shadow: $shadow-md;
+    list-style: none;
+
+    li {
+        position: relative;
+        padding: 6px 32px 6px 8px;
+        border-radius: 8px;
+        color: $foreground;
+        white-space: nowrap;
+        cursor: default;
+
+        &.active {
+            background: $accent;
+            color: $accent-foreground;
+        }
+    }
+
+    svg {
+        @include icon(16px);
+        position: absolute;
+        top: 8px;
+        right: 8px;
+    }
+}

@@ -1,0 +1,254 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$md: '(min-width: 768px)';
+
+.prescriptions {
+    min-height: 100vh;
+    background: $background;
+}
+
+.page-body { @include page-body; }
+
+p, ul {
+    margin: 0;
+    padding: 0;
+}
+
+.new-button { @include primary-button; }
+
+.panel {
+    overflow: hidden;
+    border: 1px solid rgba($border, .5);
+    border-radius: 24px;
+    background: $card;
+    box-shadow: $shadow-card;
+}
+
+.panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid rgba($border, .6);
+    background: linear-gradient(115deg, $card, $accent);
+
+    @media #{$sm} {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+.search-box {
+    @include search-field;
+    width: 100%;
+
+    @media #{$sm} { max-width: 448px; }
+}
+
+.count {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: $card;
+    color: $primary;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}
+
+// Table, from tablet width
+
+.rx-table {
+    display: none;
+    width: 100%;
+    border-collapse: collapse;
+
+    @media #{$md} { display: table; }
+
+    thead { border-bottom: 1px solid rgba($border, .6); }
+
+    th {
+        padding: 12px;
+        border: 0;
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 16.5px;
+        text-align: left;
+        text-transform: uppercase;
+
+        .sub {
+            font-weight: 400;
+            letter-spacing: 0;
+            text-transform: none;
+        }
+    }
+
+    td {
+        padding: 12px;
+        border: 0;
+        font-size: 14px;
+        line-height: 20px;
+        vertical-align: middle;
+    }
+
+    th:first-child, td:first-child { padding-left: 20px; }
+    th:last-child, td:last-child { padding-right: 20px; }
+
+    tbody tr {
+        cursor: pointer;
+        transition: background-color .15s $ease;
+
+        &:not(:last-child) { border-bottom: 1px solid rgba($border, .5); }
+
+        &:hover {
+            background: rgba($muted, .4);
+
+            .name {
+                color: $primary;
+                text-decoration: underline;
+            }
+        }
+    }
+
+    .action { text-align: right; }
+}
+
+.digits { font-variant-numeric: tabular-nums; }
+
+.person {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+}
+
+.avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: $accent;
+    color: $accent-foreground;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.name {
+    color: $foreground;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.vc {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: $muted;
+    color: $muted-foreground;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+
+    &::before {
+        content: '';
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+    }
+
+    &.yes {
+        background: $success-soft;
+        color: $success-foreground;
+    }
+}
+
+.owed {
+    color: $danger-foreground;
+    font-weight: 500;
+}
+
+.rx-button {
+    @include outline-button(32px, 12px);
+    gap: 6px;
+    width: auto;
+    padding: 0 12px;
+    color: $primary;
+    font-family: $font-sans;
+    font-size: 12px;
+    font-weight: 500;
+
+    &:hover { color: $primary; }
+    svg { @include icon(16px, 1.6); }
+}
+
+// Cards, on phones
+
+.rx-cards {
+    list-style: none;
+
+    @media #{$md} { display: none; }
+
+    li {
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr) auto;
+        gap: 12px;
+        padding: 16px;
+
+        & + li { border-top: 1px solid rgba($border, .5); }
+    }
+}
+
+.card-text {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+
+    .name {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    p {
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .card-line {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: $muted-foreground;
+
+        .digits { color: $foreground; }
+    }
+}
+
+.empty {
+    padding: 48px 20px;
+    color: $muted-foreground;
+    font-size: 14px;
+    text-align: center;
+}
+
+.panel-foot {
+    padding: 12px 16px;
+    border-top: 1px solid rgba($border, .6);
+
+    @media #{$sm} {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}

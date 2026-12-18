@@ -1,0 +1,22 @@
+<svg class="chart" [attr.height]="height" role="img" aria-label="Income and expense by month" (mouseleave)="hovered = null">
+    <svg:rect class="cursor" *ngIf="hovered" [attr.x]="hovered.left" [attr.y]="plot.top" [attr.width]="band" [attr.height]="plot.bottom - plot.top"></svg:rect>
+    <svg:g *ngFor="let tick of ticks">
+        <svg:line [attr.x1]="plot.left" [attr.x2]="width - plot.right" [attr.y1]="tick.y" [attr.y2]="tick.y"></svg:line>
+        <svg:text class="value" x="36" [attr.y]="tick.y" dy=".355em">{{tick.label}}</svg:text>
+    </svg:g>
+    <svg:g *ngFor="let month of months" (mouseenter)="hovered = month">
+        <svg:rect class="hit" [attr.x]="month.left" [attr.y]="plot.top" [attr.width]="band" [attr.height]="plot.bottom - plot.top"></svg:rect>
+        <svg:path class="income" [attr.d]="month.incomePath"></svg:path>
+        <svg:path class="expense" [attr.d]="month.expensePath"></svg:path>
+        <svg:text *ngIf="month.showLabel" [attr.x]="month.center" y="218" dy=".71em">{{month.name}}</svg:text>
+    </svg:g>
+</svg>
+<div class="legend">
+    <span><i class="income"></i>Income</span>
+    <span><i class="expense"></i>Expense</span>
+</div>
+<div class="tooltip-card" *ngIf="hovered" [class.flip]="hovered.center > width / 2" [style.left.px]="hovered.center">
+    <strong>{{hovered.name}}</strong>
+    <span><i class="income"></i>Income<b>{{hovered.income | number:'1.0-0'}}</b></span>
+    <span><i class="expense"></i>Expense<b>{{hovered.expense | number:'1.0-0'}}</b></span>
+</div>

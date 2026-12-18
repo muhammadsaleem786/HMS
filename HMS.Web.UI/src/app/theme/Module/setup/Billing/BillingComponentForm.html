@@ -1,168 +1,87 @@
-﻿<div class="col-sm-12 AddRoleWraper">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8 no-padding">
-            <h3 class="page-heading mt-d-inline-block" *ngIf="IsEdit">
-                Update Bill
-            </h3>
-            <h3 class="page-heading mt-d-inline-block" *ngIf="IsEdit==false">
-                New Bill
-            </h3>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-1" routerLink="/home/Billing">Back</a>
-        </div>
-    </div>
-    <div class="row Cardview padding-20 m-0">
-        <div class="col-sm-12 mt-3">
-            <form [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdate(Form1.valid)">
-                <div class="row">
-                    <div class="col-sm-6">
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="required">
-                                    Doctor
-                                </label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <input type="text" id="DoctorSearch" (click)="LoadDoctor()" formControlName="DoctorId" [(ngModel)]="model.DoctorName" class="form-control form-control-sm form-control-alternative" placeholder="Search Doctor" autocomplete="off">
-                                    <small class="text-danger" *ngIf="Form1.controls.DoctorId.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
+﻿<div class="bill-form">
+    <page-header [heading]="IsEdit ? 'Update Bill' : 'New Bill'" [subtitle]="IsEdit ? 'Update a patient service bill' : 'Create a patient service bill'">
+        <a class="back" routerLink="/home/Billing">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span>
+        </a>
+    </page-header>
+
+    <form class="hms-form" [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdate(Form1.valid)">
+        <div class="page">
+            <summary-cards [cards]="FormCards"></summary-cards>
+
+            <div class="cards">
+                <section class="box violet">
+                    <div class="box-head">
+                        <span class="box-icon"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#receipt-text"></use></svg></span>
+                        <h2>Bill Details</h2>
+                    </div>
+                    <div class="box-body grid">
+                        <div class="field">
+                            <label for="DoctorSearch">Doctor<span class="star">*</span></label>
+                            <input type="text" id="DoctorSearch" (click)="LoadDoctor()" formControlName="DoctorId" [(ngModel)]="model.DoctorName" placeholder="Search Doctor" autocomplete="off">
+                            <small *ngIf="Form1.controls.DoctorId.hasError('required') && submitted">This value is required.</small>
                         </div>
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="required">
-                                    Patient
-                                </label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <input type="text" id="PatientSearch" (click)="LoadPatient()" formControlName="PatientId" [(ngModel)]="model.PatientName" class="form-control form-control-sm form-control-alternative" placeholder="Search by name " autocomplete="off">
-                                    <small class="text-danger" *ngIf="Form1.controls.PatientId.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
+                        <div class="field">
+                            <label for="PatientSearch">Patient<span class="star">*</span></label>
+                            <input type="text" id="PatientSearch" (click)="LoadPatient()" formControlName="PatientId" [(ngModel)]="model.PatientName" placeholder="Search by name " autocomplete="off">
+                            <small *ngIf="Form1.controls.PatientId.hasError('required') && submitted">This value is required.</small>
                         </div>
-
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="required">
-                                    Service
-                                </label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <input type="text" id="ServiceSearch" (click)="LoadService()" formControlName="ServiceId" [(ngModel)]="model.ServiceName" class="form-control form-control-sm form-control-alternative" placeholder="Search Service" autocomplete="off">
-                                    <small class="text-danger" *ngIf="Form1.controls.ServiceId.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
+                        <div class="field">
+                            <label for="ServiceSearch">Service<span class="star">*</span></label>
+                            <input type="text" id="ServiceSearch" (click)="LoadService()" formControlName="ServiceId" [(ngModel)]="model.ServiceName" placeholder="Search Service" autocomplete="off">
+                            <small *ngIf="Form1.controls.ServiceId.hasError('required') && submitted">This value is required.</small>
                         </div>
-
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Bill Date*</label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <Datetime-Component formControlName="BillDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onDateChanged($event)" [(ngModel)]="model.BillDate">
-                                    </Datetime-Component>
-                                    <small class="text-danger" *ngIf="Form1.controls.BillDate.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
+                        <div class="field date-field">
+                            <label>Bill Date<span class="star">*</span></label>
+                            <Datetime-Component formControlName="BillDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onDateChanged($event)" [(ngModel)]="model.BillDate">
+                            </Datetime-Component>
+                            <small *ngIf="Form1.controls.BillDate.hasError('required') && submitted">This value is required.</small>
                         </div>
-
-
-                        <div class="row">
-                            <div class="col-4 text-right">
-
-                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Price</label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <input type="text" id="" formControlName="Price" [(ngModel)]="model.Price" (keyup)="CalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Price" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
-                                    <small class="text-danger" *ngIf="Form1.controls.Price.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-4 text-right">
-
-                                <label class="form-control-label mt-2 pl-0" for="input-username"> Discount</label>
-                            </div>
-                            <div class="col-8">
-
-                                <div class="form-group">
-                                    <input type="text" id="" formControlName="Discount" [(ngModel)]="model.Discount" (keyup)="CalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Discount"oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Paid Amount</label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <input type="text" id="" formControlName="PaidAmount" [(ngModel)]="model.PaidAmount" (keyup)="PaidCalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Paid Amount"oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
-                                    <small class="text-danger" *ngIf="Form1.controls.PaidAmount.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0" for="input-username"> Outstanding Balance</label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <input type="text" id="" formControlName="OutstandingBalance" [(ngModel)]="model.OutstandingBalance" class="form-control form-control-sm form-control-alternative" placeholder="Outstanding Balance" readonly="readonly">
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0" for="input-username"> Remarks</label>
-                            </div>
-                            <div class="col-8">
-                                <div class="form-group">
-                                    <textarea class="form-control form-control-sm" formControlName="Remarks" [(ngModel)]="model.Remarks" autocomplete="off"></textarea>
-                                </div>
-                            </div>
+                        <div class="field wide">
+                            <label for="BillRemarks">Remarks</label>
+                            <textarea id="BillRemarks" class="short" formControlName="Remarks" [(ngModel)]="model.Remarks" autocomplete="off" placeholder="Optional billing remarks"></textarea>
                         </div>
                     </div>
-                </div>
-                <div class="mt-3 ">
-                    <div class="row border-top pt-3">
-                        <div class="col-sm-6">
-                            <button type="button" class="btn btn-red btnDel pull-left" *ngIf="IsEdit && ControlRights.DeleteRights" (click)="Delete()">
-                                Delete
-                            </button>
-                        </div>
+                </section>
 
-                        <div class="col-sm-6 text-right">
-                            <button type="submit" class="btn btn-primary mr-2" *ngIf="!IsEdit && ControlRights.CreateRights">Save</button>
-                            <button type="submit" class="btn btn-primary mr-2" *ngIf="IsEdit && ControlRights.EditRights">Update</button>
-                            <button type="button" class="btn btn-light" routerLink="/home/Billing">Cancel</button>
-
-                        </div>
+                <section class="box teal">
+                    <div class="box-head">
+                        <span class="box-icon"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#wallet"></use></svg></span>
+                        <h2>Amounts &amp; Payment</h2>
                     </div>
-                </div>
-            </form>
+                    <div class="box-body grid">
+                        <div class="field">
+                            <label for="BillPrice">Price<span class="star">*</span></label>
+                            <input type="text" id="BillPrice" formControlName="Price" [(ngModel)]="model.Price" (keyup)="CalAmount()" placeholder="Price" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                            <small *ngIf="Form1.controls.Price.hasError('required') && submitted">This value is required.</small>
+                        </div>
+                        <div class="field">
+                            <label for="BillDiscount">Discount</label>
+                            <input type="text" id="BillDiscount" formControlName="Discount" [(ngModel)]="model.Discount" (keyup)="CalAmount()" placeholder="Discount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                        </div>
+                        <div class="field">
+                            <label for="BillPaid">Paid Amount<span class="star">*</span></label>
+                            <input type="text" id="BillPaid" formControlName="PaidAmount" [(ngModel)]="model.PaidAmount" (keyup)="PaidCalAmount()" placeholder="Paid Amount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                            <small *ngIf="Form1.controls.PaidAmount.hasError('required') && submitted">This value is required.</small>
+                        </div>
+                        <div class="field">
+                            <label for="BillBalance">Outstanding Balance</label>
+                            <input type="text" id="BillBalance" class="solid" formControlName="OutstandingBalance" [(ngModel)]="model.OutstandingBalance" placeholder="Outstanding Balance" readonly="readonly">
+                        </div>
+                        <p class="hint wide">Balance = Price − Discount − Paid Amount.</p>
+                    </div>
+                </section>
+            </div>
+
+            <div class="box foot">
+                <button type="button" class="delete" *ngIf="IsEdit && ControlRights.DeleteRights" (click)="Delete()">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg>Delete
+                </button>
+                <span class="grow"></span>
+                <button type="button" class="outline-button" routerLink="/home/Billing">Cancel</button>
+                <button type="submit" class="primary-button" *ngIf="!IsEdit && ControlRights.CreateRights">Save</button>
+                <button type="submit" class="primary-button" *ngIf="IsEdit && ControlRights.EditRights">Update</button>
+            </div>
         </div>
-    </div>
+    </form>
 </div>
-
-

@@ -1,0 +1,69 @@
+@import '../../../tokens';
+@import './chart-tooltip';
+
+:host {
+    position: relative;
+    display: block;
+    height: 260px;
+    font-family: $font-sans;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.chart {
+    display: block;
+    width: 100%;
+    max-height: none;
+    overflow: hidden;
+
+    line {
+        stroke: rgba($border, .5);
+        stroke-dasharray: 3 6;
+        stroke-opacity: .6;
+    }
+
+    text {
+        fill: $muted-foreground;
+        text-anchor: middle;
+    }
+
+    .value { text-anchor: end; }
+    .hit { fill: transparent; }
+    .cursor { fill: rgba($muted, .5); }
+    .income { fill: $chart-1; }
+    .expense { fill: $chart-2; }
+}
+
+i.income { background: $chart-1; }
+i.expense { background: $chart-2; }
+
+.legend {
+    position: absolute;
+    right: 8px;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: $foreground;
+
+    span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    i {
+        width: 8px;
+        height: 8px;
+        border-radius: 2px;
+    }
+}
+
+.tooltip-card {
+    top: 40px;
+    transform: translateX(10px);
+
+    &.flip { transform: translateX(calc(-100% - 10px)); }
+}

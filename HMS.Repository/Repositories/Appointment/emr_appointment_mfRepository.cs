@@ -99,37 +99,6 @@ namespace HMS.Repository.Repositories.Appointment
             {
                 decimal patientid = Convert.ToDecimal(PatientId);
                 var PFilter = Utility.SetPaginationFilter(CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText);
-                Expression<Func<emr_appointment_mf, bool>> predicate = (e => e.CompanyId == ID && e.PatientId == patientid && e.IsAdmission == false);
-
-                bool DisplayName;
-                bool OrderByName;
-
-
-                if (!string.IsNullOrEmpty(PFilter.SearchText))
-                {
-                    DisplayName = PFilter.VisibleColumnInfoList.IndexOf("Notes") > -1;
-                    predicate = (c =>
-                    (DisplayName && c.Notes.ToLower().Contains(PFilter.SearchText.ToLower()
-                    )));
-                }
-
-                IQueryable<emr_appointment_mf> filteredData = repository.Queryable().Where(predicate);
-
-                if (string.IsNullOrEmpty(PFilter.OrderBy))
-                    PFilter.OrderBy = "ID";
-
-                OrderByName = PFilter.OrderBy.IndexOf("Notes") > -1;
-
-                Expression<Func<emr_appointment_mf, string>> orderingFunction = (c =>
-                                                              OrderByName ? c.Notes.ToString() : ""
-                                                              );
-
-                if (PFilter.IsOrderAsc)
-                    filteredData = filteredData.OrderBy(orderingFunction);
-                else
-                    filteredData = filteredData.OrderByDescending(orderingFunction);
-
-
                 var emr_appointment_mf = repository.GetRepository<emr_appointment_mf>().Queryable().Where(a => a.CompanyId == ID && a.PatientId == patientid);
                 var emr_patient_bill = repository.GetRepository<emr_patient_bill>().Queryable().Where(a => a.CompanyId == ID);
                 var sys_drop_down = repository.GetRepository<sys_drop_down_value>().Queryable().Where(a => a.DropDownID == 1);
@@ -151,7 +120,8 @@ namespace HMS.Repository.Repositories.Appointment
 
                            }).OrderByDescending(A => A.ID).ToList();
 
-                objResult.TotalRecord = filteredData.Count();
+                string search = (PFilter.SearchText ?? "").ToLower();
+                Func<string, bool> matches = text => text != null && text.ToLower().Contains(search);
 
                 if (IgnorePaging)
                 {
@@ -175,7 +145,9 @@ namespace HMS.Repository.Repositories.Appointment
                         BillingStatus = "Open"
                     }).OrderByDescending(A => A.ID).ToList();
 
-                    var PreviousPatientList = DataList.Where(x => x.AppointmentDate.Date <= DateTime.Now.Date).ToList();
+                    var PreviousPatientList = DataList.Where(x => x.AppointmentDate.Date <= DateTime.Now.Date
+                        && (search == "" || matches(x.Note) || matches(x.PatientProblem) || matches(x.DoctorName) || matches(x.Status) || matches(x.StartDate))).ToList();
+                    objResult.TotalRecord = PreviousPatientList.Count;
 
                     var PageResult = PreviousPatientList.Skip(PFilter.SkipRecord).Take(PFilter.TakeRecord);
                     objResult.DataList = (from c in PageResult select c).ToList<object>();
@@ -203,7 +175,9 @@ namespace HMS.Repository.Repositories.Appointment
                         BillingStatus = "Open"
                     }).OrderByDescending(A => A.ID).ToList();
 
-                    var PreviousPatientList = DataList.Where(x => x.AppointmentDate.Date <= DateTime.Now.Date).ToList();
+                    var PreviousPatientList = DataList.Where(x => x.AppointmentDate.Date <= DateTime.Now.Date
+                        && (search == "" || matches(x.Note) || matches(x.PatientProblem) || matches(x.DoctorName) || matches(x.Status) || matches(x.StartDate))).ToList();
+                    objResult.TotalRecord = PreviousPatientList.Count;
                     var FuturePatientList = DataList.Where(x => x.AppointmentDate.Date >= DateTime.Now.Date).ToList();
                     objResult.OtherDataModel = FuturePatientList;
                     var PageResult = PreviousPatientList.Skip(PFilter.SkipRecord).Take(PFilter.TakeRecord);

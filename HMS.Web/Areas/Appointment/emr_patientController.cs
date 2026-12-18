@@ -1083,12 +1083,29 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 objResult = _service.Pagination(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, IgnorePaging);
+                if (CurrentPageNo == 1 && string.IsNullOrEmpty(SearchText) && !IgnorePaging)
+                    objResult.OtherDataModel = PatientFigures(CompanyID);
             }
             catch (Exception ex)
             {
                 Logger.Trace.Error(ex);
             }
             return objResult;
+        }
+        // Figures shown at the top of the Patients page.
+        private object PatientFigures(decimal CompanyID)
+        {
+            DateTime now = Request.DateTimes();
+            DateTime monthStart = new DateTime(now.Year, now.Month, 1);
+            var patients = _service.Queryable().Where(p => p.CompanyId == CompanyID);
+            return new
+            {
+                TotalPatients = patients.Count(),
+                NewThisMonth = patients.Count(p => p.CreatedDate >= monthStart),
+                WithOutstandingBalance = _emr_patient_billService.Queryable()
+                    .Where(b => b.CompanyId == CompanyID && b.OutstandingBalance > 0)
+                    .Select(b => b.PatientId).Distinct().Count()
+            };
         }
         [HttpGet]
         [ActionName("ExportData")]

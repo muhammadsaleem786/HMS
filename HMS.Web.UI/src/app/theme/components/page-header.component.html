@@ -1,0 +1,18 @@
+<div class="bar">
+    <div class="heading">
+        <button type="button" class="menu-button" aria-label="Toggle Sidebar" (click)="_AsidebarService.ToggleSidebar()">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#panel-left"></use></svg>
+        </button>
+        <div class="heading-text">
+            <h1>{{heading}}</h1>
+            <p>{{subtitle}}</p>
+        </div>
+    </div>
+    <div class="actions">
+        <ng-content></ng-content>
+        <button type="button" class="action-button wide-only" aria-label="Notifications" (click)="ShowNotifications()">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#bell"></use></svg>
+        </button>
+        <a class="avatar wide-only" routerLink="/home/Profile/saveuser" [queryParams]="{ id: user.ID }" [title]="user.Name">{{initials}}</a>
+    </div>
+</div>

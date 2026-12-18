@@ -19,7 +19,7 @@ namespace HMS.Entities.CustomModel
         public bool WDFriday { get; set; }
         public bool WDSaturday { get; set; }
         public bool WDSunday { get; set; }
-        public Nullable<int> SlotTime { get; set; }
+        public string SlotTime { get; set; }
         public Nullable<int> StatusId { get; set; }
         public string IsShowDoctor { get; set; }
         public bool IsDoctor { get; set; }

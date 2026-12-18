@@ -11,9 +11,11 @@ import { CommonToastrService } from '../../../../CommonService/CommonToastrServi
 import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { GlobalVariable } from '../../../../AngularConfig/global';
 import { InvoiceCompanyInfo } from './../Appointment/AppointmentModel';
+import { SummaryCard } from '../../../components/summary-cards.component';
 @Component({
     moduleId: module.id,
     templateUrl: 'BillingComponentList.html',
+    styleUrls: ['BillingComponentList.scss'],
     providers: [BillingService],
 })
 export class BillingComponentList {
@@ -33,6 +35,7 @@ export class BillingComponentList {
     public AdvanceAmount: number = 0;
     public Keywords: any[] = [];
     public BillList: any[] = [];
+    public Cards: SummaryCard[] = [];
     public SubTotal: number = 0;
     public submitted: boolean;
     public Total: number = 0;
@@ -219,7 +222,26 @@ export class BillingComponentList {
         this.valueForUser = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('currentUser')));
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
     }
+    private SetCards(summary: any): void {
+        const currency = this._CommonService.getCurrency() || GlobalVariable.Currency;
+        const money = (value: any) => value === undefined || value === null ? '—' : currency + ' ' + Number(value).toLocaleString('en-US');
+        this.Cards = [
+            { label: 'Total Billed', value: money(summary.TotalBilled), icon: 'receipt-text', tone: 'primary' },
+            { label: 'Net Collected', value: money(summary.NetCollected), icon: 'wallet', tone: 'success' },
+            { label: 'Outstanding', value: money(summary.Outstanding), icon: 'hand-coins', tone: 'warning' },
+            { label: 'Refunds', value: money(summary.Refunds), icon: 'refresh-cw', tone: 'info' }
+        ];
+    }
+    Initials(name: string): string {
+        return this._CommonService.GetInitials(name);
+    }
+    /** Paid, Partial or Unpaid, from what is still owed. */
+    BillStatus(item: any): string {
+        if (!(item.OutstandingBalance > 0)) return 'Paid';
+        return item.PaidAmount > 0 ? 'Partial' : 'Unpaid';
+    }
     ngOnInit() {
+        this.SetCards({});
         this.Form1 = this._fb.group({
             AppointmentId: [''],
             PatientId: [''],
@@ -249,7 +271,8 @@ export class BillingComponentList {
         this._BillingService
             .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText).then(m => {
                 this.PModel.TotalRecord = m.TotalRecord;
-                this.BillList = m.DataList;
+                this.BillList = m.DataList || [];
+                if (m.OtherDataModel) this.SetCards(m.OtherDataModel);
                 this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
                 this.loader.HideLoader();
             });

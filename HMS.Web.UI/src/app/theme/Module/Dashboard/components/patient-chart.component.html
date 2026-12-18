@@ -1,0 +1,21 @@
+<div class="donut">
+    <svg viewBox="0 0 220 220" role="img" aria-label="Patients by group" (mouseleave)="hovered = null">
+        <svg:circle class="empty" *ngIf="!total" cx="110" cy="110" r="92.4"></svg:circle>
+        <svg:path *ngFor="let group of groups" [attr.d]="group.path" [attr.fill]="group.color" (mouseenter)="hovered = group"></svg:path>
+    </svg>
+    <div class="total">
+        <span class="number">{{total | number:'1.0-0'}}</span>
+        <span class="caption">Total patients</span>
+    </div>
+    <div class="tooltip-card" *ngIf="hovered">
+        <span><i [style.background]="hovered.color"></i>{{hovered.label}}<b>{{hovered.value | number:'1.0-0'}}</b></span>
+    </div>
+</div>
+<ul>
+    <li *ngFor="let group of groups">
+        <i [style.background]="group.color"></i>
+        <span class="label">{{group.label}}</span>
+        <span class="count">{{group.value | number:'1.0-0'}}</span>
+        <span class="percent">{{group.percent}}%</span>
+    </li>
+</ul>

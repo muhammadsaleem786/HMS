@@ -1,88 +1,57 @@
-﻿<div class="tab-pane" id="Vital">
-    <div class="row">
-        <div class="col-sm-12">
-            <div class="row mt-2">
-                <div class="col">
-                    <div class="form-group small-input">
-                        <label>
-                            Date
-                        </label>
-                        <Datetime-Component placeholder="DD/MM/YYYY" (DateChangeValue)="onFollowUpDateChanged($event)" [ngModelOptions]="{standalone:true}" [(ngModel)]="VitalModel.Date">
-                        </Datetime-Component>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-group">
-                        <label>
-                            Select
-                        </label>
-                        <select class="form-control form-control-sm form-control-alternative" [ngModelOptions]="{standalone:true}" [(ngModel)]="VitalModel.VitalId" (change)="VitalChange(VitalModel.VitalId)">
-                            <option *ngFor="let stat of VitalList" [value]="stat.ID">
-                                {{stat.Value}}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col">
-                    <div class="form-group">
-                        <label>
-                            Measure
-                        </label>
-                        <div class="row no-wrap align-items-center">
-                            <input type="text" class="form-control form-control-sm" id="" [ngModelOptions]="{standalone:true}" [(ngModel)]="VitalModel.Measure" autocomplete="off">
-                            <input type="text" class="form-control" *ngIf="VitalModel.VitalId==68" [ngModelOptions]="{standalone:true}" [(ngModel)]="VitalModel.Measure2" />
-                            <div class="ml-3">{{VitalModel.Unit}}</div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col text-right" *ngIf="ControlRights.CreateRights">
-                    <label class="opacity0">
-                    </label>
-                    <div>
-                        <button class="btn btn-md btn-primary" (click)="AddVital()">Add</button>
-                    </div>
-                </div>
-            </div>
-            <div class="row mt-2 dataTables_wrapper ">
-                <div class="col-sm-12">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>
-                                    Date
-                                </th>
-                                <th>
-                                    Particulars
-                                </th>
-                                <th>
-                                    Measure
-                                </th>
-                                <th>
-
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let v of emr_vital_dynamicArray ; let i = index;">
-                                <td>
-                                    {{v.Date |date: 'MM/dd/yyyy'}}
-                                </td>
-                                <td>
-                                    {{v.Name}}
-                                </td>
-                                <td>
-                                    {{v.Measure}}
-                                    <span class="">{{v.Unit}}</span>
-                                </td>
-                                <td class="text-center">
-                                    <span class="icon icon-cross text-danger" (click)="DeleteVital(v.Id,v.VitalId)"*ngIf="ControlRights.DeleteRights">
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+<div class="tab">
+    <div class="tiles vital-tiles" *ngIf="Latest.length">
+        <div *ngFor="let item of Latest; let i = index" [ngClass]="'tone-' + Tones[i % Tones.length]">
+            <p class="label">{{item.Name}}</p>
+            <p class="value">{{item.Measure}} <small>{{item.Unit}}</small></p>
         </div>
     </div>
+
+    <form class="vital-form hms-form" novalidate (ngSubmit)="AddVital()">
+        <div class="field">
+            <label for="vital-date">Date</label>
+            <date-input inputId="vital-date" name="Date" [(ngModel)]="VitalModel.Date"></date-input>
+        </div>
+        <div class="field">
+            <label for="vital-type">Select</label>
+            <select id="vital-type" name="VitalId" [(ngModel)]="VitalModel.VitalId" (ngModelChange)="VitalChange($event)">
+                <option *ngFor="let item of VitalList" [ngValue]="item.ID">{{item.Value}}</option>
+            </select>
+        </div>
+        <div class="field">
+            <label for="vital-measure">Measure<ng-container *ngIf="VitalModel.Unit"> ({{VitalModel.Unit}})</ng-container></label>
+            <div class="measures">
+                <input id="vital-measure" type="text" name="Measure" autocomplete="off" [(ngModel)]="VitalModel.Measure">
+                <ng-container *ngIf="IsBloodPressure">
+                    / <input type="text" name="Measure2" aria-label="Second measure" autocomplete="off" [(ngModel)]="VitalModel.Measure2">
+                </ng-container>
+            </div>
+        </div>
+        <button type="submit" class="primary-button"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add</button>
+    </form>
+
+    <p class="filter-note" *ngIf="FilterId">Showing {{VitalModel.Name}} only.<button type="button" (click)="FilterId = null">Show all</button></p>
+
+    <div class="table-box framed">
+        <table class="vital-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Particulars</th>
+                    <th>Measure</th>
+                    <th><span class="sr-only">Remove</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let v of Shown">
+                    <td>{{v.Date | date:'dd/MM/yyyy'}}</td>
+                    <td class="name">{{v.Name}}</td>
+                    <td>{{v.Measure}} {{v.Unit}}</td>
+                    <td class="row-actions">
+                        <button type="button" class="square-button danger" *ngIf="ControlRights.DeleteRights" [attr.aria-label]="'Remove ' + v.Name" (click)="DeleteVital(v)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg></button>
+                    </td>
+                </tr>
+                <tr *ngIf="IsLoaded && Shown.length === 0"><td class="empty" colspan="4">No vitals recorded.</td></tr>
+            </tbody>
+        </table>
     </div>
+</div>

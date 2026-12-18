@@ -1,95 +1,85 @@
-﻿import { Component, OnInit, ViewChild, ElementRef, TemplateRef, Input, Output } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { LoaderService } from '../../../../CommonService/LoaderService';
-import { PatientService } from './PatientService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
+import { Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, OnInit, Output, TemplateRef, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { DomSanitizer } from '@angular/platform-browser';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { GlobalVariable } from '../../../../AngularConfig/global';
+import { CommonService } from '../../../../CommonService/CommonService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
-import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo } from './../Appointment/AppointmentModel';
-import { emr_patient_bill } from '../Billing/BillingModel';
-import { emr_prescription_mf, emr_prescription_complaint, emr_prescription_diagnos, emr_prescription_investigation, emr_prescription_observation, emr_prescription_treatment, emr_prescription_treatment_template, emr_medicine } from './../Prescription/PrescriptionModel';
-import { Observable } from 'rxjs';
+import { LoaderService } from '../../../../CommonService/LoaderService';
+import { DoctorInfo, patientInfo } from './../Appointment/AppointmentModel';
 import { AppointmentService } from './../Appointment/AppointmentService';
-import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
-import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { filter } from 'rxjs/operators';
-import { IMyDateModel } from 'mydatepicker';
-import { CommonService } from '../../../../CommonService/CommonService';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
-import { GlobalVariable } from '../../../../AngularConfig/global';
+import { ALLERGIES, ILLNESSES } from './patient-health.component';
+import { PatientService } from './PatientService';
+
+/** The tabs and the right each one needs. */
+const TABS = [
+    { id: 'home', label: 'Home', icon: 'house', right: 23 },
+    { id: 'vital', label: 'Vital', icon: 'activity', right: 24 },
+    { id: 'basic', label: 'Basic Info', icon: 'user-round', right: 23 },
+    { id: 'appointments', label: 'Appointments', icon: 'calendar-clock', right: 13 },
+    { id: 'health', label: 'Health Information', icon: 'heart-pulse', right: 23 },
+    { id: 'history', label: 'Medical History', icon: 'clipboard-list', right: 23 },
+    { id: 'billing', label: 'Billing', icon: 'receipt-text', right: 12 },
+    { id: 'documents', label: 'Documents', icon: 'folder-open', right: 25 }
+];
+
+/** Summary of one patient, in a panel over the patient list. */
 @Component({
+    selector: 'patient-summary',
     templateUrl: './SummeryComponentList.html',
+    styleUrls: ['./SummeryComponentList.scss'],
     moduleId: module.id,
     providers: [PatientService, AppointmentService],
 })
-
-export class SummeryComponentList implements OnInit {
-    public Form4: FormGroup;
-    public submitted: boolean;
-    @Input() ScreenName: string;
-    @Input() id: number;
-    public Id: string; public DocumentImage: string = '';
-    public IsReadOnly = false;
-    public ScreenLists = [];
-    public Modules = [];
-    public filterdData = []; public PatientVitalList: any[] = [];
-    public IsSameModuleName: string;
-    public IsChecked: boolean;
-    public IsEmpExist: boolean = false; public ID: number = 10;
-    public IsAdmin: boolean = false;
-    public model = new emr_patient();
-    public PayrollRegion: string; public PModel = new PaginationModel(); public PConfig = new PaginationConfig();
-    public Keywords: any[] = [];
-    public sub: any; public IsLoadDocument: boolean = false;
-    public IsEdit: boolean = false; public IsVital: boolean = false;
-    public CompanyInfo: any[] = [];
-    public Form7: FormGroup; public IsLoadBill: boolean = false;
-    public BillModel = new emr_patient_bill();
-    public DocumentList: any[] = []; public GenderList: any[] = [];
-    public BillingList: any[] = [];
-    public emr_vital_dynamicArray = []; public IsPrevious: boolean = false;
-    public VitalList: any = [];
-    public MedicineModel = new emr_medicine(); public BloodList: any[] = [];
-    public VitalModel = new emr_vital(); public FutureAppList: any[] = []; public PreviousAppList: any[] = [];
-    public Docmodel = new emr_document(); public IsNewPatientImage: boolean = true; public IsNewImage: boolean = true;
-    public PatientId: any; public PatientImage: string = '';
-
-    public ClinicName: string = "";
-    public emr_prescription_dynamicArray = [];
+export class SummeryComponentList implements OnInit, OnDestroy {
+    @Input() patientId: string;
+    @Output() closed = new EventEmitter<void>();
+    /** The patient's details were changed. */
+    @Output() saved = new EventEmitter<void>();
+    public readonly Tabs: any[];
+    public Tab: string;
+    public model: any;
+    public Form7: FormGroup;
+    public submitted: boolean = false;
+    public BloodList: any[] = [];
+    public GenderList: any[] = [];
+    public BillTypeList: any[] = [];
+    public TittleList: any[] = [];
+    public PatientImage: string = '';
+    public ClinicName: string;
+    public Currency: string;
+    public OutStdAmount: number = 0;
+    public Visits: any[] = [];
+    public CompanyObj: any;
+    public ControlRights: any;
+    // Printed prescription
+    public DoctorInfo = new DoctorInfo();
+    public PatientRXmodel = new patientInfo();
+    public PatientVitalList: any[] = [];
     public emr_prescription_complaint_dynamicArray = [];
     public emr_prescription_diagnos_dynamicArray = [];
     public emr_prescription_investigation_dynamicArray = [];
     public emr_prescription_observation_dynamicArray = [];
-    public emr_prescription_MedicineArray = [];
     public emr_prescription_treatment_dynamicArray = [];
-    public MedicineList: any[] = [];
-    public BillTypeList: any[] = [];
-    public TittleList: any[] = [];
-    public DoctorInfo = new DoctorInfo();
-    public PatientRXmodel = new patientInfo();
-    public IsPatient: boolean = false;
-    public PaidAmount: number = 0; public CompanyObj: any;
-    public OutStdAmount: number = 0;
-    public Rights: any;
-    public ControlRights: any;
     @ViewChild("PrintRx") PrintRxContent: TemplateRef<any>;
-    constructor(public _fb: FormBuilder,
-        public loader: LoaderService
-        , public _PatientService: PatientService,
-        public commonservice: CommonService, private sanitizer: DomSanitizer
-        , public toastr: CommonToastrService, private encrypt: EncryptionService, public _CommonService: CommonService, public route: ActivatedRoute, public _router: Router, public _AppointmentService: AppointmentService, private modalService: NgbModal) {
-        this.PayrollRegion = this.commonservice.getPayrollRegion();
-        this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
+    @ViewChild('sheet') private sheet: ElementRef;
+    @ViewChild('body') private body: ElementRef;
+
+    constructor(private _fb: FormBuilder, public loader: LoaderService, private _PatientService: PatientService, private sanitizer: DomSanitizer
+        , public toastr: CommonToastrService, private encrypt: EncryptionService, public _CommonService: CommonService, public _AppointmentService: AppointmentService, private modalService: NgbModal) {
+        const rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
+        this.Tabs = TABS.filter(t => rights.indexOf(t.right) > -1);
+        this.Tab = this.Tabs.length ? this.Tabs[0].id : '';
         this.ControlRights = this._CommonService.ScreenRights("11");
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
         this.ClinicName = this.CompanyObj.CompanyName;
+        this.Currency = this._CommonService.getCurrency() || 'Rs';
     }
-    ngOnInit() {
-        this.PatientId = localStorage.getItem('PatientId');
-        this.LoadPatient();
 
+    ngOnInit(): void {
+        document.body.style.overflow = 'hidden'; // the list behind does not scroll
+        this.sheet.nativeElement.focus();
         this.Form7 = this._fb.group({
             PatientName: ['', [Validators.required]],
             Gender: ['', [Validators.required]],
@@ -98,12 +88,10 @@ export class SummeryComponentList implements OnInit {
             Email: [''],
             ContactNo: [''],
             Mobile: ['', [Validators.required]],
-            CNIC: ['', [Validators.required]],
-            Image: [''],
+            CNIC: ['', this.CompanyObj.IsCNICMandatory ? [Validators.required] : []],
             Notes: [''],
             MRNO: [''],
             BloodGroupId: [''],
-            BloodGroupDropDownId: [''],
             EmergencyNo: [''],
             Address: [''],
             ReferredBy: [''],
@@ -128,94 +116,118 @@ export class SummeryComponentList implements OnInit {
             BillTypeId: [''],
             PrefixTittleId: [''],
         });
+        this.LoadPatient();
+    }
 
+    ngOnDestroy(): void {
+        document.body.style.overflow = '';
     }
-    loadVital() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Summary/Vital'], { queryParams: { id: this.PatientId } });
+
+    @HostListener('document:keydown.escape')
+    OnEscape(): void {
+        if (!document.querySelector('ngb-modal-window, .swal-overlay--show-modal')) this.closed.emit(); // else Escape is for the dialog on top
     }
-    ShowAppointment() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Summary/AppointSummery'], { queryParams: { id: this.PatientId } });
+
+    get Initials(): string {
+        return this.model ? this._CommonService.GetInitials(this.model.PatientName) : '';
     }
-    LoadBillList() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Summary/BillSummary'], { queryParams: { id: this.PatientId } });
+
+    get Gender(): string {
+        const gender = this.GenderList.filter(g => g.ID == this.model.Gender)[0];
+        return gender ? gender.Value : '';
     }
-    LoadDocuments() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Summary/DocSummery'], { queryParams: { id: this.PatientId } });
+
+    get Age(): string {
+        const age = this.model.Age;
+        return age || age === 0 ? age + (age == 1 ? ' Year' : ' Years') : '';
     }
-    LoadPatient() {
+
+    /** The filled-in parts of the medical history. */
+    get MedicalHistory(): { label: string, text: string }[] {
+        const list = (values: any[]) => values.filter(x => !!x).join(', ');
+        return [
+            { label: 'Illness', text: list(ILLNESSES.filter(x => this.model[x.field]).map(x => x.label).concat(this.model.Illness_Other)) },
+            { label: 'Allergies', text: list(ALLERGIES.map(x => this.model[x])) },
+            { label: 'Past medical history', text: this.model.MedicalHistory },
+            { label: 'Family history', text: this.model.CurrentMedication },
+            { label: 'Surgical history', text: this.model.HabitsHistory }
+        ].filter(x => !!x.text);
+    }
+
+    OpenTab(id: string): void {
+        this.Tab = id;
+        if (this.body) this.body.nativeElement.scrollTop = 0;
+    }
+
+    LoadPatient(): void {
         this.loader.ShowLoader();
-        this._AppointmentService.PatientLoadById(this.PatientId).then(m => {
-            this.IsPatient = true;
-                this.OutStdAmount = m.ResultSet.PaidAndOutamount;
-            this.BloodList = m.ResultSet.BloodList;
-            this.GenderList = m.ResultSet.GenderList;
-            this.MedicineList = m.ResultSet.MedicineList;
-            this.BillTypeList = m.ResultSet.BillTypeList;
-            this.TittleList = m.ResultSet.TittleList;
-            this.model = m.ResultSet.patientInfo;
-            debugger;
-            if (this.model.Image != null || this.model.Image != undefined) {
-                this.getPatientImageUrlName(this.model.Image);
-                this.IsNewPatientImage = false;
-            } else this.IsNewPatientImage = true;
-            this.emr_prescription_dynamicArray = [];
-            this.emr_prescription_complaint_dynamicArray = [];
-            this.emr_prescription_observation_dynamicArray = [];
-            this.emr_prescription_investigation_dynamicArray = [];
-            this.emr_prescription_diagnos_dynamicArray = [];
-            this.emr_prescription_MedicineArray = []; 
-            this.emr_prescription_dynamicArray = m.ResultSet.prescriptionresult;
+        this._AppointmentService.PatientLoadById(this.patientId).then(m => {
+            this.loader.HideLoader();
+            const result = m.ResultSet;
+            if (!result || !result.patientInfo) {
+                this.toastr.Error('Error', m.ErrorMessage || 'Patient not found.');
+                this.closed.emit();
+                return;
+            }
+            this.OutStdAmount = result.PaidAndOutamount;
+            this.BloodList = result.BloodList;
+            this.GenderList = result.GenderList;
+            this.BillTypeList = result.BillTypeList;
+            this.TittleList = result.TittleList;
+            this.Visits = (result.prescriptionresult || []).map(p => this.ToVisit(p));
+            this.SetImage(result.patientInfo.Image, result.patientInfo);
+            this.Form7.patchValue(result.patientInfo);
+            this.model = result.patientInfo;
+        });
+    }
+
+    SetImage(name: string, patient: any = this.model): void {
+        patient.Image = name;
+        this.PatientImage = name ? GlobalVariable.BASE_Temp_File_URL + this.CompanyObj.CompanyID + '/' + name : '';
+    }
+
+    SendReminder(): void {
+        this.toastr.Info('Send Reminder', 'Sending payment reminders is not set up yet.');
+    }
+
+    PatientSaveOrUpdate(isValid: boolean): void {
+        this.submitted = true;
+        if (!isValid) {
+            this.OpenTab('basic'); // all required fields are there
+            return;
+        }
+        this.submitted = false;
+        this.loader.ShowLoader();
+        this._PatientService.SaveOrUpdate(this.model).then(m => {
+            const result = JSON.parse(m._body);
+            if (result.IsSuccess) {
+                this.toastr.Success(result.Message);
+                this.saved.emit();
+            }
+            else
+                this.toastr.Error('Error', result.ErrorMessage);
             this.loader.HideLoader();
         });
     }
-    getPatientImageUrlName(FName) {
-        this.model.Image = FName;
-        if (this.IsEdit && !this.IsNewImage) {
-            this.PatientImage = GlobalVariable.BASE_File_URL + '' + FName;
-        } else {
-            this.PatientImage = GlobalVariable.BASE_Temp_File_URL + this.CompanyObj.CompanyID + '/' + FName;
-        }
+
+    private ToVisit(p: any): any {
+        const line = (label: string, list: any[], field: string) => ({ label: label, text: (list || []).map(x => x[field]).filter(x => !!x).join(', ') });
+        return {
+            id: p.ID,
+            date: p.AppointmentDate,
+            paid: p.PaidAmount || 0,
+            outstanding: p.OutAmount || 0,
+            lines: [
+                line('Rx', p.emr_prescription_treatment, 'MedicineName'),
+                line('Complaint', p.emr_prescription_complaint, 'Complaint'),
+                line('Diagnos', p.emr_prescription_diagnos, 'Diagnos'),
+                line('Investigation', p.emr_prescription_investigation, 'Investigation'),
+                line('Examination', p.emr_prescription_observation, 'Observation')
+            ].filter(x => !!x.text)
+        };
     }
-    HomePage() {
-        this.IsPatient = true;
-    }
-    AgeChange() {
-        this.model.DOB = null;
-    }
-    PatientSaveOrUpdate(isValid: boolean): void {
-        this.submitted = true; // set form submit to true
-        if (isValid) {
-            this.submitted = false;
-            this.loader.ShowLoader();
-            this._PatientService.SaveOrUpdate(this.model).then(m => {
-                var result = JSON.parse(m._body);
-                if (result.IsSuccess) {
-                    this.toastr.Success(result.Message);
-                    this._router.navigate(['home/Summary']);
-                    this.loader.HideLoader();
-                }
-                else {
-                    this.toastr.Error('Error', result.ErrorMessage);
-                    this.loader.HideLoader();
-                }
-            });
-        }
-    }
-    formatCnic(event: any) {
-        let input = event.target.value.replace(/\D/g, ''); 
-        if (input.length > 5 && input.length <= 12) {
-            input = input.slice(0, 5) + '-' + input.slice(5);
-        } else if (input.length > 12) {
-            input = input.slice(0, 5) + '-' + input.slice(5, 12) + '-' + input.slice(12, 13);
-        }
-        event.target.value = input;
-        this.Form7.controls['CNIC'].setValue(input, { emitEvent: false });
-    }
-    PrintRxform(id: any) {
+
+PrintRxform(id: any) {
         this.loader.ShowLoader();
         this._AppointmentService.PrintRXById(id).then(m => {
             if (m.IsSuccess) {
@@ -330,4 +342,3 @@ export class SummeryComponentList implements OnInit {
         }
     }
 }
-

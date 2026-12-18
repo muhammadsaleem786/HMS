@@ -1,171 +1,117 @@
-import { Component, OnInit, ViewChild, ElementRef, TemplateRef, Input, Output } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { LoaderService } from '../../../../CommonService/LoaderService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
-import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
-import { EncryptionService } from '../../../../CommonService/encryption.service';
-import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo } from './../Appointment/AppointmentModel';
-import { Observable } from 'rxjs';
-import { AppointmentService } from './../Appointment/AppointmentService';
-import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
-import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { filter } from 'rxjs/operators';
-import { IMyDateModel } from 'mydatepicker';
+import { Component, Input, OnInit } from '@angular/core';
 import { CommonService } from '../../../../CommonService/CommonService';
-import { GlobalVariable } from '../../../../AngularConfig/global';
+import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
+import { LoaderService } from '../../../../CommonService/LoaderService';
+import { emr_vital } from './../Appointment/AppointmentModel';
+import { AppointmentService } from './../Appointment/AppointmentService';
+
+const DEFAULT_VITAL = 67;
+const BLOOD_PRESSURE = 68;
+
+/** "Vital" tab of the patient summary. */
 @Component({
+    selector: 'patient-vitals',
     templateUrl: './VitalComponentList.html',
+    styleUrls: ['./summary-tab.scss'],
     moduleId: module.id,
     providers: [AppointmentService],
 })
-
 export class VitalComponentList implements OnInit {
-    public Form4: FormGroup;
-    public submitted: boolean;
-    @Input() ScreenName: string;
-    @Input() id: number;
-    public Id: string; public DocumentImage: string = '';
-    public IsReadOnly = false;
-    public ScreenLists = [];
-    public Modules = [];
-    public filterdData = []; public PatientVitalList: any[] = [];
-    public IsSameModuleName: string;
-    public IsChecked: boolean;
-    public IsEmpExist: boolean = false; public ID: number = 10;
-    public IsAdmin: boolean = false;
-    public model = new emr_patient();
-    public PayrollRegion: string; public PModel = new PaginationModel(); public PConfig = new PaginationConfig();
-    public Keywords: any[] = [];
-    public PatientId: any;
-    public sub: any;
-    public IsEdit: boolean = false; public IsVital: boolean = false;
-    public CompanyInfo: any[] = [];
-    public emr_vital_dynamicArray = [];
-    public VitalList: any = [];
+    @Input() patientId: any;
+    public readonly Tones = ['primary', 'teal', 'success', 'warning', 'info', 'danger'];
     public VitalModel = new emr_vital();
-    public ClinicName: string;
-    public Rights: any; public CompanyObj: any;
+    public VitalList: any[] = [];
+    /** Last value of each vital. */
+    public Latest: any[] = [];
+    /** The vital chosen in the form; the table then shows only its values. */
+    public FilterId: number;
+    public IsLoaded: boolean = false;
     public ControlRights: any;
-    constructor(public _fb: FormBuilder,
-        public loader: LoaderService,
-        public commonservice: CommonService
-        , public toastr: CommonToastrService, private encrypt: EncryptionService, public _CommonService: CommonService, public route: ActivatedRoute, public _router: Router, public _AppointmentService: AppointmentService, private modalService: NgbModal) {
-        this.PayrollRegion = this.commonservice.getPayrollRegion();
-        this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
-        this.ControlRights = this._CommonService.ScreenRights("24");
-        this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
-        this.ClinicName = this.CompanyObj.CompanyName;
-    }
-    ngOnInit() {
-        
-        this.PatientId = localStorage.getItem('PatientId');
-        this.loadVital();
-    }
-    onFollowUpDateChanged(event: IMyDateModel) {
-        if (event) {
-        }
-    }
-    //Vital 
-    VitalChange(id: any) {
-        this.emr_vital_dynamicArray = [];
-        this.loader.ShowLoader();
-        this._AppointmentService.VitalGetById(id).then(m => {
-            if (m.IsSuccess) {
-                this.emr_vital_dynamicArray.push(
-                    ...m.ResultSet.vitalObj.filter(a => a.PatientId == this.PatientId)
-                );
-                var vital = this.VitalList.filter(a => a.ID == id)[0];
-                if (vital != null && vital != undefined) {
-                    this.VitalModel.Unit = vital.Unit;
-                    this.VitalModel.Name = vital.Value;
-                }
-                this.loader.HideLoader();
-            } else
-                this.toastr.Error('Error', m.ErrorMessage);           
-            this.loader.HideLoader();
-        });
-    }
-    loadVital() {
-        this.emr_vital_dynamicArray = [];
-        this.loader.ShowLoader();
-        this.IsVital = true;
-        this._AppointmentService.GetAllVital(this.PatientId).then(m => {
-            this.VitalList = m.ResultSet.VitalList;
-            if (m.ResultSet.vitalObj.length > 0) {
-                m.ResultSet.vitalObj.forEach((item, index) => {
-                    this.emr_vital_dynamicArray.push(item);
-                });
-            }
-            var vital = this.VitalList.filter(a => a.ID == 67)[0];
-            if (vital != null && vital != undefined) {
-                this.VitalModel.Unit = vital.Unit;
-            }
-            this.loader.HideLoader();
-        });
-        this.VitalModel.Date = new Date();
-        this.VitalModel.VitalId = 67;
-        this.VitalModel.PatientId = this.PatientId;
+    private vitals: any[] = [];
 
+    constructor(private loader: LoaderService, private toastr: CommonToastrService, commonService: CommonService, private _AppointmentService: AppointmentService) {
+        this.ControlRights = commonService.ScreenRights("24");
     }
-    AddVital() {
-        var obj = this.VitalModel;
-        if (obj.VitalId == 0 || obj.VitalId == undefined) {
+
+    ngOnInit(): void {
+        this.VitalModel.Date = new Date();
+        this.VitalModel.VitalId = DEFAULT_VITAL;
+        this.VitalModel.PatientId = this.patientId;
+        this.LoadVitals();
+    }
+
+    get IsBloodPressure(): boolean {
+        return this.VitalModel.VitalId == BLOOD_PRESSURE;
+    }
+
+    get Shown(): any[] {
+        return this.FilterId ? this.vitals.filter(v => v.VitalId == this.FilterId) : this.vitals;
+    }
+
+    LoadVitals(): void {
+        this.loader.ShowLoader();
+        this._AppointmentService.GetAllVital(this.patientId).then(m => {
+            const result = m.ResultSet || {};
+            this.VitalList = result.VitalList || [];
+            this.SetVitals(result.vitalObj);
+            this.SetUnit();
+            this.IsLoaded = true;
+            this.loader.HideLoader();
+        });
+    }
+
+    VitalChange(id: number): void {
+        this.VitalModel.VitalId = id;
+        this.VitalModel.Measure2 = null;
+        this.FilterId = id;
+        this.SetUnit();
+    }
+
+    AddVital(): void {
+        const model = this.VitalModel;
+        if (!model.VitalId) {
             this.toastr.Error("Error", "Please enter vital name.");
             return;
         }
-        if (obj.Measure == null || obj.Measure == undefined) {
+        if (!model.Measure || this.IsBloodPressure && !model.Measure2) {
             this.toastr.Error("Error", "Please enter measure value.");
             return;
         }
-        if ((obj.VitalId == 68) && (obj.Measure == undefined || obj.Measure2 == undefined)) {
-            this.toastr.Error("Error", "Please enter measure value.");
-            return;
-        }
-
-        if (this.VitalModel.Measure2 != null && this.VitalModel.Measure2 != undefined)
-            this.VitalModel.Measure = this.VitalModel.Measure + "/" + this.VitalModel.Measure2;
+        const entity = Object.assign(new emr_vital(), model);
+        if (this.IsBloodPressure) entity.Measure = model.Measure + '/' + model.Measure2;
         this.loader.ShowLoader();
-        this._AppointmentService.VitalSave(this.VitalModel).then(m => {
-            var result = JSON.parse(m._body);
+        this._AppointmentService.VitalSave(entity).then(m => {
+            const result = JSON.parse(m._body);
             if (result.IsSuccess) {
                 this.toastr.Success(result.Message);
-                if (result.ResultSet.vitalObj.length > 0) {
-                    this.emr_vital_dynamicArray = [];
-                    result.ResultSet.vitalObj.forEach((item, index) => {
-                        this.emr_vital_dynamicArray.push(item);
-                    });
-                }
-                this.loader.HideLoader();
+                this.SetVitals(result.ResultSet.vitalObj);
+                this.FilterId = null;
+                model.Measure = null;
+                model.Measure2 = null;
             }
-            else {
+            else
                 this.toastr.Error('Error', result.ErrorMessage);
-                this.loader.HideLoader();
-            }
-            this.VitalModel = new emr_vital();
-            this.VitalModel.Date = new Date();
-            this.VitalModel.PatientId = this.PatientId;
+            this.loader.HideLoader();
         });
     }
-    DeleteVital(id: any, VitalId: any) {
-        var result = confirm("Are you sure you want to delete selected record.");
-        if (result == true) {
-            
-            this.loader.ShowLoader();
-            this._AppointmentService.DeleteVital(id, VitalId).then(m => {
-                if (m.ErrorMessage != null) {
-                    alert(m.ErrorMessage);
-                }
-                if (m.ResultSet.vitalObj.length > 0) {
-                    this.emr_vital_dynamicArray = [];
-                    m.ResultSet.vitalObj.forEach((item, index) => {
-                        this.emr_vital_dynamicArray.push(item);
-                    });
-                }
-                this.loader.HideLoader();
-            });
-        }
+
+    DeleteVital(vital: any): void {
+        if (!confirm("Are you sure you want to delete selected record.")) return;
+        this.loader.ShowLoader();
+        this._AppointmentService.DeleteVital(vital.ID, vital.VitalId).then(m => {
+            if (m.ErrorMessage) this.toastr.Error('Error', m.ErrorMessage);
+            this.LoadVitals(); // the answer to a delete has one vital only
+        });
     }
 
+    private SetVitals(list: any[]): void {
+        this.vitals = list || []; // newest first
+        this.Latest = this.vitals.filter((v, i) => this.vitals.findIndex(x => x.VitalId === v.VitalId) === i);
+    }
+
+    private SetUnit(): void {
+        const vital = this.VitalList.filter(a => a.ID == this.VitalModel.VitalId)[0];
+        this.VitalModel.Unit = vital ? vital.Unit : null;
+        this.VitalModel.Name = vital ? vital.Value : null;
+    }
 }

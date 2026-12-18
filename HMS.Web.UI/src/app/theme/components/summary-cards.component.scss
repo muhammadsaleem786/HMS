@@ -1,0 +1,67 @@
+@import '../tokens';
+
+:host {
+    display: grid;
+    gap: 12px;
+
+    @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+:host(.four) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    @media (min-width: 768px) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    .value { font-variant-numeric: normal; }
+}
+
+.summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border: 1px solid rgba($border, .4);
+    border-radius: 20px;
+    box-shadow: $shadow-card;
+
+    > div { min-width: 0; }
+}
+
+@each $name, $colors in $tones {
+    .tone-#{$name} {
+        background: linear-gradient(115deg, $card, nth($colors, 1));
+
+        .tile {
+            background: nth($colors, 1);
+            color: nth($colors, 2);
+        }
+    }
+}
+
+.tile {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 16px;
+
+    svg { @include icon(20px, 1.5); }
+}
+
+p { margin: 0; }
+
+.label {
+    color: $muted-foreground;
+    font-size: 11px;
+    line-height: 16.5px;
+}
+
+.value {
+    font-family: $font-display;
+    font-size: 24px;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    line-height: 32px;
+}

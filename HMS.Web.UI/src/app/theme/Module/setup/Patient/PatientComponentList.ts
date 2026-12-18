@@ -1,157 +1,111 @@
-﻿import { Component, OnInit } from '@angular/core';
-import { Router } from '@angular/router';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { PatientService } from './PatientService';
-import { emr_patient } from './PatientModel';
-import { PaginationModel, PaginationConfig } from '../../../../CommonComponent/PaginationComponentConfig';
+import { PaginationModel } from '../../../../CommonComponent/PaginationComponentConfig';
 import { CommonService } from '../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
-import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { GlobalVariable } from '../../../../AngularConfig/global';
-import { forEach } from '@angular/router/src/utils/collection';
-declare var $: any;
+import { SummaryCard } from '../../../components/summary-cards.component';
+
+const SEARCH_DELAY = 300;
+
 @Component({
     moduleId: module.id,
     templateUrl: 'PatientComponentList.html',
+    styleUrls: ['PatientComponentList.scss'],
     providers: [PatientService],
 })
-export class PatientComponentList {
-    public ActiveToggle: boolean = false;
-    public Id: string;
+export class PatientComponentList implements OnInit, OnDestroy {
     public PModel = new PaginationModel();
-    public PConfig = new PaginationConfig();
     public PatientList: any[] = [];
-    public IsList: boolean = true;
-    public ID: number = 10;
-    public Rights: any;
-    public Keywords: any[] = [];
-    previousPage: number = 1;
-    nextPage: number = 1;
-    totalPages: number = 0;
-    pagesRange: number[] = [];
-    public ControlRights: any; public CompanyObj: any;
+    public Cards: SummaryCard[] = [];
+    public IsLoaded: boolean = false;
+    public ControlRights: any;
+    public CompanyObj: any;
+    /** Patient whose summary is open over the list; from the address, so a reload keeps it open. */
+    public SummaryId: string;
+    private querySubscription: Subscription;
+    private searchTimer: any;
+    private lastRequest: number = 0;
+
     constructor(public _CommonService: CommonService, public loader: LoaderService, public _PatientService: PatientService
-        , public _router: Router, public toastr: CommonToastrService, private encrypt: EncryptionService) {
-        this.loader.ShowLoader();
-        this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
+        , public _router: Router, private route: ActivatedRoute, private encrypt: EncryptionService) {
         this.ControlRights = this._CommonService.ScreenRights("11");
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
-    }
-    ngOnInit() {
-
+        this.PModel.TotalRecord = 0;
         this.PModel.SortName = "";
-        this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
-        this.selectPage(this.PModel.CurrentPage);
-
-    }
-    Refresh() {
-        this.loader.ShowLoader();
         this.PModel.VisibleColumnInfo = "PatientName#PatientName,DOB#DOB,Email#Email,Mobile#Mobile,MRNO#MRNO,CNIC#CNIC";
-        this._PatientService
-            .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText).then(m => {
-                this.PModel.TotalRecord = m.TotalRecord;
-                this.PatientList = m.DataList;
-                
-                this.PatientList.forEach(x => {
-                    if (x.Image != null && x.Image != undefined && x.Image != "") {
-                        x.Image = GlobalVariable.BASE_Temp_File_URL + this.CompanyObj.CompanyID + '/' + x.Image;
-                    } else
-                        x.Image = null;
-                });
-                this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
-                this.loader.HideLoader();
-            });
-        $('[data-toggle="tooltip"]').tooltip();
+        this.SetCards({});
     }
-    selectPage(page: number) {
-        if (page == 0 || (page != 1 && this.PModel.CurrentPage == page && this.pagesRange.length > 0)) return;
+
+    ngOnInit(): void {
+        this.querySubscription = this.route.queryParams.subscribe(params => this.SummaryId = params.summary);
+        this.Refresh();
+    }
+
+    ngOnDestroy(): void {
+        this.querySubscription.unsubscribe();
+        clearTimeout(this.searchTimer);
+    }
+
+    Search(): void {
+        clearTimeout(this.searchTimer);
+        this.searchTimer = setTimeout(() => {
+            this.PModel.CurrentPage = 1;
+            this.Refresh();
+        }, SEARCH_DELAY);
+    }
+
+    GoToPage(page: number): void {
         this.PModel.CurrentPage = page;
         this.Refresh();
     }
-    getPages(totalRecord: number, recordPerPage: number) {
-        if (!isNaN(totalRecord))
-            this.totalPages = this.getTotalPages(totalRecord, recordPerPage);
-        this.getpagesRange();
-    }
-    getpagesRange() {
-        if (this.pagesRange.indexOf(this.PModel.CurrentPage) == -1 || this.totalPages <= 10)
-            this.papulatePagesRange();
-        else if (this.pagesRange.length == 1 && this.totalPages > 10)
-            this.papulatePagesRange();
-    }
-    papulatePagesRange() {
-        this.pagesRange = [];
-        var Result = Math.ceil(Math.max(this.PModel.CurrentPage, 1) / Math.max(this.PModel.RecordPerPage, 1));
-        this.previousPage = ((Result - 1) * this.PModel.RecordPerPage)
-        this.nextPage = (Result * this.PModel.RecordPerPage) + 1;
-        if (this.nextPage > this.totalPages)
-            this.nextPage = this.totalPages;
-        for (var i = 1; i <= 10; i++) {
-            if ((this.previousPage + i) > this.totalPages) return;
-            this.pagesRange.push(this.previousPage + i)
-        }
-    }
-    getTotalPages(totalRecord: number, recordPerPage: number): number {
 
-        return Math.ceil(Math.max(totalRecord, 1) / Math.max(recordPerPage, 1));
-    }
-    Deshboard(id: string) {
-        if (id != "0") {
-            this.Id = id;
-            this.IsList = false;
-            this._router.navigate(['home/Appoint/saveAppoint'], { queryParams: { id: this.Id } });
-        }
-    }
-
-    ViewSummery(id: any) {
-        localStorage.setItem("PatientId", id);
-        this._router.navigate(['home/Summary']);
-    }
-    AddRecord(id: string) {
-        if (id != "0") {
-            this.loader.ShowLoader();
-            this._router.navigate(['home/Patient/savePatient']);
-        }
-        this.Id = id;
-        this.IsList = false;
-        this._router.navigate(['home/Patient/savePatient'], { queryParams: { id: this.Id } });
-    }
-    View(id: string) {
+    Refresh(): void {
+        const request = ++this.lastRequest;
         this.loader.ShowLoader();
-        this.Id = id;
-        this.IsList = false;
-    }
-    Delete(id: string) {
-        var result = confirm("Are you sure you want to delete selected record.");
-        if (result == true) {
-            this.loader.ShowLoader();
-            this._PatientService.Delete(id).then(m => {
-
-                if (m.ErrorMessage != null) {
-
-                    alert(m.ErrorMessage);
-                }
-                this.Refresh();
+        this._PatientService
+            .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText).then(m => {
+                if (request !== this.lastRequest) return; // a newer search is on its way
+                this.PModel.TotalRecord = m.TotalRecord || 0;
+                this.PatientList = m.DataList || [];
+                this.PatientList.forEach(x => {
+                    x.Image = x.Image ? GlobalVariable.BASE_Temp_File_URL + this.CompanyObj.CompanyID + '/' + x.Image : null;
+                    x.Initials = this._CommonService.GetInitials(x.PatientName);
+                });
+                if (m.OtherDataModel) this.SetCards(m.OtherDataModel); // only with the first page of the whole list
+                this.IsLoaded = true;
+                this.loader.HideLoader();
             });
-        }
     }
-    GetList() {
-        this.Refresh();
+
+    /** "29 Years, 3 Months, 2 Days" is shown as "29 Years"; a baby's age as "3 Months". */
+    AgeLabel(age: string): string {
+        const parts = (age || '').split(',').map(p => p.trim());
+        return parts.filter(p => p && parseFloat(p) > 0)[0] || parts[parts.length - 1];
     }
-    Close(idpar) {
-        this.IsList = true;
-        if (idpar == 0)
-            this.Id = '0';
-        else
-            this.Refresh();
+
+    ViewSummery(id: any): void {
+        this._router.navigate(['home/Patient'], { queryParams: { summary: id } });
     }
-    GoBack(DefaultRoute) {
-        this._router.navigate([DefaultRoute]);
+
+    CloseSummary(): void {
+        this._router.navigate(['home/Patient']);
     }
-    ExportData(ExportType: number) {
+
+    AddRecord(id: string): void {
         this.loader.ShowLoader();
-        this._PatientService.ExportData(ExportType, this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText).then(m => {
-            this.loader.HideLoader();
-        });
+        this._router.navigate(['home/Patient/savePatient'], { queryParams: { id: id } });
+    }
+
+    private SetCards(summary: any): void {
+        const show = (value: any) => value === undefined || value === null ? '—' : Number(value).toLocaleString('en-US');
+        this.Cards = [
+            { label: 'Total patients', value: show(summary.TotalPatients), icon: 'users', tone: 'primary' },
+            { label: 'New this month', value: show(summary.NewThisMonth), icon: 'user-round-plus', tone: 'teal' },
+            { label: 'With outstanding balance', value: show(summary.WithOutstandingBalance), icon: 'wallet', tone: 'warning' }
+        ];
     }
 }

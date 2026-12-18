@@ -1,0 +1,43 @@
+<div class="health" [formGroup]="form">
+    <section class="health-section">
+        <button type="button" class="health-head" [attr.aria-expanded]="Section === 'illness'" (click)="Toggle('illness')">
+            <span class="health-icon tone-danger"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#heart-pulse"></use></svg></span><span>Illness</span>
+            <span class="count tone-danger" *ngIf="showCounts && Count('illness')">{{Count('illness')}} selected</span>
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg>
+        </button>
+        <div class="health-body" [hidden]="Section !== 'illness'">
+            <div class="choices">
+                <label *ngFor="let item of Illnesses" [class.checked]="model[item.field]"><input type="checkbox" [formControlName]="item.field" [(ngModel)]="model[item.field]">{{item.label}}</label>
+            </div>
+            <div class="field"><input type="text" placeholder="Other" aria-label="Other illness" formControlName="Illness_Other" [(ngModel)]="model.Illness_Other"></div>
+        </div>
+    </section>
+    <section class="health-section">
+        <button type="button" class="health-head" [attr.aria-expanded]="Section === 'allergies'" (click)="Toggle('allergies')">
+            <span class="health-icon tone-warning"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#wind"></use></svg></span><span>Allergies</span>
+            <span class="count tone-warning" *ngIf="showCounts && Count('allergies')">{{Count('allergies')}} selected</span>
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg>
+        </button>
+        <div class="health-body" [hidden]="Section !== 'allergies'">
+            <div class="field"><input type="text" placeholder="Food" aria-label="Food allergies" formControlName="Allergies_Food" [(ngModel)]="model.Allergies_Food"></div>
+            <div class="field"><input type="text" placeholder="Drug" aria-label="Drug allergies" formControlName="Allergies_Drug" [(ngModel)]="model.Allergies_Drug"></div>
+            <div class="field"><input type="text" placeholder="Others" aria-label="Other allergies" formControlName="Allergies_Other" [(ngModel)]="model.Allergies_Other"></div>
+        </div>
+    </section>
+    <section class="health-section">
+        <button type="button" class="health-head" [attr.aria-expanded]="Section === 'habits'" (click)="Toggle('habits')">
+            <span class="health-icon tone-teal"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#cigarette"></use></svg></span><span>Habits</span>
+            <span class="count tone-teal" *ngIf="showCounts && Count('habits')">{{Count('habits')}} selected</span>
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg>
+        </button>
+        <div class="health-body" [hidden]="Section !== 'habits'">
+            <div class="habit" *ngFor="let habit of Habits">
+                <p>{{habit.label}}</p>
+                <div class="choices">
+                    <label *ngFor="let choice of HabitChoices" [class.checked]="model[habit.field] === choice.value"><input type="radio" [name]="habit.field" [value]="choice.value" [formControlName]="habit.field" [(ngModel)]="model[habit.field]">{{choice.label}}</label>
+                </div>
+            </div>
+            <div class="field"><input type="text" placeholder="Others" aria-label="Other habits" formControlName="Habits_Other" [(ngModel)]="model.Habits_Other"></div>
+        </div>
+    </section>
+</div>

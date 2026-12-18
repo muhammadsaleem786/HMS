@@ -357,6 +357,37 @@ export class CommonService {
         keysToRemove.forEach(k => localStorage.removeItem(k));
        
     }
+    /** "Dr. Mohsin Shahbaz" -> "MS" */
+    GetInitials(name: string): string {
+        const words = (name || '').replace(/^(dr|mr|mrs|ms|prof)\.?\s+/i, '').trim().split(/\s+/);
+        const last = words.length > 1 ? words[words.length - 1] : '';
+        return (words[0].charAt(0) + last.charAt(0)).toUpperCase();
+    }
+    /** "09:30:00" as "9:30 AM". */
+    GetTimeLabel(time: string): string {
+        const parts = (time || '').split(':');
+        if (parts.length < 2) return '';
+        const hours = Number(parts[0]);
+        return (hours % 12 || 12) + ':' + parts[1] + (hours < 12 ? ' AM' : ' PM');
+    }
+    /** Colour tone used for an appointment status, see $tones in theme/_tokens.scss. */
+    StatusTone(status: string): string {
+        switch (status) {
+            case 'Missed':
+            case 'Cancelled':
+                return 'danger';
+            case 'Waiting':
+            case 'Delay':
+                return 'warning';
+            case 'Engaged':
+                return 'info';
+            case 'Arrival':
+            case 'Checkout':
+                return 'success';
+            default:
+                return 'primary';
+        }
+    }
     GetFormatDatePk(dat) {
         var date = new Date(dat);
         var yyyy = date.getFullYear();

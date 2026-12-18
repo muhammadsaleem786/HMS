@@ -60,8 +60,8 @@ export class ThemeComponent implements OnInit, OnDestroy {
             Email: [''],
         });
         this.routerSubscription = this._router.events.subscribe(event => {
-            if (event instanceof NavigationEnd && window.innerWidth < 768 && this.id === 1) {
-                this.id = 0;
+            if (event instanceof NavigationEnd && this._AsidebarService.IsMobileOpen) {
+                this._AsidebarService.IsMobileOpen = false;
             }
         });
     }
@@ -91,28 +91,12 @@ export class ThemeComponent implements OnInit, OnDestroy {
         if (txtbxName == 'WP' && !re.test(this.model.Fax))
             this.model.Fax = '';
     }
-    GetProfile() {
-        this.loader.ShowLoader();
-        var companyID = this.CompanyObj.CompanyID;
-        if (companyID) {
-            this.companyService.GetById(parseInt(companyID)).then(m => {
-                if (m.IsSuccess)
-                    this.model = m.ResultSet;
-                else {
-                    this.toastr.Error('Error', 'Company not found!');
-                    this._router.navigate(['/login']);
-                }
-                this.loader.HideLoader();
-            });
-        }
-    }
-    id = 0;
     private routerSubscription: any;
 
     @HostListener('window:resize')
     onWindowResize() {
-        if (window.innerWidth >= 768 && this.id === 1) {
-            this.id = 0;
+        if (window.innerWidth >= 768 && this._AsidebarService.IsMobileOpen) {
+            this._AsidebarService.IsMobileOpen = false;
         }
     }
 
@@ -122,13 +106,10 @@ export class ThemeComponent implements OnInit, OnDestroy {
         }
     }
 
-    AssignParentClass() {
-        if (this.id == 1) {
-            this.id = 0;
-        }
-        else {
-            this.id = 1;
-        }
+    /** These pages show <page-header>, which has its own menu button. */
+    HasOwnHeader(): boolean {
+        const url = this._router.url.split('?')[0];
+        return url === '/home/dashboard' || /^\/home\/Patient(\/savePatient|$)/.test(url) || /^\/home\/Appoint(\/|$)/.test(url);
     }
     HitslideToggle() {
         this.slideToggle = !this.slideToggle;

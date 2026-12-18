@@ -2,7 +2,22 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { DashboardForm } from './Module/Dashboard/DashboardForm';
+import { SelectMenuComponent } from './Module/Dashboard/components/select-menu.component';
+import { IncomeChartComponent } from './Module/Dashboard/components/income-chart.component';
+import { PatientChartComponent } from './Module/Dashboard/components/patient-chart.component';
 
+import { PageHeaderComponent } from './components/page-header.component';
+import { DateInputComponent } from './components/date-input.component';
+import { AppointmentDialogComponent } from './Module/setup/Appointment/appointment-dialog.component';
+import { PatientFieldsComponent } from './Module/setup/Patient/patient-fields.component';
+import { PatientPhotoComponent } from './Module/setup/Patient/patient-photo.component';
+import { PatientPersonalComponent } from './Module/setup/Patient/patient-personal.component';
+import { PatientHealthComponent } from './Module/setup/Patient/patient-health.component';
+import { PatientHistoryComponent } from './Module/setup/Patient/patient-history.component';
+import { ListPagerComponent } from './components/list-pager.component';
+import { SummaryCardsComponent } from './components/summary-cards.component';
+import { ScheduleBoardComponent } from './Module/setup/Appointment/schedule/schedule-board.component';
+import { ScheduleCalendarComponent } from './Module/setup/Appointment/schedule/schedule-calendar.component';
 import { LabDashboardComponent } from './Module/setup/Lab/LabDashboardComponent';
 import { AuthGuard } from '../CommonService/AuthGuard';
 import { CommonUtilsModule } from './../common/common-utils.module';
@@ -56,19 +71,7 @@ const routes: Routes = [
     { path: 'Patient', component: PatientComponentList, canActivate: [AuthGuard] },
     { path: 'Patient/savePatient:id', component: PatientComponentForm, canActivate: [AuthGuard] },
     { path: 'Patient/savePatient', component: PatientComponentForm, canActivate: [AuthGuard] },
-    {
-        path: 'Summary', component: SummeryComponentList, canActivate: [AuthGuard],
-        children: [
-            { path: 'Vital:id', component: VitalComponentList, canActivate: [AuthGuard] },
-            { path: 'Vital', component: VitalComponentList, canActivate: [AuthGuard] },
-            { path: 'BillSummary:id', component: BillSummeryComponentForm, canActivate: [AuthGuard] },
-            { path: 'BillSummary', component: BillSummeryComponentForm, canActivate: [AuthGuard] },
-            { path: 'AppointSummery:id', component: AppointSummeryComponentList, canActivate: [AuthGuard] },
-            { path: 'AppointSummery', component: AppointSummeryComponentList, canActivate: [AuthGuard] },
-            { path: 'DocSummery:id', component: DocumentSummeryComponentList, canActivate: [AuthGuard] },
-            { path: 'DocSummery', component: DocumentSummeryComponentList, canActivate: [AuthGuard] },
-        ]
-    },
+    { path: 'Summary', redirectTo: 'Patient' },
      { path: 'Prescription', component: PrescriptionComponentList, canActivate: [AuthGuard] },
     { path: 'Prescription/savePrescription:id', component: PrescriptionComponentForm, canActivate: [AuthGuard] },
     { path: 'Prescription/savePrescription', component: PrescriptionComponentForm, canActivate: [AuthGuard] },
@@ -135,10 +138,12 @@ const routes: Routes = [
         DocumentSummeryComponentList,
         ChangepasswordComponent,
         SetupDashboardComponent,       
-        DashboardForm, PatientComponentList, PatientComponentForm, 
+        PageHeaderComponent, SummaryCardsComponent, DateInputComponent, AppointmentDialogComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent, ListPagerComponent,
+        DashboardForm, SelectMenuComponent, IncomeChartComponent, PatientChartComponent,
+        PatientComponentList, PatientComponentForm, 
         PrescriptionComponentList, PrescriptionComponentForm, BillingComponentForm, BillingComponentList,
         //appointment module
-        AppointmentComponentList, VitalPresComponentList, BillComponentForm, AppointComponentList, DocumentComponentList,
+        AppointmentComponentList, ScheduleBoardComponent, ScheduleCalendarComponent, VitalPresComponentList, BillComponentForm, AppointComponentList, DocumentComponentList,
         //end
         LabDashboardComponent,
         //admission module

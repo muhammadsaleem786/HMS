@@ -1,0 +1,8 @@
+@import '../../../tokens';
+
+.schedule-page {
+    min-height: 100vh;
+    background: $background;
+}
+
+.new-appointment { @include primary-button; }

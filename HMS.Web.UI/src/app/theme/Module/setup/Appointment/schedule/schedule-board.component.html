@@ -1,0 +1,102 @@
+<ng-container *ngIf="!detailOpen">
+    <summary-cards [cards]="cards"></summary-cards>
+
+    <div class="date-bar">
+        <div class="date-side">
+            <div class="arrows">
+                <button type="button" class="square-button" aria-label="Previous day" (click)="MoveDay(-1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-left"></use></svg></button>
+                <button type="button" class="square-button" aria-label="Next day" (click)="MoveDay(1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></button>
+            </div>
+            <div>
+                <h2>{{date | date:'MMMM d, y'}}</h2>
+                <p>{{date | date:'EEEE'}} · Daily schedule</p>
+            </div>
+        </div>
+        <div class="date-side tools">
+            <button type="button" class="plain-button" (click)="Today()">Today</button>
+            <input type="date" aria-label="Appointment date" [value]="dateValue" (change)="OnDatePicked($event.target.value)">
+            <button type="button" class="square-button large" aria-label="Refresh appointments" (click)="refresh.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#refresh-cw"></use></svg></button>
+        </div>
+    </div>
+
+    <div class="mobile-tools">
+        <div class="switch">
+            <button type="button" class="plain-button" [class.on]="mobileView === 'calendar'" (click)="ShowMobile('calendar')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-days"></use></svg>Calendar</button>
+            <button type="button" class="plain-button" [class.on]="mobileView === 'list'" (click)="ShowMobile('list')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#list"></use></svg>Patient list</button>
+        </div>
+        <button type="button" class="plain-button outlined" [attr.aria-expanded]="filtersOpen" (click)="filtersOpen = !filtersOpen"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#sliders-horizontal"></use></svg>Filters</button>
+    </div>
+</ng-container>
+
+<div class="columns" [class.list-view]="mobileView === 'list'" [class.filters-open]="filtersOpen" [class.detail-open]="detailOpen">
+    <aside>
+        <section class="list-card">
+            <div class="list-head">
+                <div class="list-title">
+                    <h2>Patient appointments</h2>
+                    <span>{{visible.length}} {{visible.length === 1 ? 'result' : 'results'}}</span>
+                </div>
+                <label class="search-box">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+                    <input id="PatientNameSearch" type="text" autocomplete="off" placeholder="Search by mobile, name or MR" aria-label="Search appointments" [(ngModel)]="searchText" (ngModelChange)="Filter()" (focusout)="OnSearchLeft()">
+                </label>
+            </div>
+            <div class="list">
+                <div class="item" *ngFor="let item of visible" [class.selected]="item.ID === selectedId">
+                    <button type="button" class="item-main" (click)="patientOpen.emit(item)">
+                        <span class="avatar tone-{{item.AvatarTone}}"><img *ngIf="item.Image" [src]="item.Image" alt=""><ng-container *ngIf="!item.Image">{{item.Initials}}</ng-container></span>
+                        <span class="item-text">
+                            <span class="item-name" [title]="'Appointments so far: ' + item.NewPatients">{{item.PatientName}}</span>
+                            <span class="item-note"><ng-container *ngIf="item.MRNO">{{item.MRNO}} · </ng-container>{{item.TimeLabel}}</span>
+                            <span class="item-note">{{item.DoctorName}}</span>
+                        </span>
+                    </button>
+                    <div class="item-foot">
+                        <select class="tone-{{item.Tone}}" [attr.aria-label]="'Status for ' + item.PatientName" [disabled]="isPast" [ngModel]="item.StatusId" (ngModelChange)="statusChange.emit({ appointment: item, statusId: $event })">
+                            <option *ngFor="let status of statusOptions" [ngValue]="status.ID">{{status.Value}}</option>
+                        </select>
+                        <button type="button" class="open-button" [attr.aria-label]="'View details for ' + item.PatientName" (click)="patientOpen.emit(item)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></button>
+                    </div>
+                </div>
+                <p class="empty" *ngIf="!visible.length">No appointments found.</p>
+            </div>
+            <div class="pager" *ngIf="totalPages > 1">
+                <button type="button" class="square-button" aria-label="Previous page" [disabled]="page <= 1" (click)="pageChange.emit(page - 1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-left"></use></svg></button>
+                <span>Page {{page}} of {{totalPages}}</span>
+                <button type="button" class="square-button" aria-label="Next page" [disabled]="page >= totalPages" (click)="pageChange.emit(page + 1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></button>
+            </div>
+        </section>
+
+        <section class="filter-card" *ngIf="!detailOpen">
+            <details open>
+                <summary>Appointment Status</summary>
+                <div class="options">
+                    <label *ngFor="let status of statuses">
+                        <span><input type="radio" name="appointment-status" [checked]="status.IsActive" (change)="statusFilter.emit(status.ID)">{{status.Value}}</span>
+                        <small>{{CountOf(status)}}</small>
+                    </label>
+                </div>
+            </details>
+            <details open class="doctors" *ngIf="showDoctors">
+                <summary>Doctor List</summary>
+                <div class="options">
+                    <label *ngFor="let doctor of doctors; let odd = odd">
+                        <span><input type="checkbox" [checked]="doctor.IsDoctor" (change)="doctorToggle.emit({ doctor: doctor, checked: $event.target.checked })"><svg aria-hidden="true" [class.teal]="odd"><use xlink:href="assets/app/media/img/icons.svg#stethoscope"></use></svg>{{doctor.Name}}</span>
+                    </label>
+                </div>
+            </details>
+            <button type="button" class="plain-button clear" (click)="ClearFilters()">Clear filters</button>
+        </section>
+    </aside>
+
+    <div class="main-column">
+        <ng-container *ngIf="!detailOpen">
+            <label class="search-box small-only">
+                <input type="text" placeholder="Search by mobile, name or MR" aria-label="Search calendar appointments" [(ngModel)]="searchText" (ngModelChange)="Filter()">
+            </label>
+            <schedule-calendar [date]="date" [doctors]="calendarDoctors" [appointments]="visible"
+                               (appointmentClick)="appointmentClick.emit($event)" (slotClick)="slotClick.emit($event)" (appointmentMove)="appointmentMove.emit($event)"></schedule-calendar>
+        </ng-container>
+        <div class="detail" [hidden]="!detailOpen"><ng-content></ng-content></div>
+    </div>
+</div>

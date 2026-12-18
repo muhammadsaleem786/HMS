@@ -1,0 +1,748 @@
+// Forms and dialogs of the new design. Global, because a dialog is rendered outside the component that opens it.
+// Everything is inside .hms-form, .hms-dialog, .hms-backdrop or .hms-results, so older screens keep their look.
+@import './tokens';
+
+$form-sm: '(min-width: 640px)';
+$form-md: '(min-width: 768px)';
+$form-lg: '(min-width: 1024px)';
+
+@mixin form-control {
+    display: block;
+    width: 100%;
+    min-width: 0;
+    height: 44px;
+    margin: 0;
+    padding: 4px 12px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $card;
+    box-shadow: $shadow-sm;
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 20px;
+
+    @media #{$form-md} { font-size: 14px; }
+
+    &::placeholder { color: $muted-foreground; opacity: 1; }
+
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 1px $primary, $shadow-sm;
+    }
+}
+
+.hms-form {
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+
+    p, h3, dl, dd { margin: 0; }
+
+    [hidden] { display: none !important; }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        min-width: 0;
+
+        > label {
+            margin: 0;
+            color: $foreground;
+            font-family: $font-sans;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 16px;
+        }
+
+        input, select, textarea { @include form-control; }
+
+        input[type=date] {
+            display: flex;
+
+            &::-webkit-calendar-picker-indicator { margin-left: 16px; }
+        }
+
+        input[readonly] { background: rgba($muted, .4); }
+        input.solid[readonly] { background: $muted; }
+
+        select {
+            padding: 0 12px;
+            box-shadow: none;
+            cursor: pointer;
+
+            &:focus { box-shadow: 0 0 0 2px $primary; }
+        }
+
+        textarea {
+            height: auto;
+            min-height: 96px;
+            padding: 8px 12px;
+            resize: vertical;
+
+            &.short { min-height: 80px; }
+        }
+
+        > small {
+            color: $danger-foreground;
+            font-size: 11px;
+            line-height: 16px;
+        }
+    }
+
+    .star {
+        margin-left: 2px;
+        color: $danger-foreground;
+    }
+
+    .primary-button { @include primary-button; }
+
+    .outline-button, .ghost-button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 36px;
+        margin: 0;
+        padding: 8px 16px;
+        border: 1px solid $border;
+        border-radius: 16px;
+        background: $background;
+        box-shadow: $shadow-sm;
+        color: $foreground;
+        font-family: $font-sans;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 20px;
+        white-space: nowrap;
+        cursor: pointer;
+        transition: color .15s $ease, background-color .15s $ease;
+
+        svg { @include icon(16px); }
+
+        &:hover {
+            background: $accent;
+            color: $accent-foreground;
+            text-decoration: none;
+        }
+
+        &:focus { outline: none; }
+        &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+    }
+
+    .ghost-button {
+        padding: 8px 16px;
+        border: 0;
+        background: transparent;
+        box-shadow: none;
+        font-size: 14px;
+    }
+}
+
+// Patient fields and photo
+
+.patient-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+
+    @media #{$form-lg} { grid-template-columns: minmax(0, 1fr) 300px; }
+
+    .fields {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        align-content: start;
+        gap: 16px;
+
+        @media #{$form-sm} {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+
+            .wide { grid-column: span 2; }
+        }
+    }
+
+    .name-row, .age-row {
+        display: grid;
+        align-items: start;
+        gap: 8px;
+    }
+
+    .name-row { grid-template-columns: 92px minmax(0, 1fr); }
+    .age-row { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.4fr); }
+
+    .or {
+        margin-top: 36px;
+        color: $muted-foreground;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+}
+
+.photo-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    height: 100%;
+    padding: 24px;
+    border: 1px dashed rgba($primary, .3);
+    border-radius: 24px;
+    background: linear-gradient(115deg, $card, $accent);
+    text-align: center;
+
+    .photo-frame {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 112px;
+        height: 112px;
+        overflow: hidden;
+        border-radius: 24px;
+        background: $card;
+        box-shadow: $shadow-card;
+        color: $primary;
+        font-family: $font-display;
+        font-size: 30px;
+        font-weight: 600;
+        line-height: 36px;
+
+        svg { @include icon(36px, 1.4); }
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .photo-title {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    .photo-note {
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+        word-break: break-word;
+    }
+
+    .photo-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .browse {
+        height: 40px;
+        margin: 0;
+    }
+
+    .outline-button {
+        height: 40px;
+        background: $card;
+        font-size: 14px;
+    }
+}
+
+// Dialogs
+
+.hms-backdrop.modal-backdrop {
+    background-color: #000;
+
+    &.show { opacity: .8; }
+}
+
+.hms-dialog.modal {
+    .modal-dialog {
+        max-width: none;
+        min-height: 100%;
+        margin: 0;
+
+        &::before { content: none; }
+
+        @media #{$form-sm} {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 0 16px;
+        }
+
+        @media (min-width: 932px) { padding: 0; }
+    }
+
+    .modal-content {
+        position: relative;
+        height: 100vh;
+        margin: 0;
+        overflow: hidden;
+        border: 0;
+        border-radius: 0;
+        background: $card;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+        color: $foreground;
+        font-family: $font-sans;
+
+        @media #{$form-sm} {
+            height: auto;
+            max-height: 92vh;
+            border-radius: 24px;
+        }
+    }
+
+    // The content is one component, or a head and a form
+    .modal-content > appointment-dialog {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+        min-height: 0;
+        max-height: inherit;
+    }
+
+    .dialog-form {
+        display: flex;
+        flex: 1 1 auto;
+        flex-direction: column;
+        min-height: 0;
+    }
+
+    .dialog-body {
+        min-height: 0;
+        padding: 24px;
+        overflow-y: auto;
+    }
+
+    .patient-fields {
+        @media #{$form-lg} { grid-template-columns: minmax(0, 1fr) 260px; }
+    }
+}
+
+.dialog-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 20px 48px 20px 24px;
+    border-bottom: 1px solid $border;
+    background: linear-gradient(115deg, $card, $accent);
+    -webkit-font-smoothing: antialiased;
+
+    .dialog-icon {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 20px;
+        background: $accent;
+        color: $primary;
+
+        svg { @include icon(24px, 1.5); }
+    }
+
+    h2 {
+        margin: 0;
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.025em;
+        line-height: 28px;
+    }
+
+    p {
+        margin: 4px 0 0;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.dialog-close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $foreground;
+    line-height: 24px;
+    opacity: .7;
+    cursor: pointer;
+
+    svg { @include icon(16px); }
+
+    &:hover { opacity: 1; }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 2px $primary; }
+}
+
+.dialog-tabs {
+    display: flex;
+    flex-shrink: 0;
+    gap: 20px;
+    padding: 0 24px;
+    border-bottom: 1px solid $border;
+    -webkit-font-smoothing: antialiased;
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 16px 0;
+        border: 0;
+        border-bottom: 2px solid transparent;
+        background: transparent;
+        color: $muted-foreground;
+        font-family: $font-sans;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+        cursor: pointer;
+
+        svg { @include icon(16px); }
+
+        &.active {
+            border-color: $primary;
+            color: $primary;
+        }
+
+        &:focus { outline: none; }
+        &:focus-visible { color: $primary; }
+    }
+}
+
+.dialog-foot {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: auto;
+    padding: 16px 24px;
+    border-top: 1px solid $border;
+    background: rgba($background, .5);
+
+    .foot-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .primary-button { box-shadow: $shadow-sm; }
+    .next { padding: 8px 24px; }
+}
+
+// Appointment dialog
+
+.appointment-pane, .billing-pane {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 32px;
+
+    .field { gap: 8px; }
+
+    > section {
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+        min-width: 0;
+    }
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 20px;
+
+        svg {
+            @include icon(16px);
+            color: $primary;
+        }
+
+        &.teal svg { color: $teal-foreground; }
+    }
+
+    .pair {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 16px;
+    }
+}
+
+.appointment-pane {
+    @media #{$form-md} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .with-button {
+        display: flex;
+        gap: 8px;
+
+        input { flex: 1; }
+    }
+
+    .square-button {
+        @include outline-button(44px, 16px);
+        background: $background;
+        color: $primary;
+
+        svg { @include icon(16px); }
+    }
+
+    .patient-chip {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-top: 8px;
+        padding: 12px;
+        border-radius: 20px;
+        background: rgba($accent, .7);
+
+        > div {
+            flex: 1;
+            min-width: 0;
+        }
+
+        > svg {
+            @include icon(16px);
+            margin-right: 0;
+            color: $primary;
+        }
+    }
+
+    .chip-avatar {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 16px;
+        background: $card;
+        color: $primary;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    .chip-name {
+        @include truncate;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    .chip-note {
+        @include truncate;
+        margin-top: 2px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .time-field {
+        position: relative;
+
+        svg {
+            @include icon(14px);
+            position: absolute;
+            top: 15px;
+            left: 92px;
+            pointer-events: none;
+        }
+    }
+}
+
+.billing-pane {
+    gap: 28px;
+
+    @media #{$form-md} { grid-template-columns: 1.1fr 1fr; }
+
+    > section { gap: 16px; }
+
+    .sessions {
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+
+        b { color: $primary; }
+    }
+}
+
+.receipt {
+    align-self: start;
+    min-width: 0;
+    padding: 24px;
+    border: 1px solid rgba($border, .5);
+    border-radius: 24px;
+    background: linear-gradient(115deg, $card, $teal-soft);
+
+    .receipt-icon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        margin-bottom: 20px;
+        border-radius: 20px;
+        background: $teal-soft;
+        color: $teal-foreground;
+
+        svg { @include icon(20px); }
+    }
+
+    .receipt-label {
+        color: $teal-foreground;
+        font-size: 10px;
+        letter-spacing: .18em;
+        line-height: 15px;
+        text-transform: uppercase;
+    }
+
+    h3 {
+        margin-top: 8px;
+        font-size: 20px;
+        line-height: 28px;
+    }
+
+    .receipt-patient {
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    dl {
+        display: grid;
+        gap: 12px;
+        margin: 20px 0;
+        padding: 16px 0;
+        border: solid rgba($border, .6);
+        border-width: 1px 0;
+        font-size: 12px;
+        line-height: 16px;
+
+        > div {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+        }
+    }
+
+    dt {
+        flex-shrink: 0;
+        color: $muted-foreground;
+        font-weight: 400;
+    }
+
+    dd { text-align: right; }
+
+    .receipt-total {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+
+        strong {
+            color: $teal-foreground;
+            font-family: $font-display;
+            font-size: 24px;
+            font-weight: 600;
+            line-height: 32px;
+        }
+    }
+}
+
+// Results of the patient search
+
+.ui-autocomplete.hms-results {
+    max-height: 190px;
+    margin-top: 8px;
+    padding: 4px;
+    overflow-x: hidden;
+    overflow-y: auto;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $background;
+    box-shadow: $shadow-md;
+    font-family: $font-sans;
+
+    .ui-menu-item-wrapper {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin: 0;
+        padding: 8px 12px;
+        border: 0;
+        border-radius: 12px;
+        background: transparent;
+        color: $foreground;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+
+        &.ui-state-active { background: $accent; }
+
+        small {
+            display: block;
+            margin-top: 2px;
+            color: $muted-foreground;
+            font-size: 10px;
+            line-height: 15px;
+        }
+
+        b {
+            color: $primary;
+            font-weight: 400;
+        }
+    }
+}
+
+// Times of the appointment dialog; the list is added to the page after the dialog
+.hms-dialog ~ .ui-timepicker-wrapper {
+    z-index: 10000;
+    margin-top: 4px;
+    padding: 4px;
+    border-color: $border;
+    border-radius: 16px;
+    background: $background;
+    box-shadow: $shadow-md;
+
+    li {
+        padding: 6px 12px;
+        border-radius: 12px;
+        color: $foreground;
+        font-family: $font-sans;
+        font-size: 14px;
+        line-height: 20px;
+
+        &:hover, &.ui-timepicker-selected, .ui-timepicker-list:hover &.ui-timepicker-selected {
+            background: $accent;
+            color: $accent-foreground;
+        }
+
+        &.ui-timepicker-disabled, &.ui-timepicker-disabled:hover {
+            background: transparent;
+            color: $muted-foreground;
+            opacity: .5;
+        }
+    }
+}

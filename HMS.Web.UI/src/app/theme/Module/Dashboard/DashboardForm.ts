@@ -9,12 +9,12 @@ import { AsidebarService } from '../../../CommonService/AsidebarService';
 import { CommonService } from '../../../CommonService/CommonService';
 import { EncryptionService } from '../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../CommonService/CommonToastrService';
-import { DashboardModel, DashboardSummaryDto } from './DashboardModel'
+import { DashboardModel, DashboardSummaryDto, FollowUpDto } from './DashboardModel'
 import { Router } from '@angular/router';
 import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
 import { ValidationVariables } from '../../../AngularConfig/global';
 import { IMyDateModel } from 'mydatepicker';
-import { ECharts } from 'echarts';
+import { SelectMenuOption } from './components/select-menu.component';
 import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo, InvoiceCompanyInfo, emr_notes_favorite } from '../../Module/setup/Appointment/AppointmentModel';
 import { AppointmentService } from '../setup/Appointment/AppointmentService';
 import { BillingService } from '../setup/Billing/BillingService';
@@ -22,10 +22,12 @@ declare const require: any;
 import { DatePipe } from '@angular/common';
 import { debug } from 'util';
 import { concat } from 'rxjs';
+import { DIALOG_OPTIONS, StylePatientResults } from '../../components/dialog';
 declare var $: any;
 @Component({
     selector: 'DashboardForm',
     templateUrl: './DashboardForm.html',
+    styleUrls: ['./DashboardForm.scss'],
     moduleId: module.id,
     providers: [DashboardService, AppointmentService, DatePipe, BillingService]
 })
@@ -43,21 +45,28 @@ export class DashboardForm implements OnInit {
     public ReminderList: any[] = [];
     public Form2: FormGroup;
     public ScreenRights: any;
-    public ColorArr = ['#b0d3fb', '#fdd4af', '#ace4da', '#e49aa3', '#ccc', '#daa8ff'];
-    public PieColorArr = ['#5e54d0', '#D4D7DC'];
-    public options: any;
-    public IsCustomDate: boolean = false;    
-    public TodayDate: any;
+    public IsCustomDate: boolean = false;
+    public readonly iconUrl = 'assets/app/media/img/icons.svg#';
+    public UserName: string;
+    public Period: string = '0';
+    public readonly PeriodOptions: SelectMenuOption[] = [
+        { value: '0', label: 'Today' },
+        { value: '1', label: 'Yesterday' },
+        { value: '2', label: 'Last 15 Days' },
+        { value: '3', label: 'This Month' },
+        { value: '4', label: 'Custom Date' }
+    ];
+    public FollowUpType: string = '0';
+    public readonly FollowUpOptions: SelectMenuOption[] = [
+        { value: '0', label: 'All' },
+        { value: '1', label: 'Scheduled' },
+        { value: '2', label: 'Un-Scheduled' }
+    ];
     public submitted: boolean;
-    appointmentOption: any;
     public Step: number = 30;
-    incomeANDexpense: any;
     public DoctorList: any[] = [];
     public StatusList: any[] = [];
     public TokenList: any[] = [];
-    public IncomeList = [];
-    public ExpenseList = [];
-    public MonthList = [];
     public ServiceType: any;
     public ClickValue: string;
     public CompanyObj: any;
@@ -86,7 +95,9 @@ export class DashboardForm implements OnInit {
                         this.AppointmentModel.ReminderId = m.ResultSet.reminderlist[0].ID;
                     this.CalAmount();
                 }
-                this.modalService.open(longContent, { size: 'lg' });
+                this.AppointmentModel.StatusId = this.AppointmentModel.StatusId || 25;
+                this.submitted = false;
+                this.modalService.open(longContent, DIALOG_OPTIONS);
                 this.loader.HideLoader();
             }
         });
@@ -97,16 +108,12 @@ export class DashboardForm implements OnInit {
         this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
         this.PayrollRegion = this._CommonService.getPayrollRegion();
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
-       }
+        this.Currency = this._CommonService.getCurrency() || GlobalVariable.Currency;
+        const user = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('currentUser')));
+        this.UserName = user.Name;
+    }
     ngOnInit() {
         var date = new Date();
-        var currentdateday = this.datePipe.transform(date, 'dd');
-        const months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
-        let days = parseInt(currentdateday);
-        if (days <= 9)
-            this.TodayDate = "0" + '' + (days) + ' ' + months[date.getMonth()];
-        else
-            this.TodayDate = days + ' ' + months[date.getMonth()];
         var todate = this._CommonService.GetFormatDate(date);
         this.model.FormDate = new Date(todate);
         this.model.ToDate = new Date(todate);
@@ -137,124 +144,37 @@ export class DashboardForm implements OnInit {
         });        
     }
     RefreshDashboard(): void {
-        var date = new Date();
-        var todate = this._CommonService.GetFormatDate(date);
-        this.model.FormDate = new Date(todate);
-        this.model.ToDate = new Date(todate);
-        this.Refresh(this.model.ToDate, this.model.ToDate);
+        this.onChange(this.Period);
     }
-   
+
     Refresh(fDate: any, ToDate: any) {
         this.loader.ShowLoader();
         fDate = this._CommonService.GetFormatDate(fDate);
         ToDate = this._CommonService.GetFormatDate(ToDate);
         this._DashboardService
             .DataLoad(fDate, ToDate).then(m => {
-                this.IncomeList = [];
-                this.ExpenseList = [];
-                this.MonthList = [];
-                this.dashboardSummary = m.ResultSet.dto;
-                this.dashboardSummary.IncomeAndExpense.forEach((item, index) => {
-                    this.IncomeList.push(item.Income);
-                    this.ExpenseList.push(item.ExAmount);
-                    this.MonthList.push(item.MonthName);
-                });   
-                this.loadPiChart();
-                this.LoadIncomeChart();
+                this.dashboardSummary = Object.assign(new DashboardSummaryDto(), m.ResultSet.dto);
                 this.loader.HideLoader();
             });
     }
-    loadPiChart() {
-        const chartData = [
-            { value: this.dashboardSummary.Male || 0, name: 'Male' },
-            { value: this.dashboardSummary.Female || 0, name: 'Female' },
-            { value: this.dashboardSummary.Child || 0, name: 'Child' },
-            { value: this.dashboardSummary.Other || 0, name: 'Others' }
-        ];
 
-        this.options = {
-            tooltip: { trigger: 'item' },
-            legend: {
-                top: '5%',
-                left: 'center'
-            },
-            series: [{
-                name: 'Population',
-                type: 'pie',
-                radius: ['40%', '70%'],
-                avoidLabelOverlap: false,
-                itemStyle: {
-                    borderRadius: 10,
-                    borderColor: '#fff',
-                    borderWidth: 2
-                },
-                label: {
-                    show: false,
-                    position: 'center'
-                },
-                emphasis: {
-                    label: {
-                        show: true,
-                        fontSize: 20,
-                        fontWeight: 'bold'
-                    }
-                },
-                labelLine: { show: false },
-                data: chartData
-            }]
-        };
+    get TotalEarning(): number {
+        const s = this.dashboardSummary;
+        return s.PaymentCollection + s.IPDIncome + s.PharmacyIncome + s.PathologyIncome + s.GeneralIncome;
     }
-    LoadIncomeChart() {
-        var monthList = this.MonthList || [];
-        var incomeList = this.IncomeList || [];
-        var expenseList = this.ExpenseList || [];
 
-        var commonBarStyle = {
-            barWidth: '10',
-            itemStyle: {
-                barBorderRadius: 5,
-                shadowColor: '#efefef',
-                shadowBlur: 3
-            }
-        };
-
-        this.incomeANDexpense = {
-            tooltip: {
-                trigger: 'axis',
-                axisPointer: {
-                    type: 'cross',
-                    crossStyle: { color: '#999' }
-                }
-            },
-            legend: {
-                data: ['Income', 'Expense']
-            },
-            color: ['#0d3b5a', '#83d0cf'], // trimmed to only 2 colors
-            xAxis: [{
-                type: 'category',
-                data: monthList,
-                axisPointer: { type: 'shadow' }
-            }],
-            yAxis: [{
-                type: 'value',
-                nameLocation: 'middle',
-                nameTextStyle: { padding: [0, 0, 20] }
-            }],
-            series: [
-                Object.assign({
-                    name: 'Income',
-                    type: 'bar',
-                    data: incomeList
-                }, commonBarStyle),
-                Object.assign({
-                    name: 'Expense',
-                    type: 'bar',
-                    data: expenseList
-                }, commonBarStyle)
-            ]
-        };
+    get TotalExpense(): number {
+        const s = this.dashboardSummary;
+        return s.Expenses + s.ProExpenses + s.PurPayment;
     }
+
+    get FollowUps(): FollowUpDto[] {
+        const all = this.dashboardSummary.TodaysFollowUps;
+        return this.FollowUpType === '0' ? all : all.filter(f => f.IsCreateAppointment === (this.FollowUpType === '1'));
+    }
+
     onChange(Val: any) {
+        this.Period = Val;
         var date = new Date();
         if (Val == "0") {
             this.IsCustomDate = false;
@@ -285,26 +205,11 @@ export class DashboardForm implements OnInit {
             var lastDay = new Date(date3.getFullYear(), date3.getMonth() + 1, 0);
             this.Refresh(firstDay, lastDay);
         }
-        if (Val == "4")
+        if (Val == "4") {
             this.IsCustomDate = true;
+            this.onDateChanged();
+        }
 
-    }
-    onChangeType(Val: any) {
-        this.loader.ShowLoader();
-        var fDate = this._CommonService.GetFormatDate(this.model.FormDate);
-        var ToDate = this._CommonService.GetFormatDate(this.model.ToDate);
-        this._DashboardService
-            .DataLoad(fDate, ToDate).then(m => {
-                this.dashboardSummary = new DashboardSummaryDto();
-                this.dashboardSummary = m.ResultSet.dto;                
-                if (Val == 1) {
-                    this.dashboardSummary.TodaysFollowUps = m.ResultSet.dto.TodaysFollowUps.filter(a => a.IsCreateAppointment == 1);
-                }
-                if (Val == 2) {
-                    this.dashboardSummary.TodaysFollowUps = m.ResultSet.dto.TodaysFollowUps.filter(a => a.IsCreateAppointment == 0);
-                }
-                this.loader.HideLoader();
-            });
     }
     onDateChanged() {
         this.loader.ShowLoader();
@@ -349,8 +254,10 @@ export class DashboardForm implements OnInit {
                 this.AppointmentModel.PatientId = ui.item.value;
                 this.AppointmentModel.CNIC = ui.item.CNIC;
                 this.AppointmentModel.Mobile = ui.item.Phone;
+                this.AppointmentModel.MrNo = ui.item.MRNO;
             }
         });
+        StylePatientResults('#PatientSearchByName');
     }
     CalAmount() {
         if (this.AppointmentModel.Discount == undefined || this.AppointmentModel.Discount == null)
@@ -368,13 +275,6 @@ export class DashboardForm implements OnInit {
         if (this.AppointmentModel.Price == undefined || this.AppointmentModel.Price == null)
             this.AppointmentModel.Price = 0;
         this.AppointmentModel.OutstandingBalance = this.AppointmentModel.Price - this.AppointmentModel.Discount - this.AppointmentModel.PaidAmount;
-    }
-    onPatientNameEvent(event: any) {
-    }
-    onTabChange(event: any) {
-        if (event.nextId === 'tab-selectbyid2') {
-            this.LoadService();
-        }
     }
     AppointmentSaveOrUpdate(isValid: boolean): void {
         let CurrentDate = this._CommonService.GetFormatDate(new Date());
@@ -440,14 +340,13 @@ export class DashboardForm implements OnInit {
         $('#basicExample').timepicker('remove');
     }
     Convert12TO24(time12h: any) {
-        const [time, modifier] = time12h.split(' ');
-
-        let [hours, minutes] = time.split(':');
-        if (modifier === 'pm') {
-            hours = parseInt(hours, 10) + 12;
-        }
-
-        return hours + ':' + minutes + ':00';
+        const parts = /^(\d+):(\d+)\s*(am|pm)?/i.exec(time12h || '');
+        if (!parts) return time12h;
+        let hours = Number(parts[1]);
+        const modifier = (parts[3] || '').toLowerCase();
+        if (modifier === 'pm' && hours < 12) hours += 12;
+        if (modifier === 'am' && hours === 12) hours = 0;
+        return hours + ':' + parts[2] + ':00';
     }
     SelectTime() {
         if (this.AppointmentModel.DoctorId != null && this.AppointmentModel.DoctorId != undefined) {

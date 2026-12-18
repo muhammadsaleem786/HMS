@@ -625,12 +625,26 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 objResult = _service.Pagination(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, IgnorePaging);
+                if (!IgnorePaging)
+                    objResult.OtherDataModel = BillFigures(CompanyID);
             }
             catch (Exception ex)
             {
                 Logger.Trace.Error(ex);
             }
             return objResult;
+        }
+        // Figures shown at the top of the Billing page.
+        private object BillFigures(decimal CompanyID)
+        {
+            var bills = _service.Queryable().Where(b => b.CompanyId == CompanyID);
+            return new
+            {
+                TotalBilled = bills.Sum(b => (decimal?)(b.Price - b.Discount)) ?? 0,
+                NetCollected = bills.Sum(b => (decimal?)b.PaidAmount) ?? 0,
+                Outstanding = bills.Sum(b => (decimal?)b.OutstandingBalance) ?? 0,
+                Refunds = bills.Sum(b => b.RefundAmount) ?? 0
+            };
         }
         [HttpGet]
         [ActionName("BillingPagination")]

@@ -1,0 +1,421 @@
+// Vital, Appointments, Billing and Documents tabs of the patient summary, and their dialogs
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$xl: '(min-width: 1280px)';
+
+p, h3, ul {
+    margin: 0;
+    padding: 0;
+}
+
+.tab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    &.close-rows { gap: 12px; }
+}
+
+.pill { @include pill; }
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    &.end { justify-content: flex-end; }
+}
+
+.add-button { @include primary-button; }
+
+.search-box {
+    @include search-field;
+    width: 100%;
+    max-width: 320px;
+}
+
+// Figures
+
+.tiles {
+    display: grid;
+    gap: 12px;
+
+    &.vital-tiles {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        @media #{$sm} { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+        @media #{$xl} { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+        > div { padding: 12px; }
+
+        .label {
+            font-size: 11px;
+            line-height: 16.5px;
+        }
+    }
+
+    &.bill-tiles {
+        @media #{$sm} { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    }
+
+    > div {
+        padding: 16px;
+        border: 1px solid rgba($border, .4);
+        border-radius: 20px;
+        box-shadow: $shadow-card;
+    }
+
+    .label {
+        @include truncate;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .value {
+        margin-top: 4px;
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        line-height: 28px;
+
+        small {
+            color: $muted-foreground;
+            font-family: $font-sans;
+            font-size: 12px;
+            font-weight: 400;
+            line-height: 16px;
+        }
+    }
+
+    @each $name, $colors in $tones {
+        .tone-#{$name} { background: linear-gradient(115deg, $card, nth($colors, 1)); }
+    }
+}
+
+// Tables
+
+.table-box {
+    overflow-x: auto;
+
+    &.framed {
+        border: 1px solid rgba($border, .6);
+        border-radius: 20px;
+        background: $card;
+
+        thead { background: rgba($muted, .4); }
+    }
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+
+    &.vital-table {
+        min-width: 460px;
+
+        td { height: 56px; }
+    }
+
+    &.appointment-table { min-width: 760px; }
+    &.bill-table { min-width: 860px; }
+    &.document-table { min-width: 640px; }
+
+    thead { border-bottom: 1px solid rgba($border, .6); }
+
+    th {
+        padding: 10px 12px;
+        border: 0;
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 16.5px;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    td {
+        padding: 12px;
+        border: 0;
+        font-size: 14px;
+        line-height: 20px;
+        vertical-align: middle;
+    }
+
+    tbody tr + tr { border-top: 1px solid rgba($border, .5); }
+
+    .name { font-weight: 500; }
+    .digits { font-variant-numeric: tabular-nums; }
+    .nowrap { white-space: nowrap; }
+
+    .row-actions {
+        padding-top: 0;
+        padding-bottom: 0;
+        text-align: right;
+        white-space: nowrap;
+    }
+
+    .empty {
+        padding: 32px 12px;
+        color: $muted-foreground;
+        text-align: center;
+    }
+
+    .clickable {
+        cursor: pointer;
+
+        &:hover {
+            background: rgba($muted, .4);
+
+            .name {
+                color: $primary;
+                text-decoration: underline;
+            }
+        }
+    }
+
+    td small {
+        display: block;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.square-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: $primary;
+    cursor: pointer;
+    transition: background-color .15s $ease;
+
+    svg { @include icon(16px); }
+
+    &:hover { background: $accent; }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+
+    &.danger {
+        color: $danger-foreground;
+
+        &:hover { background: $danger-soft; }
+    }
+}
+
+// Vital
+
+.vital-form {
+    display: grid;
+    align-items: end;
+    gap: 12px;
+    padding: 16px;
+    border: 1px solid rgba($border, .6);
+    border-radius: 20px;
+    background: $card;
+
+    @media #{$sm} { grid-template-columns: 150px minmax(0, 1fr) minmax(0, 1fr) auto; }
+
+    .primary-button { height: 44px; }
+
+    .measures {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.filter-note {
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+
+    button {
+        padding: 0 4px;
+        border: 0;
+        background: transparent;
+        color: $primary;
+        font-weight: 500;
+        cursor: pointer;
+    }
+}
+
+// Appointments
+
+.fold {
+    overflow: hidden;
+    border: 1px solid rgba($border, .6);
+    border-radius: 20px;
+    background: $card;
+}
+
+.fold-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 16px;
+    border: 0;
+    background: transparent;
+    color: $foreground;
+    font-family: $font-display;
+    font-size: 14px;
+    font-weight: 600;
+    letter-spacing: -.01em;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+
+    &:hover { background: rgba($muted, .4); }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: inset 0 0 0 1px $primary; }
+
+    .fold-title { flex: 1; }
+
+    > svg {
+        @include icon(16px);
+        color: $muted-foreground;
+        transition: transform .15s $ease;
+    }
+
+    &[aria-expanded=true] > svg { transform: rotate(180deg); }
+}
+
+.fold-icon, .count {
+    background: $accent;
+    color: $accent-foreground;
+
+    &.teal {
+        background: $teal-soft;
+        color: $teal-foreground;
+    }
+}
+
+.fold-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 20px;
+
+    svg { @include icon(20px, 1.6); }
+}
+
+.count {
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16.5px;
+}
+
+.fold-body {
+    padding: 16px;
+    border-top: 1px solid rgba($border, .6);
+
+    .search-box { margin-bottom: 12px; }
+    list-pager { margin-top: 12px; }
+}
+
+// Documents
+
+// Dialogs
+
+.dialog-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    @media #{$sm} {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        .wide { grid-column: span 2; }
+    }
+}
+
+.dialog-stack {
+    display: grid;
+    gap: 16px;
+}
+
+// The file of a document: a dashed box to pick it in
+.upload-box {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+    padding: 24px 16px;
+    border: 1px dashed rgba($primary, .3);
+    border-radius: 24px;
+    background: linear-gradient(115deg, $card, $accent);
+    text-align: center;
+
+    img {
+        max-width: 100%;
+        max-height: 120px;
+        border-radius: 16px;
+        object-fit: contain;
+    }
+
+    label {
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        margin: 0;
+        cursor: pointer;
+
+        &:hover b { color: $primary; }
+        &:focus-within { outline: 2px solid $primary; outline-offset: 4px; border-radius: 16px; }
+    }
+
+    span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 48px;
+        height: 48px;
+        border-radius: 20px;
+        background: $card;
+        box-shadow: $shadow-card;
+        color: $primary;
+
+        svg { @include icon(24px, 1.6); }
+    }
+
+    b {
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+
+    small {
+        @include truncate;
+        max-width: 100%;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .remove {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $danger-foreground;
+        font-family: $font-sans;
+        font-size: 12px;
+        cursor: pointer;
+
+        &:hover { text-decoration: underline; }
+    }
+}

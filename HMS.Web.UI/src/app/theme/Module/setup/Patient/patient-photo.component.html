@@ -1,0 +1,18 @@
+<div class="photo-panel">
+    <span class="photo-frame">
+        <img *ngIf="url" [src]="url" alt="Patient photo">
+        <ng-container *ngIf="!url && initials">{{initials}}</ng-container>
+        <svg *ngIf="!url && !initials" aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#image-plus"></use></svg>
+    </span>
+    <div>
+        <p class="photo-title">Patient photo</p>
+        <p class="photo-note">{{fileName || (url ? 'Photo on file' : 'No file chosen')}} · JPG or PNG</p>
+    </div>
+    <div class="photo-buttons">
+        <label class="primary-button browse">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#image-plus"></use></svg>Browse file to upload
+            <input type="file" accept=".jpg,.png" class="sr-only" #file (change)="OnFile(file)">
+        </label>
+        <button type="button" class="outline-button" *ngIf="url" (click)="Remove()">Remove</button>
+    </div>
+</div>

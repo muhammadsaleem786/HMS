@@ -1,0 +1,50 @@
+<section class="calendar" aria-label="Daily appointment calendar">
+    <div class="calendar-head">
+        <div class="calendar-title"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-days"></use></svg>Daily schedule</div>
+        <span>30-minute slots</span>
+    </div>
+    <div class="scroller" #scroller>
+        <div [style.min-width.px]="minWidth">
+            <div class="doctors" [style.grid-template-columns]="gridColumns">
+                <div class="time-title">Time</div>
+                <div class="doctor" *ngFor="let column of columns; trackBy: TrackById">
+                    <span class="avatar tone-{{column.tone}}">{{column.initials}}</span>
+                    <div>
+                        <p class="doctor-name">{{column.doctor.Name}}</p>
+                        <p class="doctor-title">{{column.doctor.Designation}}</p>
+                    </div>
+                </div>
+                <div class="doctor" *ngIf="!columns.length"><p class="doctor-title">No doctor selected. Choose one in the doctor list.</p></div>
+            </div>
+            <div class="grid" [style.grid-template-columns]="gridColumns">
+                <div>
+                    <div class="time" *ngFor="let slot of slots">{{slot.label}}</div>
+                </div>
+                <div class="column" *ngFor="let column of columns; trackBy: TrackById" (dragover)="OnDragOver($event)" (drop)="OnDrop($event, column.doctor)">
+                    <button type="button" class="slot" *ngFor="let slot of slots" [attr.aria-label]="'Add appointment at ' + slot.time + ' with ' + column.doctor.Name" (click)="OnSlotClick($event, slot.minutes, column.doctor)">
+                        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>
+                    </button>
+                    <button type="button" class="event tone-{{event.appointment.Tone}}" draggable="true" *ngFor="let event of column.events; trackBy: TrackById"
+                            [style.top.px]="event.top" [style.left.%]="event.left" [style.width]="event.width"
+                            [title]="event.appointment.Summary" [attr.aria-label]="'Open appointment for ' + event.appointment.PatientName + ' at ' + event.appointment.TimeLabel"
+                            (dragstart)="OnDragStart($event, event.appointment)" (click)="appointmentClick.emit(event.appointment)">
+                        <span class="event-line">
+                            <span class="event-name">{{event.appointment.PatientName}}</span>
+                            <span class="event-status">{{event.appointment.StatusName}}</span>
+                        </span>
+                        <span class="event-note">{{event.appointment.TimeLabel}}<ng-container *ngIf="event.appointment.PatientProblem || event.appointment.ServiceName"> · {{event.appointment.PatientProblem || event.appointment.ServiceName}}</ng-container></span>
+                    </button>
+                </div>
+                <div class="now" *ngIf="nowTop !== null" [style.top.px]="nowTop" aria-label="Current time"><span></span></div>
+            </div>
+        </div>
+    </div>
+</section>
+<div class="legend">
+    <span>Click an appointment for details, or an empty slot to book.</span>
+    <span class="legend-items">
+        <span><i class="scheduled"></i>Scheduled</span>
+        <span><i class="arrival"></i>Arrival</span>
+        <span><i class="missed"></i>Missed</span>
+    </span>
+</div>

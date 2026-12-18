@@ -1,10 +1,8 @@
-import { Component, OnInit, HostListener } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
-import { Login } from '../../model/Login.model';
-import { Router, ActivatedRouteSnapshot } from '@angular/router';
+import { Router } from '@angular/router';
 import { AuthenticationService } from '../../../CommonService/AuthenticationService';
 import { AccountService } from '../account.service';
-//import { AuthService, FacebookLoginProvider, GoogleLoginProvider } from 'angular5-social-login';
 import { ValidationVariables } from '../../../AngularConfig/global';
 import { User } from '../../model/User.model';
 import { LoaderService } from '../../../CommonService/LoaderService';
@@ -14,65 +12,44 @@ import { EncryptionService } from '../../../CommonService/encryption.service';
 @Component({
     selector: 'app-login',
     templateUrl: './login.component.html',
-    styleUrls: ['./login.component.css'],
+    styleUrls: ['./login.component.scss'],
     providers: [AuthenticationService]
 })
 
 export class LoginComponent implements OnInit {
-    @HostListener("window:keydown.Ctrl.s", ["$event"])
     public model = new User();
-    public item: string;
-    Socialmodel: any = {};
     public Form1: FormGroup;
-    public Form2: FormGroup;
-    public submitted: boolean;
-    public AmountDue: number;
-    public DueDate: string;
-    public IsSiginSocialShow: boolean = false;
-    AccountType: string;
-    public PayrollRegion: string;
-    public Keywords: any[] = [];
-    public IsPasswordShow: boolean = true;
-    public IsEmailShow: boolean = false;
+    public submitted: boolean = false;
+    public IsLoading: boolean = false;
+    public IsPasswordVisible: boolean = false;
+    public RememberMe: boolean = false;
     public Rights: number[] = [];
-    public ShowEmail: string;
-    public LoaderClass: string;
-    onKeyDownAltM(e) {
-        e.preventDefault();
-        console.log(e);
-        console.log("ALT + M");
-    }
+    public readonly contacts = [
+        { icon: 'phone', label: 'Call us', value: '+92 313 7575009', href: 'tel:+923137575009' },
+        { icon: 'message-circle', label: 'WhatsApp', value: '+92 313 7575009', href: 'https://wa.me/923137575009' },
+        { icon: 'mail', label: 'Email', value: 'info@easyhms.com', href: 'mailto:info@easyhms.com' }
+    ];
     constructor(public _fb: FormBuilder, public _router: Router,
         public _authService: AuthenticationService, public accountService: AccountService,
         public loader: LoaderService, private encrypt: EncryptionService
         , public _commonService: CommonService,
         public toastr: CommonToastrService) {
         this.accountService.IsPayrollRegion();
-        this.PayrollRegion = this._commonService.getPayrollRegion();
-
     }
     ngOnInit() {
-        this.resetForm();
         this.Form1 = this._fb.group({
             Pwd: ['', [Validators.required, <any>Validators.minLength(6),]],
             Email: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.EmailPattern)]],
         });
-        this.Form2 = this._fb.group({
-            Name: ['', [Validators.pattern(ValidationVariables.AlphabetPattern), Validators.required]],
-            Email: ['', [<any>Validators.required, Validators.pattern(ValidationVariables.EmailPattern)]],
-            PhoneNo: ['', [Validators.pattern(ValidationVariables.NumberPattern), <any>Validators.required, <any>Validators.minLength(10), <any>Validators.maxLength(20)]],
-        });
         this.model.Email = localStorage.getItem('email');
-    }
-    resetForm() {
-        this.IsPasswordShow = true;
-        this.IsEmailShow = false;
+        this.RememberMe = !!this.model.Email;
     }
     async login(isValid: boolean): Promise<void> {
-        if (!isValid) return;
-        
+        this.submitted = true;
+        if (!isValid || this.IsLoading) return;
+
         this.submitted = false;
-        this.LoaderClass = "changeloadbtn";
+        this.IsLoading = true;
         this.loader.ShowLoader();
 
         try {
@@ -83,6 +60,12 @@ export class LoginComponent implements OnInit {
                 this.toastr.Error('Error', result.ErrorMessage);
                 this.loader.HideLoader();
                 return;
+            }
+
+            if (this.RememberMe) {
+                localStorage.setItem('email', this.model.Email);
+            } else {
+                localStorage.removeItem('email');
             }
 
             const user = result.ResultSet.User;
@@ -111,8 +94,9 @@ export class LoginComponent implements OnInit {
         } catch (error) {
             console.error(error);
             this.toastr.Error('Error', 'Something went wrong');
-        } finally {            
-            this.LoaderClass = "";
+            this.loader.HideLoader();
+        } finally {
+            this.IsLoading = false;
         }
     }
     private navigateByRights(): void {
@@ -149,71 +133,5 @@ export class LoginComponent implements OnInit {
         ];
 
         keysToRemove.forEach(k => localStorage.removeItem(k));
-    }
-    SaveOrUpdate(isValid: boolean): void {
-        this.submitted = true; // set form submit to true
-        if (isValid) {
-            this.submitted = false;
-            this.model.AccountType = this.AccountType;
-            this.loader.ShowLoader();
-            this.accountService.SaveOrUpdate(this.model).then(m => {
-                var result = JSON.parse(m._body);
-                if (result.IsSuccess) {
-                    //alert(result.Message);
-                    this.IsSiginSocialShow = false;
-                }
-                else
-                    this.toastr.Error('Error', result.ErrorMessage);
-
-                this.loader.HideLoader();
-            });
-        }
-    }
-    public socialSignIn(socialPlatform: string) {
-        this.toastr.Info("Coming Soon", "This page is under construction...");
-        //    let socialPlatformProvider;
-        //    if (socialPlatform == "facebook")
-        //        socialPlatformProvider = FacebookLoginProvider.PROVIDER_ID;
-        //    else if (socialPlatform == "google")
-        //        socialPlatformProvider = GoogleLoginProvider.PROVIDER_ID;
-        //    this.socialAuthService.signIn(socialPlatformProvider).then(
-        //        (userData) => {
-        //            if (socialPlatform == "facebook")
-        //                this.AccountType = "F";
-        //            else if (socialPlatform == "google")
-        //                this.AccountType = "G";
-        //            else
-        //                this.AccountType = "A";
-        //            this.Socialmodel = {
-        //                Name: userData.name,
-        //                Email: userData.email,
-        //                AccountType: this.AccountType,
-        //            }
-        //            this.loader.ShowLoader();
-        //            this.IsSiginSocialShow = false;
-        //            this.accountService.Login(this.Socialmodel).then(
-        //                data => {
-        //                    var result = JSON.parse(data._body);
-        //                    if (result.IsSuccess) {
-        //                        if (result.Message == 'CreLocalAcc') {
-        //                            this.model.Email = this.Socialmodel.Email;
-        //                            this.model.Name = this.Socialmodel.Name;
-        //                            this.IsSiginSocialShow = true;
-        //                            localStorage.setItem('Acctype', this.AccountType);
-        //                        } else {
-        //                            if (result.Message)
-        //                                this._router.navigate(['/confirmemail']);
-        //                            else
-        //                                this._router.navigate(['/company']);
-        //                        }
-        //                    }
-        //                    this.loader.HideLoader();
-        //                },
-        //                error => {
-        //                    this.loader.HideLoader();
-        //                    //this.toastr.Error('Error', error);
-        //                });
-        //        }
-        //    );
     }
 }

@@ -1,0 +1,337 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+
+.billing {
+    min-height: 100vh;
+    background: $background;
+}
+
+.page-body { @include page-body; }
+
+p { margin: 0; }
+
+.new-button { @include primary-button; }
+
+.panel {
+    overflow: hidden;
+    border: 1px solid rgba($border, .5);
+    border-radius: 24px;
+    background: $card;
+    box-shadow: $shadow-card;
+}
+
+.panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px;
+    border-bottom: 1px solid rgba($border, .6);
+
+    @media #{$sm} {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+.panel-title {
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        font-family: $font-sans;
+        font-size: 16px;
+        font-weight: 600;
+        line-height: 24px;
+    }
+
+    p {
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.count {
+    padding: 0 8px;
+    border-radius: 999px;
+    background: $accent;
+    color: $primary;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 20px;
+}
+
+.search-box {
+    @include search-field;
+    width: 100%;
+
+    @media #{$sm} { max-width: 320px; }
+}
+
+// Table: wide, so it scrolls sideways with the actions kept on the right
+
+.table-scroll { overflow-x: auto; }
+
+.bill-table {
+    width: 100%;
+    min-width: 1280px;
+    border-collapse: collapse;
+
+    thead { border-bottom: 1px solid rgba($border, .6); }
+
+    th {
+        padding: 12px;
+        border: 0;
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 16.5px;
+        text-align: left;
+        text-transform: uppercase;
+    }
+
+    td {
+        padding: 12px;
+        border: 0;
+        font-size: 14px;
+        line-height: 20px;
+        vertical-align: middle;
+    }
+
+    th:first-child, td:first-child { padding-left: 20px; }
+
+    .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .action {
+        position: sticky;
+        right: 0;
+        padding-right: 20px;
+        background: $card;
+        box-shadow: -1px 0 0 rgba($border, .6);
+    }
+
+    tbody tr {
+        cursor: pointer;
+        transition: background-color .15s $ease;
+
+        &:not(:last-child) { border-bottom: 1px solid rgba($border, .5); }
+
+        &:hover {
+            background: rgba($muted, .4);
+
+            .action { background: mix($muted, $card, 40%); }
+
+            .name {
+                color: $primary;
+                text-decoration: underline;
+            }
+        }
+    }
+
+    .remarks {
+        max-width: 180px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .doctor {
+        max-width: 140px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .owed {
+        color: $danger-foreground;
+        font-weight: 600;
+    }
+
+    .empty {
+        padding: 48px 20px;
+        color: $muted-foreground;
+        text-align: center;
+    }
+}
+
+.nowrap { white-space: nowrap; }
+.digits { font-variant-numeric: tabular-nums; }
+.none { color: rgba($muted-foreground, .6); }
+
+.bill-no {
+    display: inline-flex;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: $accent;
+    color: $accent-foreground;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    font-variant-numeric: tabular-nums;
+}
+
+.person {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    min-width: 180px;
+}
+
+.person-text {
+    display: grid;
+    justify-items: start;
+    gap: 4px;
+}
+
+.avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: $accent;
+    color: $accent-foreground;
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.name {
+    color: $primary;
+    font-weight: 500;
+    cursor: pointer;
+}
+
+.status {
+    padding: 1px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 500;
+    line-height: 16px;
+
+    &.paid {
+        background: $success-soft;
+        color: $success-foreground;
+    }
+
+    &.partial {
+        background: $warning-soft;
+        color: $warning-foreground;
+    }
+
+    &.unpaid {
+        background: $danger-soft;
+        color: $danger-foreground;
+    }
+}
+
+.paid {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    span { min-width: 48px; }
+}
+
+.mini {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: $primary;
+    cursor: pointer;
+
+    svg { @include icon(14px, 2.2); }
+
+    &:hover { background: $accent; }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.print-button {
+    @include outline-button(32px, 12px);
+    color: $primary;
+
+    &:hover { color: $primary; }
+}
+
+.more-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: $foreground;
+    cursor: pointer;
+
+    &::after { display: none; }
+    svg { @include icon(16px); }
+
+    &:hover { background: $muted; }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+}
+
+.panel-foot {
+    padding: 12px 16px;
+    border-top: 1px solid rgba($border, .6);
+
+    @media #{$sm} {
+        padding-right: 20px;
+        padding-left: 20px;
+    }
+}
+
+// The row menu is attached to the page body, so its style is global.
+::ng-deep .dropdown-menu.bill-menu {
+    min-width: 176px;
+    padding: 4px;
+    border: 1px solid rgba($border, .8);
+    border-radius: 12px;
+    box-shadow: $shadow-md;
+    font-family: $font-sans;
+
+    .dropdown-item {
+        padding: 7px 10px;
+        border-radius: 8px;
+        color: $foreground;
+        font-size: 14px;
+        line-height: 20px;
+        cursor: pointer;
+
+        &:hover, &:focus {
+            background: $accent;
+            color: $accent-foreground;
+        }
+    }
+
+    .dropdown-divider {
+        margin: 4px 0;
+        border-color: rgba($border, .7);
+    }
+}

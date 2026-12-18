@@ -393,7 +393,7 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
                 objResponse.Message = MessageStatement.Delete;
 
                 int VitId = Convert.ToInt32(VitalId);
-                var vitalObj = _service.Queryable().Where(a => a.CompanyID == CompanyID && a.VitalId == VitId).Select(z => new
+                var vitalObj = _service.Queryable().Where(a => a.CompanyID == CompanyID && a.PatientId == model.PatientId && a.VitalId == VitId).Select(z => new
                 {
                     z.ID,
                     z.Date,

@@ -25,6 +25,7 @@ import swal from 'sweetalert';
 import { data } from 'jquery';
 @Component({
     templateUrl: './PrescriptionComponentForm.html',
+    styleUrls: ['./PrescriptionComponentForm.scss'],
     moduleId: module.id,
     providers: [PrescriptionService, AppointmentService, SaleService],
 })
@@ -829,6 +830,67 @@ export class PrescriptionComponentForm implements OnInit, OnDestroy {
         if (this.AppointmentModel.Price == undefined || this.AppointmentModel.Price == null)
             this.AppointmentModel.Price = 0;
         this.AppointmentModel.OutstandingBalance = this.AppointmentModel.Price - this.AppointmentModel.Discount - this.AppointmentModel.PaidAmount;
+    }
+    /** Sections of the form, in order; only Vital starts open. */
+    public Sections = [
+        { key: 'vital', title: 'Vital', icon: 'heart-pulse' },
+        { key: 'history', title: 'Clinical History', icon: 'clipboard-list' },
+        { key: 'note', title: 'Clinical Note', icon: 'stethoscope' },
+        { key: 'medicines', title: 'Medicines', icon: 'pill' },
+        { key: 'plan', title: 'Plan', icon: 'list-checks' },
+        { key: 'notes', title: 'Notes For Patient', icon: 'message-square-text' },
+        { key: 'follow', title: 'Follow Up / Surgery', icon: 'calendar-clock' }
+    ];
+    public Open: { [key: string]: boolean } = { vital: true };
+    ToggleSection(key: string) {
+        this.Open[key] = !this.Open[key];
+        if (key == 'history') this.LoadEditor();
+        if (key == 'plan') this.PlanEditor();
+    }
+    GoToSection(key: string) {
+        if (!this.Open[key]) this.ToggleSection(key);
+        setTimeout(() => {
+            const section = document.getElementById('rx-' + key);
+            if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 20);
+    }
+    /** Short line under a section title; empty while the section has nothing in it. */
+    SectionNote(key: string): string {
+        const model = this.PrescriptionModel;
+        const count = (n: number, one: string, many: string) => n + ' ' + (n == 1 ? one : many);
+        const lines = (text: string) => (text || '').split(/<br\s*\/?>|<\/p>|<\/li>|\n/i)
+            .filter(line => line.replace(/<[^>]*>|&nbsp;/g, '').trim() != '').length;
+        const chosen = (list: any[]) => list.filter(a => a.IsSelected).length;
+        switch (key) {
+            case 'vital':
+                return this.emr_vital_dynamicArray.slice(0, 3).map(v => v.Name + ' ' + v.Measure).join(' · ');
+            case 'history':
+                return lines(model.ClinicalNote) ? count(lines(model.ClinicalNote), 'line', 'lines') : '';
+            case 'note':
+                return [
+                    [chosen(this.emr_prescription_complaint_dynamicArray), 'complaint', 'complaints'],
+                    [chosen(this.emr_prescription_observation_dynamicArray), 'examination', 'examinations'],
+                    [chosen(this.emr_prescription_investigation_dynamicArray), 'investigation', 'investigations'],
+                    [chosen(this.emr_prescription_diagnos_dynamicArray), 'diagnosis', 'diagnoses']
+                ].filter(p => p[0] > 0).map(p => count(<number>p[0], <string>p[1], <string>p[2])).join(' · ');
+            case 'medicines':
+                const medicines = this.emr_prescription_treatment_dynamicArray.filter(a => a.MedicineName).length;
+                return medicines ? count(medicines, 'medicine', 'medicines') : '';
+            case 'plan':
+                return lines(model.PlanNote) ? count(lines(model.PlanNote), 'line', 'lines') : '';
+            case 'notes':
+                return lines(model.Notes) ? count(lines(model.Notes), 'line', 'lines') : '';
+            case 'follow':
+                const parts = [];
+                if (model.IsCreateAppointment) parts.push('Appointment');
+                if (model.Day) parts.push('in ' + model.Day + (model.Day == '1' ? ' day' : ' days'));
+                if (model.FollowUpTime) parts.push(model.FollowUpTime);
+                return parts.join(' · ');
+        }
+        return '';
+    }
+    FilledCount(): number {
+        return this.Sections.filter(s => this.SectionNote(s.key)).length;
     }
     LoadEditor() {
         this.destroyEditors();

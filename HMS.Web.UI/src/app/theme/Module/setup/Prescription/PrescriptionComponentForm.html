@@ -1,41 +1,4 @@
-﻿<style>
-    .btn-ai {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: linear-gradient(135deg, #4f46e5, #2563eb);
-        color: white;
-        padding: 10px 16px;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 14px;
-        cursor: pointer;
-        box-shadow: 0 6px 18px rgba(37, 99, 235, 0.25);
-        transition: all 0.25s ease;
-        user-select: none;
-    }
-
-        .btn-ai:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.35);
-        }
-
-        .btn-ai:active {
-            transform: scale(0.98);
-        }
-
-        .btn-ai:focus {
-            outline: none;
-            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.3);
-        }
-
-    .ai-badge {
-        background: #22c55e;
-        color: white;
-        font-size: 10px;
-        padding: 2px 6px;
-        border-radius: 8px;
-    }
+<style>
     /*ai popup css*/
     .ai-modal .modal-content {
         border: none;
@@ -153,638 +116,376 @@
         background: #cbd5e1;
         border-radius: 20px;
     }
-
-    .medicine-table {
-        min-width: 980px;
-    }
-
-        .medicine-table th,
-        .medicine-table td {
-            white-space: nowrap;
-            vertical-align: middle;
-        }
-
-        .medicine-table .form-control,
-        .medicine-table select.form-control {
-            min-width: 80px;
-        }
-
-        .medicine-table .medicine-name-input {
-            min-width: 150px;
-        }
-
-        .medicine-table .dosage-input {
-            min-width: 42px;
-            width: 42px;
-        }
-
-        .medicine-table .duration-input {
-            min-width: 70px;
-        }
-
-        .medicine-table .duration-select {
-            min-width: 140px;
-        }
-
-        .medicine-table .instruction-input {
-            min-width: 180px;
-            white-space: normal;
-        }
 </style>
-<div class="col-sm-12 AddRoleWraper">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8 no-padding">
-            <h3 class="page-heading mt-d-inline-block" *ngIf="IsEdit">
-                Update Prescription
-            </h3>
-            <h3 class="page-heading mt-d-inline-block" *ngIf="IsEdit==false">
-                New Prescription
-            </h3>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-1" routerLink="/home/Prescription">Back</a>
-        </div>
-    </div>
-    <div class="row Cardview m-0">
-        <div class="col">
-            <form [formGroup]="Form6" novalidate (ngSubmit)="PrescriptionSaveOrUpdate(Form6.valid)">
-                <div class="row">
-                    <div class="col-sm-12 mt-3">
-                        <div class="row mb-2">
-                            <div class="col-sm-2">
-                                <div class="form-group">
-                                    <label>Clinic</label>
-                                    <div class="form-group">
-                                        <select class="form-control form-control-sm" formControlName="ClinicId" [(ngModel)]="PrescriptionModel.ClinicId">
-                                            <option *ngFor="let item of ClinicList" [value]="item.CompanyID">
-                                                {{item.CompanyName}}
-                                            </option>
+<div class="rx-form">
+    <page-header [heading]="IsEdit ? 'Update Prescription' : 'New Prescription'" [subtitle]="IsEdit ? (PrescriptionModel.PatientName || 'Review and update the prescription') : 'Write a new prescription'">
+        <a class="back" routerLink="/home/Prescription">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span>
+        </a>
+    </page-header>
+
+    <form class="hms-form" [formGroup]="Form6" novalidate (ngSubmit)="PrescriptionSaveOrUpdate(Form6.valid)">
+        <div class="page">
+            <section class="card head-card">
+                <div class="head-grid">
+                    <div class="field">
+                        <label for="RxClinic">Clinic</label>
+                        <select id="RxClinic" formControlName="ClinicId" [(ngModel)]="PrescriptionModel.ClinicId">
+                            <option *ngFor="let item of ClinicList" [value]="item.CompanyID">
+                                {{item.CompanyName}}
+                            </option>
+                        </select>
+                        <small *ngIf="Form6.controls.ClinicId.hasError('required') && submitted">This value is required.</small>
+                    </div>
+                    <div class="field">
+                        <label for="PatientSearchByName">Patient<span class="star">*</span></label>
+                        <input id="PatientSearchByName" placeholder="Search patient by mobile no." (click)="LoadPatient()" formControlName="PatientName" [(ngModel)]="PrescriptionModel.PatientName" autocomplete="off" />
+                        <small *ngIf="Form6.controls.PatientName.hasError('required') && submitted">This value is required.</small>
+                    </div>
+                    <div class="field">
+                        <label for="RxAge">Age</label>
+                        <input id="RxAge" type="text" class="solid" [(ngModel)]="PrescriptionModel.Age" [ngModelOptions]="{standalone:true}" readonly placeholder="Age" />
+                    </div>
+                    <div class="field">
+                        <label for="RxDoctor">Doctor<span class="star">*</span></label>
+                        <select id="RxDoctor" formControlName="DoctorId" [(ngModel)]="PrescriptionModel.DoctorId" (change)="OnChangeDoctor()">
+                            <option *ngFor="let item of AssignedDoctor" [value]="item.ID">
+                                {{item.Name}}
+                            </option>
+                        </select>
+                        <small *ngIf="Form6.controls.DoctorId.hasError('required') && submitted">This value is required.</small>
+                    </div>
+                    <div class="field">
+                        <label for="RxDate">Date<span class="star">*</span></label>
+                        <div class="date-row">
+                            <select id="RxDate" formControlName="AppointmentDate" [(ngModel)]="PrescriptionModel.AppointmentDate" (change)="CheckPrescription()">
+                                <option disabled="disabled">Select Date</option>
+                                <option [value]="d.AppointmentDate" *ngFor="let d of CurntPrevDateList">
+                                    {{d.AppointmentDate}}
+                                </option>
+                            </select>
+                            <button type="button" class="icon-button" *ngIf="PrescriptionExist && AppControlRights.CreateRights" placement="left" ngbTooltip="Add Appointment" aria-label="Add Appointment" (click)="openAppointmentModal(longContent)">
+                                <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-plus"></use></svg>
+                            </button>
+                        </div>
+                        <small *ngIf="Form6.controls.AppointDate.hasError('required') && submitted">This value is required.</small>
+                    </div>
+                </div>
+            </section>
+
+            <div class="layout">
+                <div class="sections">
+
+                    <!-- Vital -->
+                    <section class="card section rose" id="rx-vital" [class.open]="Open.vital">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[0] }"></ng-container>
+                        <div class="section-body" *ngIf="Open.vital">
+                            <div class="body-bar">
+                                <span></span>
+                                <button type="button" class="outline-button" (click)="OpenVitalModal(VitalModal)">
+                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Vital
+                                </button>
+                            </div>
+                            <div class="table-box">
+                                <table class="grid">
+                                    <thead>
+                                        <tr>
+                                            <th>Date</th>
+                                            <th>Particulars</th>
+                                            <th>Measure</th>
+                                            <th class="end"><span class="sr-only">Delete</span></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let v of emr_vital_dynamicArray ; let i = index;">
+                                            <td class="digits">{{v.Date |date: 'MM/dd/yyyy'}}</td>
+                                            <td>{{v.Name}}</td>
+                                            <td>{{v.Measure}} <span class="unit">{{v.Unit}}</span></td>
+                                            <td class="end">
+                                                <button type="button" class="x-button" title="Delete" aria-label="Delete vital" (click)="DeleteVital(v.ID,v.VitalId)" *ngIf="ControlRights.DeleteRights">
+                                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                        <tr *ngIf="emr_vital_dynamicArray.length === 0">
+                                            <td class="empty" colspan="4">No vitals recorded for this visit yet.</td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Clinical History -->
+                    <section class="card section cyan" id="rx-history" [class.open]="Open.history">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[1] }"></ng-container>
+                        <div class="section-body editor" *ngIf="Open.history">
+                            <textarea #editorClinicalNote id="editorClinicalNote" name="editor1" [(ngModel)]="PrescriptionModel.ClinicalNote" formControlName="ClinicalNote"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Clinical Note -->
+                    <section class="card section violet" id="rx-note" [class.open]="Open.note">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[2] }"></ng-container>
+                        <div class="section-body" *ngIf="Open.note">
+                            <div class="note-grid">
+                                <div class="note-col">
+                                    <h3>Complaint</h3>
+                                    <div class="add-row">
+                                        <input placeholder="Search Complaint" value="" id="ComplaintSearch" (click)="LoadComplaint()" [ngModelOptions]="{standalone:true}" [(ngModel)]="complaintModel.Complaint">
+                                        <button type="button" class="add" (click)="AddComplaint(complaintModel.Complaint)">Add</button>
+                                    </div>
+                                    <div class="chip" *ngFor="let c of emr_prescription_complaint_dynamicArray; let h = index" [class.selected]="c.IsSelected">
+                                        <button type="button" class="chip-text" [attr.aria-pressed]="!!c.IsSelected" (click)="ExistComplaint(c)">
+                                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>
+                                            <span>{{c.Complaint}}</span>
+                                        </button>
+                                        <ng-container *ngTemplateOutlet="favorite; context: { $implicit: c, kind: 'C', show: c.ComplaintId != null }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="note-col">
+                                    <h3>Examination</h3>
+                                    <div class="add-row">
+                                        <input placeholder="Search Examination" value="" id="ObservationSearch" (click)="LoadObservation()" [ngModelOptions]="{standalone:true}" [(ngModel)]="observationModel.Observation">
+                                        <button type="button" class="add" (click)="AddObservation(observationModel.Observation)">Add</button>
+                                    </div>
+                                    <div class="chip" *ngFor="let c of emr_prescription_observation_dynamicArray; let h = index" [class.selected]="c.IsSelected">
+                                        <button type="button" class="chip-text" [attr.aria-pressed]="!!c.IsSelected" (click)="ExistObservation(c)">
+                                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>
+                                            <span>{{c.Observation}}</span>
+                                        </button>
+                                        <ng-container *ngTemplateOutlet="favorite; context: { $implicit: c, kind: 'O', show: c.ObservationId != null }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="note-col">
+                                    <h3>Investigations</h3>
+                                    <div class="add-row">
+                                        <input placeholder="Search Investigations" value="" id="InvestigationSearch" (click)="LoadInvestigation()" [ngModelOptions]="{standalone:true}" [(ngModel)]="investigationModel.Investigation">
+                                        <button type="button" class="add" (click)="AddInvestigations(investigationModel.Investigation)">Add</button>
+                                    </div>
+                                    <div class="chip" *ngFor="let c of emr_prescription_investigation_dynamicArray; let h = index" [class.selected]="c.IsSelected">
+                                        <button type="button" class="chip-text" [attr.aria-pressed]="!!c.IsSelected" (click)="ExistInvestigations(c)">
+                                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>
+                                            <span>{{c.Investigation}}</span>
+                                        </button>
+                                        <ng-container *ngTemplateOutlet="favorite; context: { $implicit: c, kind: 'I', show: c.InvestigationId != null }"></ng-container>
+                                    </div>
+                                </div>
+                                <div class="note-col">
+                                    <h3>Diagnosis</h3>
+                                    <div class="add-row">
+                                        <input placeholder="Search Diagnosis" value="" id="DiagnosSearch" (click)="LoadDiagnos()" [ngModelOptions]="{standalone:true}" [(ngModel)]="diagnosModel.Diagnos">
+                                        <button type="button" class="add" (click)="AddDiagnosis(diagnosModel.Diagnos)">Add</button>
+                                    </div>
+                                    <div class="chip" *ngFor="let c of emr_prescription_diagnos_dynamicArray; let h = index" [class.selected]="c.IsSelected">
+                                        <button type="button" class="chip-text" [attr.aria-pressed]="!!c.IsSelected" (click)="ExistDiagnosis(c)">
+                                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>
+                                            <span>{{c.Diagnos}}</span>
+                                        </button>
+                                        <ng-container *ngTemplateOutlet="favorite; context: { $implicit: c, kind: 'D', show: c.DiagnosId != null }"></ng-container>
+                                    </div>
+                                </div>
+                            </div>
+                            <button type="button" class="assistant" (click)="loadAIResponse()">
+                                <i class="fa fa-robot" aria-hidden="true"></i>Clinical Assistant
+                            </button>
+                        </div>
+                    </section>
+
+                    <!-- Medicines -->
+                    <section class="card section teal" id="rx-medicines" [class.open]="Open.medicines">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[3], templates: true }"></ng-container>
+                        <div class="section-body" *ngIf="Open.medicines">
+                            <div class="medicine" *ngFor="let dynamic of emr_prescription_treatment_dynamicArray; let i = index;">
+                                <div class="field medicine-name">
+                                    <label [for]="'txtMedicine_' + i">Medicine</label>
+                                    <input type="text" id="txtMedicine_{{i}}" name="Medicine" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.MedicineName" (focus)="LoadMedicine(i)" autocomplete="off">
+                                    <label class="check future" placement="top" ngbTooltip="If you check this, You can save Medicine for , Future used. ">
+                                        <input type="checkbox" id="Futureusage_{{i}}" name="FutureUsage" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Futureusage" (change)="SaveMedicine(dynamic.Futureusage,i)">
+                                        <span>Future</span>
+                                    </label>
+                                </div>
+                                <div class="field">
+                                    <label>Dosage</label>
+                                    <div class="dosage">
+                                        <div>
+                                            <input type="text" id="Morning_{{i}}" name="Morning" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Morning" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
+                                            <label for="Morning_{{i}}">M</label>
+                                        </div>
+                                        <div>
+                                            <input type="text" id="AfterNoon_{{i}}" name="AfterNoon" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.AfterNoon" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
+                                            <label for="AfterNoon_{{i}}">A</label>
+                                        </div>
+                                        <div>
+                                            <input type="text" id="Evening_{{i}}" name="Evening" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Evening" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
+                                            <label for="Evening_{{i}}">E</label>
+                                        </div>
+                                        <div>
+                                            <input type="text" id="Night_{{i}}" name="Night" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Night" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
+                                            <label for="Night_{{i}}">N</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="field">
+                                    <label>Duration</label>
+                                    <div class="duration">
+                                        <input placeholder="Days" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Duration" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
+                                        <select [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.DurationValue">
+                                            <option *ngFor="let item of DurationList" [ngValue]="item.Name">{{item.Name}}</option>
                                         </select>
-                                        <small class="text-danger" *ngIf="Form6.controls.ClinicId.hasError('required') && submitted">
-                                            This value is required.
-                                        </small>
                                     </div>
                                 </div>
+                                <div class="field">
+                                    <label [for]="'txtInstructions_' + i">Instruction</label>
+                                    <textarea class="one-line" rows="1" id="txtInstructions_{{i}}" name="Instructions" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Instructions" (click)="LoadInstructions(i)" autocomplete="off"></textarea>
+                                </div>
+                                <button type="button" class="remove" title="Remove" aria-label="Remove medicine" (click)="RemoveRow(i)">
+                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg>
+                                </button>
                             </div>
-                            <div class="col-sm-3">
-                                <div class="form-group">
-                                    <label class="required">Patient</label>
-                                    <div class="input-group mb-3">
-                                        <input class="form-control  form-control-sm" id="PatientSearchByName" placeholder="Search patient by mobile no." (click)="LoadPatient()" formControlName="PatientName" [(ngModel)]="PrescriptionModel.PatientName" autocomplete="off" />
-                                        <small class="text-danger" *ngIf="Form6.controls.PatientName.hasError('required') && submitted">
-                                            This value is required.
-                                        </small>
+                            <div class="medicine-foot">
+                                <button type="button" class="outline-button" (click)="Addtreatment()">
+                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Row
+                                </button>
+                                <div class="template-save">
+                                    <div class="field" *ngIf="PrescriptionModel.IsTemplate">
+                                        <input type="text" formControlName="TemplateName" [(ngModel)]="PrescriptionModel.TemplateName" placeholder="Tempalte Name" aria-label="Template name" />
                                     </div>
+                                    <label class="check boxed" for="templateSave">
+                                        <input formControlName="IsTemplate" [(ngModel)]="PrescriptionModel.IsTemplate" type="checkbox" id="templateSave" name="template">
+                                        <span>Save as Template</span>
+                                    </label>
                                 </div>
                             </div>
-                            <div class="col-sm-1">
-                                <div class="form-group">
-                                    <label>Age</label>
-                                    <input type="text"
-                                           class="form-control form-control-sm"
-                                           [(ngModel)]="PrescriptionModel.Age"
-                                           [ngModelOptions]="{standalone:true}"
-                                           readonly
-                                           placeholder="Age" />
+                        </div>
+                    </section>
+
+                    <!-- Plan -->
+                    <section class="card section green" id="rx-plan" [class.open]="Open.plan">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[4] }"></ng-container>
+                        <div class="section-body editor" *ngIf="Open.plan">
+                            <textarea #editorPlanNote id="editorPlanNote" name="editor1" [(ngModel)]="PrescriptionModel.PlanNote" formControlName="PlanNote"></textarea>
+                        </div>
+                    </section>
+
+                    <!-- Notes For Patient -->
+                    <section class="card section amber" id="rx-notes" [class.open]="Open.notes">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[5] }"></ng-container>
+                        <div class="section-body" *ngIf="Open.notes">
+                            <div class="field">
+                                <textarea formControlName="Notes" [(ngModel)]="PrescriptionModel.Notes" rows="4" placeholder="Detail Notes Here" aria-label="Notes for patient"></textarea>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Follow Up / Surgery -->
+                    <section class="card section sky" id="rx-follow" [class.open]="Open.follow">
+                        <ng-container *ngTemplateOutlet="sectionHead; context: { $implicit: Sections[6] }"></ng-container>
+                        <div class="section-body follow" *ngIf="Open.follow">
+                            <div class="choice">
+                                <label class="check boxed" for="CreateAppointment">
+                                    <input type="checkbox" id="CreateAppointment" formControlName="IsCreateAppointment" [(ngModel)]="PrescriptionModel.IsCreateAppointment">
+                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-plus"></use></svg>
+                                    <span>Create Appointment</span>
+                                </label>
+                                <strong>OR</strong>
+                                <label class="check boxed" for="ScheduleSurgery">
+                                    <input type="checkbox" id="ScheduleSurgery">
+                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#scissors"></use></svg>
+                                    <span>Schedule Surgery</span>
+                                </label>
+                            </div>
+                            <div class="follow-grid">
+                                <div class="field">
+                                    <label for="RxDay">Day</label>
+                                    <input id="RxDay" type="text" formControlName="Day" [(ngModel)]="PrescriptionModel.Day" maxlength="500" (keyup)="OnDayEnter()">
+                                </div>
+                                <div class="field">
+                                    <label>Date</label>
+                                    <Datetime-Component formControlName="FollowUpDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onFollowUpDateChanged($event)" [(ngModel)]="PrescriptionModel.FollowUpDate">
+                                    </Datetime-Component>
+                                </div>
+                                <div class="field">
+                                    <label for="FollowupbasicTime">Time</label>
+                                    <input type="text" class="time" formControlName="FollowUpTime" [(ngModel)]="PrescriptionModel.FollowUpTime" (click)="FollowUpSelectTime()" (change)="ChnageFollowUpSelectTime()" id="FollowupbasicTime" autocomplete="off">
                                 </div>
                             </div>
-                            <div class="col-sm-3">
-                                <div class="form-group">
-                                    <label class="required">Doctor</label>
-                                    <select class="form-control form-control-sm" formControlName="DoctorId" [(ngModel)]="PrescriptionModel.DoctorId" (change)="OnChangeDoctor()">
-                                        <option *ngFor="let item of AssignedDoctor" [value]="item.ID">
-                                            {{item.Name}}
-                                        </option>
+                            <div class="field">
+                                <label for="RxFollowNotes">FollowUp Notes</label>
+                                <textarea id="RxFollowNotes" class="short" formControlName="FollowUpNotes" [(ngModel)]="PrescriptionModel.FollowUpNotes" rows="4" placeholder="FollowUp Notes Here"></textarea>
+                            </div>
+                            <div class="follow-grid">
+                                <div class="field">
+                                    <label class="spacer" aria-hidden="true">&nbsp;</label>
+                                    <label class="check boxed tall" for="IsVoc">
+                                        <input type="checkbox" id="IsVoc" formControlName="IsVCObtained" [(ngModel)]="PrescriptionModel.IsVCObtained">
+                                        <span>VC Obtained</span>
+                                    </label>
+                                </div>
+                                <div class="field">
+                                    <label for="RxRefill">Refill No</label>
+                                    <select id="RxRefill" [ngModelOptions]="{standalone:true}" [(ngModel)]="PrescriptionModel.RefillNo">
+                                        <option *ngFor="let item of RefillList" [ngValue]="item.Name">{{item.Name}}</option>
                                     </select>
-                                    <small class="text-danger" *ngIf="Form6.controls.DoctorId.hasError('required') && submitted">
-                                        This value is required.
-                                    </small>
-                                </div>
-                            </div>
-                            <div class="col-sm-3">
-                                <label class="required">Date</label>
-                                <div class="input-group mb-3 input-group-sm" style="flex-wrap:nowrap;">
-                                    <div class="small-input">
-                                        <select class="form-control form-control-sm flex-grow-1" formControlName="AppointmentDate" [(ngModel)]="PrescriptionModel.AppointmentDate" (change)="CheckPrescription()">
-                                            <option disabled="disabled">Select Date</option>
-                                            <option [value]="d.AppointmentDate" *ngFor="let d of CurntPrevDateList">
-                                                {{d.AppointmentDate}}
-                                            </option>
-                                        </select>
-                                        <small class="text-danger" *ngIf="Form6.controls.AppointDate.hasError('required') && submitted">
-                                            This value is required.
-                                        </small>
-                                    </div>
-                                    <div class="input-group-append" *ngIf="PrescriptionExist">
-                                        <span class="btn btn-danger px-1" placement="right" ngbTooltip="Add Appointment" (click)="openAppointmentModal(longContent)" *ngIf="AppControlRights.CreateRights">
-                                            <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" style="font-size:21px;" width="1em" height="1em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><path d="M10.75 8c-.41 0-.75.34-.75.75v4.69c0 .35.18.67.47.85l3.64 2.24a.713.713 0 1 0 .74-1.22L11.5 13.3V8.75c0-.41-.34-.75-.75-.75z" fill="currentColor" /><path d="M17.92 12A6.957 6.957 0 0 1 11 20c-3.9 0-7-3.1-7-7s3.1-7 7-7c.7 0 1.37.1 2 .29V4.23c-.64-.15-1.31-.23-2-.23c-5 0-9 4-9 9s4 9 9 9a8.963 8.963 0 0 0 8.94-10h-2.02z" fill="currentColor" /><path d="M22 5h-2V3c0-.55-.45-1-1-1s-1 .45-1 1v2h-2c-.55 0-1 .45-1 1s.45 1 1 1h2v2c0 .55.45 1 1 1s1-.45 1-1V7h2c.55 0 1-.45 1-1s-.45-1-1-1z" fill="currentColor" /></svg>
-                                        </span>
-                                    </div>
-
                                 </div>
                             </div>
                         </div>
-                    </div>
+                    </section>
                 </div>
-                <div class="col-sm-12 p-0 CustomAccordion dark">
-                    <ngb-accordion [closeOthers]="false" activeIds="prescription0">
-                        <ngb-panel id="prescription0">
-                            <ng-template ngbPanelTitle>
-                                <span>
-                                    <img src="../assets/app/media/img/icons/remakrs.png" class="img-fluid radius">
-                                    Vital
 
-                                </span><i class="icon-chevron-right iconImage"></i>
-
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="row mt-12 dataTables_wrapper ">
-                                    <div class="col-lg-12">
-                                        <div class="table-responsive">
-                                            <table class="table table-bordered">
-                                                <thead>
-                                                    <tr>
-                                                        <th>
-                                                            Date
-                                                        </th>
-                                                        <th>
-                                                            Particulars
-                                                        </th>
-                                                        <th>
-                                                            Measure
-                                                        </th>
-                                                        <th>
-
-                                                            <span _ngcontent-c0="" class="btn btn-light btn-sm text-primary" style="text-transform: capitalize;" (click)="OpenVitalModal(VitalModal)" style="height: 28px;"><i _ngcontent-c0="" class="icon icon-plus-circle"></i> Add Vital </span>
-
-                                                        </th>
-                                                    </tr>
-                                                </thead>
-                                                <tbody>
-                                                    <tr *ngFor="let v of emr_vital_dynamicArray ; let i = index;">
-                                                        <td>
-                                                            {{v.Date |date: 'MM/dd/yyyy'}}
-                                                        </td>
-                                                        <td>
-                                                            {{v.Name}}
-                                                        </td>
-                                                        <td>
-                                                            {{v.Measure}}
-                                                            <span class="">{{v.Unit}}</span>
-                                                        </td>
-                                                        <td class="text-center">
-                                                            <span class="icon icon-cross text-danger" (click)="DeleteVital(v.ID,v.VitalId)" *ngIf="ControlRights.DeleteRights">
-                                                            </span>
-                                                        </td>
-                                                    </tr>
-                                                </tbody>
-                                            </table>
-                                        </div>
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </ngb-panel>
-                        <ngb-panel id="prescription-1">
-                            <ng-template ngbPanelTitle>
-                                <div (click)="LoadEditor()">
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/remakrs.png" class="img-fluid radius">
-                                        Clinical History
-
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </div>
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="row mt-2">
-                                    <div class="col-sm-12 mt-2">
-                                        <textarea #editorClinicalNote id="editorClinicalNote" name="editor1" [(ngModel)]="PrescriptionModel.ClinicalNote" formControlName="ClinicalNote"></textarea>
-                                    </div>
-                                </div>
-                            </ng-template>
-
-                        </ngb-panel>
-
-
-                        <ngb-panel id="prescription2">
-                            <ng-template ngbPanelTitle>
-                                <span>
-                                    <img src="../assets/app/media/img/icons/clinic.png" class="img-fluid radius">
-                                    Clinical Note
-                                </span><i class="icon-chevron-right iconImage"></i>
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="mt-2">
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <h6 scope="col">Complaint</h6>
-                                            <div class="d-flex">
-                                                <input class="form-control form-control-sm form-control-alternative" placeholder="Search Complaint" value="" id="ComplaintSearch" (click)="LoadComplaint()" [ngModelOptions]="{standalone:true}" [(ngModel)]="complaintModel.Complaint">
-                                                <span class="btn btn-secondary ml-2" (click)="AddComplaint(complaintModel.Complaint)">Add</span>
-                                            </div>
-                                            <div class="btn-group btn-group-toggle btn-toggle-label btn_suggestion" data-toggle="buttons" *ngFor="let c of emr_prescription_complaint_dynamicArray;  let h = index">
-                                                <div class="suggestion_label w-100 btn p-0" *ngIf="c.IsSelected">
-                                                    <label class="btn-light  w-100 active mb-0">
-                                                        <span (click)="ExistComplaint(c)">
-                                                            <input type="checkbox" name="options" id="ComplaintList__{{h}}" autocomplete="off" checked>
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Complaint}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <!-- ======== -->
-                                                <div class="suggestion_label w-100  btn p-0" *ngIf="c.IsSelected==false">
-                                                    <label class="btn-light  w-100 mb-0">
-                                                        <span (click)="ExistComplaint(c)">
-                                                            <input type="checkbox" name="options" id="ComplaintList{{h}}" autocomplete="off">
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Complaint}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <span class="fav_icon active" placement="right" ngbTooltip="Now This will show as most used" (click)="AddFavorite(c,'C')" *ngIf="c.Isfavorite == 1 && c.ComplaintId != null">
-                                                    <span class="fa fa-star" style="color:#fdd273;"></span>
-                                                </span>
-                                                <span class="fav_icon" placement="right" ngbTooltip="Make this Most used Suggestion" (click)="AddFavorite(c,'C')" *ngIf="c.Isfavorite == 0 && c.ComplaintId != null">
-                                                    <span class="fa fa-star-o"></span>
-                                                </span>
-                                            </div>
-                                            <div class="btn-ai" (click)="loadAIResponse()" role="button" tabindex="0">
-
-                                                <i class="fa fa-robot mr-2"></i>
-                                                Clinical Assistant
-                                            </div>
-                                        </div>
-
-                                        <div class="col-sm-3">
-                                            <h6 scope="col">Examination</h6>
-                                            <div class="d-flex">
-                                                <input class="form-control form-control-sm form-control-alternative" placeholder="Search Examination" value="" id="ObservationSearch" (click)="LoadObservation()" [ngModelOptions]="{standalone:true}" [(ngModel)]="observationModel.Observation">
-                                                <span class="btn btn-secondary ml-2" (click)="AddObservation(observationModel.Observation)">Add</span>
-                                            </div>
-                                            <div class="btn-group btn-group-toggle btn-toggle-label btn_suggestion" data-toggle="buttons" *ngFor="let c of emr_prescription_observation_dynamicArray;  let h = index">
-                                                <div class="suggestion_label w-100 btn p-0" *ngIf="c.IsSelected">
-                                                    <label class="btn-light  w-100 active mb-0">
-                                                        <span (click)="ExistObservation(c)">
-                                                            <input type="checkbox" name="options" id="ObservationList__{{h}}" autocomplete="off" checked>
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Observation}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <!-- ======== -->
-                                                <div class="suggestion_label w-100  btn p-0" *ngIf="c.IsSelected==false">
-                                                    <label class="btn-light  w-100 mb-0">
-                                                        <span (click)="ExistObservation(c)">
-                                                            <input type="checkbox" name="options" id="ObservationList{{h}}" autocomplete="off">
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Observation}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <span class="fav_icon active" placement="right" ngbTooltip="Now This will show as most used" (click)="AddFavorite(c,'O')" *ngIf="c.Isfavorite == 1 && c.ObservationId != null">
-                                                    <span class="fa fa-star" style="color:#fdd273;"></span>
-                                                </span>
-                                                <span class="fav_icon" placement="right" ngbTooltip="Make this Most used Suggestion" (click)="AddFavorite(c,'O')" *ngIf="c.Isfavorite == 0 && c.ObservationId != null">
-                                                    <span class="fa fa-star-o"></span>
-                                                </span>
-                                            </div>
-                                        </div>
-
-
-                                        <div class="col-sm-3">
-                                            <h6 scope="col">Investigations</h6>
-                                            <div class="d-flex">
-                                                <input class="form-control form-control-sm form-control-alternative" placeholder="Search Investigations" value="" id="InvestigationSearch" (click)="LoadInvestigation()" [ngModelOptions]="{standalone:true}" [(ngModel)]="investigationModel.Investigation">
-                                                <span class="btn btn-secondary ml-2" (click)="AddInvestigations(investigationModel.Investigation)">Add</span>
-                                            </div>
-                                            <div class="btn-group btn-group-toggle btn-toggle-label btn_suggestion" data-toggle="buttons" *ngFor="let c of emr_prescription_investigation_dynamicArray;  let h = index">
-                                                <div class="suggestion_label w-100 btn p-0" *ngIf="c.IsSelected">
-                                                    <label class="btn-light  w-100 active mb-0">
-                                                        <span (click)="ExistInvestigations(c)">
-                                                            <input type="checkbox" name="options" id="InvestigationsList__{{h}}" autocomplete="off" checked>
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Investigation}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <!-- ======== -->
-                                                <div class="suggestion_label w-100  btn p-0" *ngIf="c.IsSelected==false">
-                                                    <label class="btn-light  w-100 mb-0">
-                                                        <span (click)="ExistInvestigations(c)">
-                                                            <input type="checkbox" name="options" id="InvestigationsList{{h}}" autocomplete="off">
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Investigation}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <span class="fav_icon active" placement="right" ngbTooltip="Now This will show as most used" (click)="AddFavorite(c,'I')" *ngIf="c.Isfavorite == 1 && c.InvestigationId != null">
-                                                    <span class="fa fa-star" style="color:#fdd273;"></span>
-                                                </span>
-                                                <span class="fav_icon" placement="right" ngbTooltip="Make this Most used Suggestion" (click)="AddFavorite(c,'I')" *ngIf="c.Isfavorite == 0 && c.InvestigationId != null">
-                                                    <span class="fa fa-star-o"></span>
-                                                </span>
-                                            </div>
-                                        </div>
-
-
-                                        <div class="col-sm-3">
-
-                                            <h6 scope="col">Diagnosis</h6>
-                                            <div class="d-flex">
-                                                <input class="form-control form-control-sm form-control-alternative" placeholder="Search Diagnosis" value="" id="DiagnosSearch" (click)="LoadDiagnos()" [ngModelOptions]="{standalone:true}" [(ngModel)]="diagnosModel.Diagnos">
-                                                <span class="btn btn-secondary ml-2" (click)="AddDiagnosis(diagnosModel.Diagnos)">Add</span>
-                                            </div>
-                                            <div class="btn-group btn-group-toggle btn-toggle-label btn_suggestion" data-toggle="buttons" *ngFor="let c of emr_prescription_diagnos_dynamicArray;  let h = index">
-                                                <div class="suggestion_label w-100 btn p-0" *ngIf="c.IsSelected">
-                                                    <label class="btn-light  w-100 active mb-0">
-                                                        <span (click)="ExistDiagnosis(c)">
-                                                            <input type="checkbox" name="options" id="DiagnosList__{{h}}" autocomplete="off" checked>
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Diagnos}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <!-- ======== -->
-                                                <div class="suggestion_label w-100  btn p-0" *ngIf="c.IsSelected==false">
-                                                    <label class="btn-light  w-100 mb-0">
-                                                        <span (click)="ExistDiagnosis(c)">
-                                                            <input type="checkbox" name="options" id="DiagnosList{{h}}" autocomplete="off">
-                                                            <i class="icon icon-check"></i>
-                                                            {{c.Diagnos}}
-                                                        </span>
-                                                    </label>
-                                                </div>
-                                                <span class="fav_icon active" placement="right" ngbTooltip="Now This will show as most used" (click)="AddFavorite(c,'D')" *ngIf="c.Isfavorite == 1 && c.DiagnosId != null">
-                                                    <span class="fa fa-star" style="color:#fdd273;"></span>
-                                                </span>
-                                                <span class="fav_icon" placement="right" ngbTooltip="Make this Most used Suggestion" (click)="AddFavorite(c,'D')" *ngIf="c.Isfavorite == 0 && c.DiagnosId != null">
-                                                    <span class="fa fa-star-o"></span>
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </ngb-panel>
-                        <ngb-panel id="prescription3">
-                            <ng-template ngbPanelTitle>
-                                <span>
-                                    <img src="../assets/app/media/img/icons/Medicines.png" class="img-fluid radius">
-                                    Medicines
-                                </span><i class="icon-chevron-right iconImage"></i>
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="row">
-                                    <div class="col-sm-9">
-                                        <div style="position: absolute; top: -67px; left: 160px;">
-                                            <span placement="right" ngbTooltip="Medicine Template" class="font-12 ml-2 badge bg-danger  text-white font-weight-normal" (click)="OpemMedicineTemplate(MedicineTemplate)">
-                                                Tempaltes <i class="icon icon-plus"></i>
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="table-responsive">
-                                    <table class="table table-bordered medicine-table">
-                                        <thead>
-                                            <tr>
-                                                <th scope="col" style="width:150px; min-width:150px;">Medicine</th>
-                                                <th style="width:90px; min-width:95px;">-</th>
-                                                <th scope="col" style="width:220px; min-width:200px;">Dosage</th>
-                                                <th scope="col" style="width:70px; min-width:80px;">Duration</th>
-                                                <th scope="col" style="width:170px; min-width:140px;"></th>
-                                                <th scope="col" style="min-width:180px;">Instruction</th>
-                                                <th style="min-width:40px;">-</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            <tr *ngFor="let dynamic of emr_prescription_treatment_dynamicArray; let i = index;">
-                                                <td style="min-width:150px;">
-                                                    <input type="text" class="form-control form-control-sm medicine-name-input" id="txtMedicine_{{i}}" name="Medicine" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.MedicineName" (focus)="LoadMedicine(i)" autocomplete="off">
-                                                </td>
-                                                <td class="smallbox" style="min-width:95px;">
-                                                    <div class="custom-control custom-checkbox" style="min-width: 95px;" placement="top" ngbTooltip="If you check this, You can save Medicine for , Future used. ">
-                                                        <input type="checkbox" class="custom-control-input" id="Futureusage_{{i}}" name="FutureUsage" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Futureusage" (change)="SaveMedicine(dynamic.Futureusage,i)">
-                                                        <label class="custom-control-label" for="Futureusage_{{i}}">Future <i class="fa fa-question-circle" aria-hidden="true"></i></label>
-                                                    </div>
-                                                </td>
-                                                <td style="min-width:200px;">
-                                                    <div class="row">
-                                                        <div class="col d-flex flex-checkbox smallbox">
-                                                            <div class="custom-control pl-0">
-                                                                <label class="" for="Morning_{{i}}">M</label>
-                                                                <input type="text" class="form-control form-control-sm dosage-input" id="Morning_{{i}}" name="Morning" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Morning" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
-                                                            </div>
-                                                            <div class="">
-                                                                <label class="" for="AfterNoon_{{i}}">A</label>
-                                                                <input type="text" class="form-control form-control-sm dosage-input" id="AfterNoon_{{i}}" name="AfterNoon" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.AfterNoon" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
-                                                            </div>
-                                                            <div class="">
-                                                                <label class="" for="Evening_{{i}}">E</label>
-                                                                <input type="text" class="form-control form-control-sm dosage-input" id="Evening_{{i}}" name="Evening" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Evening" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
-                                                            </div>
-                                                            <div class="">
-                                                                <label class="" for="Night_{{i}}">N</label>
-                                                                <input type="text" class="form-control form-control-sm dosage-input" id="Night_{{i}}" name="Night" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Night" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                </td>
-                                                <td style="min-width:80px;">
-                                                    <input class="form-control form-control-sm form-control-alternative duration-input" placeholder="Days" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Duration" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1').replace(/^0+(?=\d)/, '');">
-                                                </td>
-                                                <td style="min-width:140px;">
-                                                    <select [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.DurationValue" class="form-control ps-1 duration-select">
-                                                        <option *ngFor="let item of DurationList" [ngValue]="item.Name">{{item.Name}}</option>
-                                                    </select>
-                                                </td>
-                                                <td style="min-width:180px;">
-                                                    <textarea class="form-control form-control-sm instruction-input" rows="1" id="txtInstructions_{{i}}" name="Instructions" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Instructions" (click)="LoadInstructions(i)" autocomplete="off"></textarea>
-                                                </td>
-                                                <td style="min-width:40px;">
-                                                    <i class="icon icon-cross" (click)="RemoveRow(i)"></i>
-                                                </td>
-                                            </tr>
-                                        </tbody>
-                                    </table>
-                                </div>
-                                <div class="row">
-                                    <div class="col-sm-6">
-                                        <span class="btn btn-light btn-sm text-primary" style="height: 28px;" (click)="Addtreatment()">
-                                            <i class="icon icon-plus-circle"></i> Add Row
-                                        </span>
-                                    </div>
-                                    <div class="col-sm-3 px-0">
-                                        <div *ngIf="PrescriptionModel.IsTemplate ">
-                                            <input type="text" formControlName="TemplateName" [(ngModel)]="PrescriptionModel.TemplateName" class="form-control form-control-sm" placeholder="Tempalte Name" />
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-3 pl-0 text-right">
-                                        <div class="custom-control custom-checkbox mb-2 py-1">
-                                            <input formControlName="IsTemplate" [(ngModel)]="PrescriptionModel.IsTemplate" type="checkbox" class="custom-control-input" id="templateSave" name="template">
-                                            <label class="custom-control-label" for="templateSave">Save as Template </label>
-                                        </div>
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </ngb-panel>
-                        <ngb-panel id="prescription4">
-                            <ng-template ngbPanelTitle>
-                                <div (click)="PlanEditor()">
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/remakrs.png" class="img-fluid radius">
-                                        Plan
-
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </div>
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="row mt-2">
-                                    <div class="col-sm-12 mt-2">
-                                        <textarea #editorPlanNote id="editorPlanNote" name="editor1" [(ngModel)]="PrescriptionModel.PlanNote" formControlName="PlanNote"></textarea>
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </ngb-panel>
-                        <ngb-panel id="prescription5">
-                            <ng-template ngbPanelTitle>
-                                <span>
-                                    <img src="../assets/app/media/img/icons/remakrs.png" class="img-fluid radius">
-                                    Notes For Patient
-                                </span><i class="icon-chevron-right iconImage"></i>
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="row mt-2">
-                                    <div class="col-sm-12 mt-2">
-                                        <textarea formControlName="Notes" [(ngModel)]="PrescriptionModel.Notes" rows="4" style="height:70px;" class="form-control form-control-sm form-control-alternative" placeholder="Detail Notes Here"></textarea>
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </ngb-panel>
-                        <ngb-panel id="prescription">
-                            <ng-template ngbPanelTitle>
-                                <span>
-                                    <img src="../assets/app/media/img/icons/Follow.png" class="img-fluid radius">
-                                    Follow Up / Surgery
-                                </span><i class="icon-chevron-right iconImage"></i>
-                            </ng-template>
-                            <ng-template ngbPanelContent>
-                                <div class="row mt-4">
-
-                                    <div class="col-sm-3">
-                                        <div class="custom-control custom-checkbox mb-3 py-1">
-                                            <input type="checkbox" class="custom-control-input" id="CreateAppointment" formControlName="IsCreateAppointment" [(ngModel)]="PrescriptionModel.IsCreateAppointment">
-                                            <label class="custom-control-label" for="CreateAppointment">Create Appointment</label>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-1">
-                                        <strong>OR</strong>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        <div class="custom-control custom-checkbox mb-3 py-1">
-                                            <input type="checkbox" class="custom-control-input" id="ScheduleSurgery">
-                                            <label class="custom-control-label" for="ScheduleSurgery">Schedule Surgery</label>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row mt-4">
-                                    <div class="col-sm-3 small-input">
-                                        <div class="form-group">
-                                            <label>Day</label>
-                                            <input type="text" formControlName="Day" [(ngModel)]="PrescriptionModel.Day" maxlength="500" class="form-control" (keyup)="OnDayEnter()">
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-3 small-input">
-                                        <div class="form-group">
-                                            <label>Date</label>
-                                            <Datetime-Component formControlName="FollowUpDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onFollowUpDateChanged($event)" [(ngModel)]="PrescriptionModel.FollowUpDate">
-                                            </Datetime-Component>
-                                        </div>
-                                    </div>
-                                    <div class="col-sm-3">
-                                        <div class="form-group">
-                                            <label>Time</label>
-                                            <input type="text" class="form-control time" formControlName="FollowUpTime" [(ngModel)]="PrescriptionModel.FollowUpTime" (click)="FollowUpSelectTime()" (change)="ChnageFollowUpSelectTime()" id="FollowupbasicTime" autocomplete="off">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row mt-4">
-                                    <div class="col-sm-12">
-                                        <div class="form-group">
-                                            <label>FollowUp Notes</label>
-                                            <textarea formControlName="FollowUpNotes" [(ngModel)]="PrescriptionModel.FollowUpNotes" rows="4" style="height:70px;" class="form-control form-control-sm form-control-alternative" placeholder="FollowUp Notes Here"></textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row mt-3 align-items-end">
-                                    <div class="col-sm-3">
-
-                                        <div class="form-group mb-0">
-
-                                            <label class="form-label fw-600 mb-2">
-
-                                            </label>
-
-                                            <div class="custom-control custom-checkbox">
-
-                                                <input type="checkbox"
-                                                       class="custom-control-input"
-                                                       id="IsVoc"
-                                                       formControlName="IsVCObtained"
-                                                       [(ngModel)]="PrescriptionModel.IsVCObtained">
-
-                                                <label class="custom-control-label"
-                                                       for="IsVoc">
-                                                    VC Obtained
-                                                </label>
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-                                    <div class="col-sm-3">
-
-                                        <div class="form-group mb-0">
-
-                                            <label class="form-label fw-600 mb-2">
-                                                Refill No
-                                            </label>
-
-                                            <select class="form-control" [ngModelOptions]="{standalone:true}" [(ngModel)]="PrescriptionModel.RefillNo">
-
-                                                <option *ngFor="let item of RefillList" [ngValue]="item.Name">
-
-                                                    {{item.Name}}
-
-                                                </option>
-
-                                            </select>
-
-                                        </div>
-
-                                    </div>
-                                </div>
-                            </ng-template>
-                        </ngb-panel>
-                    </ngb-accordion>
-
-
-                    <div class="row">
-                        <div class="col-sm-5  mt-4">
-
-                            <button type="button" class="btn btn-red btnDel mb-2" *ngIf="IsEdit && ControlRights.DeleteRights" (click)="Delete()">Delete</button>
-                        </div>
-                        <div class="col text-right col-sm-7 mt-4">
-                            <span class="btn btn-secondary btn- mb-2 mr-2" printSectionId="print-RxPrintModal" ngxPrint (click)="PrintAndSave()"> Rx Print</span>
-                            <button type="submit" class="btn btn-primary btn- mb-2" *ngIf="ControlRights.CreateRights"> Save </button>
-                        </div>
-                    </div>
-                </div>
-            </form>
-
+                <aside class="card section-list">
+                    <h2>Sections · {{FilledCount()}} of {{Sections.length}} filled</h2>
+                    <ul>
+                        <li *ngFor="let s of Sections">
+                            <button type="button" [class.filled]="SectionNote(s.key)" (click)="GoToSection(s.key)">{{s.title}}</button>
+                        </li>
+                    </ul>
+                </aside>
+            </div>
         </div>
-    </div>
+
+        <div class="action-bar">
+            <div class="action-inner">
+                <button type="button" class="delete" *ngIf="IsEdit && ControlRights.DeleteRights" (click)="Delete()">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg>Delete
+                </button>
+                <span class="grow"></span>
+                <span class="outline-button print" role="button" tabindex="0" printSectionId="print-RxPrintModal" ngxPrint (click)="PrintAndSave()" (keydown.enter)="PrintAndSave()">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Rx Print
+                </span>
+                <button type="submit" class="primary-button" *ngIf="ControlRights.CreateRights">Save</button>
+            </div>
+        </div>
+    </form>
 </div>
+
+<ng-template #sectionHead let-s let-templates="templates">
+    <div class="section-head">
+        <button type="button" class="section-toggle" [attr.aria-expanded]="!!Open[s.key]" (click)="ToggleSection(s.key)">
+            <span class="section-icon"><svg aria-hidden="true"><use [attr.xlink:href]="'assets/app/media/img/icons.svg#' + s.icon"></use></svg></span>
+            <span class="section-text">
+                <span class="section-title">{{s.title}}</span>
+                <span class="section-note">{{SectionNote(s.key) || 'Not filled yet'}}</span>
+            </span>
+            <svg class="chevron" aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg>
+        </button>
+        <button type="button" class="templates" *ngIf="templates" placement="left" ngbTooltip="Medicine Template" (click)="OpemMedicineTemplate(MedicineTemplate)">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#layout-template"></use></svg>Templates
+        </button>
+    </div>
+</ng-template>
+
+<ng-template #favorite let-c let-kind="kind" let-show="show">
+    <ng-container *ngIf="show">
+        <button type="button" class="star-button active" *ngIf="c.Isfavorite == 1" placement="right" ngbTooltip="Now This will show as most used" (click)="AddFavorite(c, kind)" aria-label="Most used">
+            <span class="fa fa-star" aria-hidden="true"></span>
+        </button>
+        <button type="button" class="star-button" *ngIf="c.Isfavorite == 0" placement="right" ngbTooltip="Make this Most used Suggestion" (click)="AddFavorite(c, kind)" aria-label="Make most used">
+            <span class="fa fa-star-o" aria-hidden="true"></span>
+        </button>
+    </ng-container>
+</ng-template>
+
 
 
 <ng-template #VitalModal let-modal>

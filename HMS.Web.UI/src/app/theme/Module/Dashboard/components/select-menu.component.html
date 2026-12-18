@@ -1,0 +1,10 @@
+<button type="button" class="trigger" aria-haspopup="listbox" [attr.aria-label]="label" [attr.aria-expanded]="isOpen" (click)="toggle()" (keydown)="onKeydown($event)">
+    <span>{{selectedLabel}}</span>
+    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg>
+</button>
+<ul class="menu" role="listbox" *ngIf="isOpen">
+    <li *ngFor="let option of options; let i = index" role="option" [class.active]="i === activeIndex" [attr.aria-selected]="option.value === value" (mouseenter)="activeIndex = i" (click)="select(option)">
+        {{option.label}}
+        <svg *ngIf="option.value === value" aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>
+    </li>
+</ul>

@@ -8,7 +8,6 @@ import { CommonService } from '../../../../CommonService/CommonService';
 import { PhoneMaskDirective } from '../../../../CommonComponent/PhoneMaskDirective';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
-import { IMyDateModel } from 'mydatepicker';
 import { GlobalVariable } from '../../../../AngularConfig/global';
 import { Observable } from 'rxjs';
 //import SlimSelect from 'slim-select';
@@ -19,6 +18,7 @@ declare var $: any;
 @Component({
     selector: 'setup-PatientComponentForm',
     templateUrl: './PatientComponentForm.html',
+    styleUrls: ['./PatientComponentForm.scss'],
     moduleId: module.id,
     providers: [PatientService],
 })
@@ -54,6 +54,13 @@ export class PatientComponentForm implements OnInit {
     public IsCNICMandatory: any;
     public Rights: any; public CompanyObj: any;
     public ControlRights: any;
+    public Tab: string = 'quick';
+    public readonly Tabs = [
+        { id: 'quick', label: 'Quick Add', icon: 'zap' },
+        { id: 'personal', label: 'Personal Information', icon: 'user-round' },
+        { id: 'health', label: 'Health Information', icon: 'heart-pulse' },
+        { id: 'history', label: 'Medical History', icon: 'clipboard-list' }
+    ];
     constructor(public _CommonService: CommonService, public _fb: FormBuilder, public loader: LoaderService
         , public _PatientService: PatientService, public commonservice: CommonService
         , public toastr: CommonToastrService, private encrypt: EncryptionService,  public route: ActivatedRoute, public _router: Router) {
@@ -117,6 +124,7 @@ export class PatientComponentForm implements OnInit {
                     this.loader.ShowLoader();
                     this._PatientService.GetById(this.id).then(m => {
                         this.model = m.ResultSet;
+                        this.Form1.patchValue(this.model); // now, not while the page is drawn: the form shows its state before its fields
                         if (this.model.Image != null || this.model.Image != undefined) {
                             this.getImageUrlName(this.model.Image);
                             this.IsNewImage = false;
@@ -131,15 +139,14 @@ export class PatientComponentForm implements OnInit {
         this.loader.ShowLoader();
         this._PatientService.FormLoad().then(m => {
             if (m.IsSuccess) {
-                
+                if (this.IsEdit == false) {
+                    this.model.MRNO = m.ResultSet.MRNO;
+                    this.model.BillTypeId = 1;
+                    this.model.PrefixTittleId = 1;
+                }
                 if (this.GenderIds != null) {
                     this.GenderList = m.ResultSet.GenderList.filter(x => this.GenderIds.includes(x.ID));
                     
-                    if (this.IsEdit == false) {
-                        this.model.MRNO = m.ResultSet.MRNO;
-                        this.model.BillTypeId = 1;
-                        this.model.PrefixTittleId = 1;
-                    }
                     if (this.GenderList.length == 1)
                         this.model.Gender = this.GenderList[0].ID;
                     if (this.model.Gender == 2)
@@ -171,6 +178,7 @@ export class PatientComponentForm implements OnInit {
     }
     SaveOrUpdate(isValid: boolean): void {
         this.submitted = true; // set form submit to true
+        if (!isValid) this.Tab = 'quick'; // all required fields are there
         if (isValid) {
             this.submitted = false;
 
@@ -195,30 +203,7 @@ export class PatientComponentForm implements OnInit {
             });
         }
     }
-    AgeChange() {
-        this.model.DOB = null;
-    }
-    onDOBChanged(event: IMyDateModel) {
-        if (event) {
-            //var  ageCalc= new Date();
-            var dob = new Date(this.model.DOB)
-            var CurrentDate = new Date();
-            var ageCalc = CurrentDate.getFullYear() - dob.getFullYear();
-            this.model.Age = ageCalc;
-            //this.getValidDOBDate(this.model.DOB);
-        }
-    }
 
-    onAnniversaryDateChanged(event: IMyDateModel) {
-        if (event) {
-        }
-    }
-    IsNewImageEvent(FName) {
-        this.IsNewImage = true;
-    }
-    getFileName(FName) {
-        this.model.Image = FName;
-    }
     ClearImageUrl() {
         this.IsNewImage = true;
         this.model.Image = '';
@@ -253,16 +238,6 @@ export class PatientComponentForm implements OnInit {
                 this.loader.HideLoader();
             });
         }
-    }
-    formatCnic(event: any) {
-        let input = event.target.value.replace(/\D/g, '');
-        if (input.length > 5 && input.length <= 12) {
-            input = input.slice(0, 5) + '-' + input.slice(5);
-        } else if (input.length > 12) {
-            input = input.slice(0, 5) + '-' + input.slice(5, 12) + '-' + input.slice(12, 13);
-        }
-        event.target.value = input;
-        this.Form1.controls['CNIC'].setValue(input, { emitEvent: false });
     }
     LoadDoctor() {
         $("#DoctorSearch").autocomplete({

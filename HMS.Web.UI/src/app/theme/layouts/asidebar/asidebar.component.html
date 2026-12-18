@@ -1,162 +1,50 @@
-
-<div class="dropdown dropright TopUserMenu">
-
-    <span class="dropdown-toggle" data-toggle="dropdown" *ngIf="Usermodel.UserImage =='' || Usermodel.UserImage ==null">
-        <img src="../../../../../assets/app/media/img/icons/person-male.png" />
-    </span>
-    <span class="dropdown-toggle" data-toggle="dropdown" *ngIf="Usermodel.UserImage !='' && Usermodel.UserImage != null">
-        <img [src]="Usermodel.UserImage">
-    </span>
-    <div class="dropdown-menu">
-        <div class="user_info p-3">
-            <p class="text-muted mb-0">
-                You are Login as
-
-            </p>
-            <h6 class="mt-2">
-                {{Usermodel.Name}}
-            </h6>
-            <hr>
-        </div>
-        <a *ngIf="Email=='saleem4292@gmail.com'" class="dropdown-item" routerLink="/home/Admin">Payment</a>
-        <a *ngIf="Email=='saleem4292@gmail.com'" class="dropdown-item" routerLink="/home/Admin/Subscriber">Subscriber</a>
-        <a class="dropdown-item" (click)="AddProfile()">View Profile</a>
-        <a class="dropdown-item" routerLink="/home/changepassword">Change Password</a>
-        <a class="dropdown-item" (click)="Logout()">Logout</a>
+<nav class="sidebar" aria-label="Main menu">
+    <div class="brand">
+        <span class="brand-mark"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#logo"></use></svg></span>
+        <span class="name">EasyHMS</span>
     </div>
-</div>
 
-<ul class="MenuBar" [style.display]="_AsidebarService.MenuId()==1 ? 'block' : 'none'">
+    <div class="menu-area">
+        <p class="menu-label">Menu</p>
+        <ul class="menu" [hidden]="!DashboardMenu.IsShowMenus() || _AsidebarService.MenuId() !== 1">
+            <li *ngFor="let item of menuItems" routerLinkActive="active">
+                <a [routerLink]="item.link" [title]="item.label">
+                    <svg aria-hidden="true"><use [attr.xlink:href]="iconUrl + item.icon"></use></svg>
+                    <span>{{item.label}}</span>
+                </a>
+            </li>
+            <li [class.active]="IsMoreActive()">
+                <button type="button" title="More" aria-haspopup="true" [attr.aria-expanded]="isMoreOpen" (click)="ToggleMore($event)">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#ellipsis"></use></svg>
+                    <span>More</span>
+                </button>
+            </li>
+        </ul>
+    </div>
 
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(78)>-1">
-        <a routerLink="dashboard">
-            <span><i class="icon-pie-chart iconImage"></i></span>
-            <span class="title">Dashboard</span>
-        </a>
-    </li>
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(22)>-1">
-        <a routerLink="Appoint">
-            <span><i class="icon-calendar-31 iconImage"></i></span>
-            <span class="title">Schedule</span>
-        </a>
-    </li>
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(11)>-1">
-        <a routerLink="Patient">
-            <span><i class="icon-user iconImage"></i></span>
-            <span class="title">Patients</span>
-        </a>
-    </li>
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(80)>-1">
-        <a routerLink="Admit">
-            <span><i class="icon-user iconImage"></i></span>
-            <span class="title">Admit Patients</span>
-        </a>
-    </li>
-
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(21)>-1">
-        <a routerLink="Prescription">
-            <span><i class="icon-file-empty iconImage"></i></span>
-            <span class="title">Prescription</span>
-        </a>
-    </li>
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(12)>-1">
-        <a routerLink="Billing">
-            <span><i class="icon-coin-dollar iconImage"></i></span>
-            <span class="title">Billing</span>
-        </a>
-    </li>
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(113)>-1">
-        <a routerLink="lab">
-            <span><i class="icon-coin-dollar iconImage"></i></span>
-            <span class="title">Lab</span>
-        </a>
-    </li>
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive more-menu">
-        <div class="dropdown dropright">
-            <a data-toggle="dropdown" class="text-white">
-                <span class="iconImage">
-                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" width="1em" height="1em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><path d="M16 12a2 2 0 1 1 4 0a2 2 0 0 1-4 0zm-6 0a2 2 0 1 1 4 0a2 2 0 0 1-4 0zm-6 0a2 2 0 1 1 4 0a2 2 0 0 1-4 0zm2-1a1 1 0 1 0 0 2a1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2a1 1 0 0 0 0-2zm6 0a1 1 0 1 0 0 2a1 1 0 0 0 0-2z" fill="currentColor" /></svg>
-                </span>
-                More
-            </a>
-            <div class="dropdown-menu">
-                <ul>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(63)>-1">
-                        <a routerLink="/home/Sale/savesale" [queryParams]="{ id: 0 }">
-                            <span><i class="icon-wallet iconImage"></i></span>
-                            <span class="title">POS</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(123)>-1">
-                        <a routerLink="/home/saleinv" [queryParams]="{ id: 0 }">
-                            <span><i class="icon-wallet iconImage"></i></span>
-                            <span class="title">Sales</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(126)>-1">
-                        <a routerLink="/home/quoteinv" [queryParams]="{ id: 0 }">
-                            <span><i class="icon-wallet iconImage"></i></span>
-                            <span class="title">Quotes</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(61)>-1">
-                        <a routerLink="/home/Item">
-                            <span><i class="icon-wallet iconImage"></i></span>
-                            <span class="title">Items</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(20)>-1">
-                        <a routerLink="Income">
-                            <span><i class="icon-wallet iconImage"></i></span>
-                            <span class="title">Income</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(14)>-1">
-                        <a routerLink="Expense">
-                            <span><i class="icon-cash-dollar iconImage"></i></span>
-                            <span class="title">Expenses</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(62)>-1">
-                        <a routerLink="/home/Invoice">
-                            <span><i class="icon-wallet iconImage"></i></span>
-                            <span class="title">Purchases</span>
-                        </a>
-                    </li>
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(76)>-1">
-                        <a routerLink="/home/session">
-                            <span><i class="icon-chart-settings iconImage"></i></span>
-                            <span class="title">Session</span>
-                        </a>
-                    </li>
-
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Modules.indexOf(5)>-1">
-                        <a routerLink="/home/report">
-                            <span><i class="icon-chart-settings iconImage"></i></span>
-                            <span class="title">Reports</span>
-                        </a>
-                    </li>
-
-                    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive" *ngIf="Rights.indexOf(118)>-1">
-                        <a routerLink="/home/setup">
-                            <span><i class="icon-cog iconImage"></i></span>
-                            <span class="title">Setting</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
+    <div class="sidebar-footer">
+        <div class="user-card">
+            <img *ngIf="Usermodel.UserImage" [src]="Usermodel.UserImage" alt="">
+            <span class="avatar" *ngIf="!Usermodel.UserImage">{{initials}}</span>
+            <span class="user-text">
+                <span class="user-name">{{Usermodel.Name}}</span>
+                <span class="user-role">{{roleName}}</span>
+            </span>
         </div>
-    </li>
+        <ul class="menu">
+            <li>
+                <button type="button" title="Logout" (click)="Logout()">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#log-out"></use></svg>
+                    <span>Logout</span>
+                </button>
+            </li>
+        </ul>
+    </div>
+    <button type="button" class="rail" tabindex="-1" title="Toggle Sidebar" aria-label="Toggle Sidebar" (click)="_AsidebarService.ToggleSidebar()"></button>
+</nav>
 
-
-
-    <li routerLinkActive="active" [hidden]="!DashboardMenu.IsShowMenus()" class="skyblueActive">
-        <a (click)="Logout()" id="LogOut" style="color: #fff;">
-
-            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" role="img" width="1em" height="1em" style="font-size:24px;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><path d="M5 11h8v2H5v3l-5-4l5-4v3zm-1 7h2.708a8 8 0 1 0 0-12H4a9.985 9.985 0 0 1 8-4c5.523 0 10 4.477 10 10s-4.477 10-10 10a9.985 9.985 0 0 1-8-4z" fill="currentColor" /></svg>
-        </a>
-    </li>
-</ul>
-
-
-<div class="clearfix"></div>
+<div class="more-panel" *ngIf="isMoreOpen" [style.top.px]="moreTop">
+    <a *ngFor="let item of moreItems" [routerLink]="item.link" [queryParams]="item.queryParams" routerLinkActive="active">
+        <svg aria-hidden="true"><use [attr.xlink:href]="iconUrl + item.icon"></use></svg>{{item.label}}
+    </a>
+</div>

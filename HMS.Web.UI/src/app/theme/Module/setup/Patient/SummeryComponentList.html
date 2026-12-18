@@ -1,769 +1,91 @@
-﻿
-<div class="col-sm-12 AddRoleWraper">
-    <div class="row headSection paginationHead">
-        <div class="patient-header">
-            <!-- LEFT: Patient Information -->
-            <div class="patient-details">
-                <div class="patient-name">
-                    {{model.PatientName}}
-                </div>
-                <div class="patient-info-row">
-                    <span class="patient-info">
-                        {{ model.Gender == 1 ? 'Male' : model.Gender == 2 ? 'Female' : 'Other' }}
-                    </span>
-                    <span class="divider">|</span>
-                    <span class="patient-info">
-                        {{model.Age}} Y
-                    </span>
-                </div>
-            </div>
+<div class="backdrop" (click)="closed.emit()"></div>
+<section class="sheet" role="dialog" aria-modal="true" aria-label="Patient summary" tabindex="-1" #sheet>
+    <header class="sheet-head">
+        <span class="avatar"><img *ngIf="PatientImage" [src]="PatientImage" alt=""><ng-container *ngIf="!PatientImage">{{Initials}}</ng-container></span>
+        <div class="patient" *ngIf="model">
+            <h2>{{model.PatientName}}</h2>
+            <p>
+                <ng-container *ngIf="Gender"><span>{{Gender}}</span><span>·</span></ng-container>
+                <ng-container *ngIf="Age"><span>{{Age}}</span><span>·</span></ng-container>
+                <span class="mrno">MR {{model.MRNO}}</span>
+            </p>
         </div>
-    </div>
-    <div class="Cardview m-0 px-2">
-        <div class="card- border-0">
-            <span class="clsoe closePatietnDetail">
-                <a routerLink="/home/Patient"><i class="icon icon-cross"></i></a>
-
-            </span>
-            <div class="card-body p-2 NavtabLine">
-                <ul class="nav nav-tabs">
-                    <li class="nav-item active" (click)="HomePage()" *ngIf="Rights.indexOf(23)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Home">
-                            Home
-                        </a>
-                    </li>
-                    <li class="nav-item" (click)="loadVital()" *ngIf="Rights.indexOf(24)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Vital">Vital </a>
-                    </li>
-                    <li class="nav-item" (click)="HomePage()" *ngIf="Rights.indexOf(23)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Basic"> Basic Info </a>
-                    </li>
-                    <li class="nav-item" (click)="ShowAppointment()" *ngIf="Rights.indexOf(13)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Appointments">Appointments </a>
-                    </li>
-                    <li class="nav-item" (click)="HomePage()" *ngIf="Rights.indexOf(23)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Health">
-                            Health Information
-                        </a>
-                    </li>
-                    <li class="nav-item" (click)="HomePage()" *ngIf="Rights.indexOf(23)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Medical">Medical History </a>
-                    </li>
-                    <li class="nav-item" (click)="LoadBillList()" *ngIf="Rights.indexOf(12)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Billing">Billing  </a>
-                    </li>
-                    <li class="nav-item" (click)="LoadDocuments()" *ngIf="Rights.indexOf(25)>-1">
-                        <a class="nav-link" data-toggle="tab" href="#Documents">Documents  </a>
-                    </li>
-                </ul>
-                <!-- Tab panes -->
-                <div class="tab-content" *ngIf="IsPatient==false">
-                    <router-outlet></router-outlet>
-                </div>
-                <div class="tab-content" *ngIf="IsPatient">
-                    <div class="tab-pane active" id="Home">
-                        <div class="row mt-2">
-                            <div class="col-sm-5">
-                                <div class="card">
-                                    <div class="card-header gray">Personal Information</div>
-                                    <div class="card-body">
-
-                                        <div class="row">
-
-                                            <div class="col-sm-5">
-                                                <label>
-                                                    Mobile:
-                                                </label>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <span>
-                                                    {{model.Mobile}}
-                                                </span>
-                                            </div>
-
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-sm-5">
-                                                <label>
-                                                    Patient:
-                                                </label>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <span>
-                                                    {{model.PatientName}}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-sm-5">
-                                                <label>
-                                                    Email:
-                                                </label>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <span>
-                                                    {{model.Email}}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-sm-5">
-                                                <label>
-                                                    Patient ID:
-                                                </label>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <span>
-                                                    {{model.ID}}
-                                                </span>
-                                            </div>
-                                        </div>
-                                        <div class="row">
-                                            <div class="col-sm-5">
-                                                <label>
-                                                    O/s Amt:
-                                                </label>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <span>
-                                                    PKR {{OutStdAmount}} Send Reminder
-                                                </span>
-                                            </div>
-                                        </div>
-
-
-                                        <div class="row">
-                                            <div class="col-sm-5">
-                                                <label>
-                                                    Clinics
-                                                </label>
-                                            </div>
-                                            <div class="col-sm-6">
-                                                <span>
-                                                    {{ClinicName}}
-                                                </span>
-                                            </div>
-                                        </div>
-
-                                        <div class="row">
-                                            <div class="col-sm-12">
-                                                <div class="custom-control custom-checkbox 2 mt-2 d-flex align-items-center">
-                                                    <input type="checkbox" class="custom-control-input" id="CurrentPat" name="CurrentPat">
-                                                    <label class="custom-control-label" for="CurrentPat">Mark as Current Patient</label>
-                                                </div>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="mt-5">
-                                    <div class="card">
-                                        <div class="card-header gray">Medical History</div>
-                                        <div class="card-body">
-                                            <span *ngIf="model.MedicalHistory!=null || model.CurrentMedication!=null||model.HabitsHistory!=null">
-                                                Past Medical History: {{model.MedicalHistory}}<br />
-                                                Family History:{{model.CurrentMedication}}<br />
-                                                Surgical History:{{model.HabitsHistory}}
-                                            </span>
-                                            <span *ngIf="model.MedicalHistory==null && model.CurrentMedication==null && model.HabitsHistory == null">
-                                                No Data Found
-                                            </span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-
-                            <div class="col-sm-7">
-                                <div class="card">
-                                    <div class="card-header gray">Visits / Prescriptions</div>
-                                    <div class="card-body">
-                                        <table class="table table-bordered">
-                                            <tbody>
-                                                <tr *ngFor="let p of emr_prescription_dynamicArray">
-                                                    <td>
-                                                        {{p.AppointmentDate |date: 'MM/dd/yyyy'}}
-                                                    </td>
-                                                    <td>
-                                                        <p>
-                                                            <strong>Rx:</strong><span *ngFor="let m of p.MedicineList">{{m}}&nbsp;,</span>
-
-                                                        </p>
-                                                        <p *ngIf="p.emr_prescription_complaint.length > 0">
-
-                                                            <strong> Complaint:</strong><span *ngFor="let c of p.emr_prescription_complaint">{{c.Complaint}}&nbsp;, </span>
-                                                        </p>
-                                                        <p *ngIf="p.emr_prescription_diagnos.length > 0">
-                                                            <strong>Diagnos:</strong> <span *ngFor="let c of p.emr_prescription_diagnos">{{c.Diagnos}}&nbsp;,</span>
-                                                        </p>
-                                                        <p *ngIf="p.emr_prescription_investigation.length > 0">
-                                                            <strong>Investigation:</strong> <span *ngFor="let c of p.emr_prescription_investigation">{{c.Investigation}}&nbsp;,</span>
-                                                        </p>
-                                                        <p *ngIf="p.emr_prescription_observation.length > 0">
-                                                            <strong>Examination:</strong> <span *ngFor="let c of p.emr_prescription_observation">{{c.Observation}}&nbsp;,</span>
-                                                        </p>
-                                                    </td>
-                                                    <td>
-                                                        {{p.PaidAmount}}
-                                                        O/s:PKR {{p.OutAmount}}
-                                                    </td>
-                                                    <td (click)="PrintRxform(p.ID)">
-                                                        <span class="icon icon-p text-danger">
-                                                            <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="font-size:30px;" aria-hidden="true" role="img" width="1em" height="1em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 48 48"><g fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 4a1 1 0 0 0-1 1v38a1 1 0 0 0 1 1h28a1 1 0 0 0 1-1V15a1 1 0 0 0-.293-.707l-10-10A1 1 0 0 0 28 4H10zm1 38V6h16v9a1 1 0 0 0 1 1h9v26H11zm24.586-28L29 7.414V14h6.586zM17 33h2v-7h1.586l5 5l-3.293 3.293l1.414 1.414L27 32.414l3.293 3.293l1.414-1.414L28.414 31l3.293-3.293l-1.414-1.414L27 29.586l-3.605-3.605A4 4 0 0 0 23 18h-5a1 1 0 0 0-1 1v14zm6-9h-4v-4h4a2 2 0 1 1 0 4z" fill="currentColor" /></g></svg>
-                                                        </span>
-                                                    </td>
-                                                </tr>
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane" id="Basic">
-                        <div class="px-4 mt-1">
-
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <form [formGroup]="Form7" novalidate (ngSubmit)="PatientSaveOrUpdate(Form7.valid)">
-                                        <div class="row mt-4">
-                                            <div class="col-sm-6">
-
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0 required"> Name</label>
-                                                    </div>
-                                                    <div class="col-8 d-flex">
-                                                        <select class="form-control" style="max-width:100px;" formControlName="PrefixTittleId" [(ngModel)]="model.PrefixTittleId">
-                                                            <option *ngFor="let item of TittleList" [value]="item.ID">
-                                                                {{item.Value}}
-                                                            </option>
-                                                        </select>
-                                                        <input type="text" class="form-control border-left-0" formControlName="PatientName" [(ngModel)]="model.PatientName" />
-                                                        <small class="text-danger" *ngIf="Form7.controls.PatientName.hasError('required') && submitted">
-                                                            This value is required.
-                                                        </small>
-                                                    </div>
-                                                </div>
-
-                                                <div class="row form-group">
-
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0 required"> Age</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <div class="row">
-                                                            <div class="col-sm-4">
-                                                                <input type="text" formControlName="Age" [(ngModel)]="model.Age" (change)="AgeChange()" class="form-control  form-control-alternative" placeholder="Age">
-                                                                <small class="text-danger" *ngIf="Form7.controls.Age.hasError('required') && submitted">
-                                                                    This value is required.
-                                                                </small>
-                                                            </div>
-                                                            <div class="col-sm-1 p-0 mt-2 text-center">
-                                                                OR
-                                                            </div>
-
-                                                            <div class="col-sm-5">
-                                                                <Datetime-Component formControlName="DOB" placeholder="DD/MM/YYYY" (DateChangeValue)="onDOBChanged($event)" [(ngModel)]="model.DOB">
-                                                                </Datetime-Component>
-
-                                                            </div>
-
-                                                            <div class="col-2 text-right">
-                                                                <label class="form-control-label mt-2 pl-0" for="input-username"> DOB</label>
-                                                            </div>
-
-                                                        </div>
-
-                                                    </div>
-                                                </div>
-
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0 required" for="input-username"> Gender</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <select class="form-control  form-control-alternative" formControlName="Gender" [(ngModel)]="model.Gender">
-                                                            <option *ngFor="let item of GenderList" [value]="item.ID">
-                                                                {{item.Value}}
-                                                            </option>
-                                                        </select>
-                                                        <small class="text-danger" *ngIf="Form7.controls.Gender.hasError('required') && submitted">
-                                                            This value is required.
-                                                        </small>
-                                                    </div>
-                                                </div>
-
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0 required" for="input-username"> Mobile</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <input type="text" id="" formControlName="Mobile" [(ngModel)]="model.Mobile" class="form-control  form-control-alternative" appPhoneMask placeholder="923001234567">
-                                                        <small class="text-danger" *ngIf="Form7.controls.Mobile.hasError('required') && submitted">
-                                                            This value is required.
-                                                        </small>
-                                                        <small *ngIf="Form7.controls.Mobile.hasError('pattern') && !Form7.controls.Mobile.hasError('required')">
-                                                            Please enter valid Mobile No.
-                                                        </small>
-                                                    </div>
-                                                </div>
-
-
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Email</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <input type="text" id="" formControlName="Email" [(ngModel)]="model.Email" class="form-control  form-control-alternative" placeholder="Email">
-
-                                                    </div>
-                                                </div>
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0 required" for="input-username"> CNIC</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <input type="text" id="" formControlName="CNIC" [(ngModel)]="model.CNIC" class="form-control  form-control-alternative" placeholder="XXXXX-XXXXXXX-X" maxlength="15"(input)=" formatCnic($event)">
-                                                        <small class="text-danger" *ngIf="Form7.controls.CNIC.hasError('required') && submitted">
-                                                            This value is required.
-                                                        </small>
-                                                    </div>
-                                                </div>
-
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0" for="input-username"> MRNO</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <input type="text" id="" formControlName="MRNO" [(ngModel)]="model.MRNO" class="form-control  form-control-alternative" placeholder="MRNO" readonly="readonly">
-                                                        <small class="text-danger" *ngIf="Form7.controls.MRNO.hasError('required') && submitted">
-                                                            This value is required.
-                                                        </small>
-
-                                                    </div>
-                                                </div>
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Bill Type</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <select class="form-control  form-control-alternative" formControlName="BillTypeId" [(ngModel)]="model.BillTypeId">
-                                                            <option *ngFor="let item of BillTypeList" [value]="item.ID">
-                                                                {{item.Value}}
-                                                            </option>
-                                                        </select>
-                                                        <small class="text-danger" *ngIf="Form7.controls.Gender.hasError('required') && submitted">
-                                                            This value is required.
-                                                        </small>
-                                                    </div>
-                                                </div>
-                                                <div class="row form-group">
-                                                    <div class="col-4 text-right">
-                                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Note</label>
-                                                    </div>
-                                                    <div class="col-8">
-                                                        <textarea type="text" class="form-control m-input" placeholder="Note" formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
-
-                                                    </div>
-                                                </div>
-
-                                            </div>
-                                            <div class="col-sm-5">
-                                                <div class="img-box">
-                                                    <div class="col-sm-12" *ngIf="model.Image!=''">
-                                                        <img [src]="PatientImage" class="Img_upload" />
-                                                    </div>
-                                                    <File-Component class="UploadActnWrap" [(ngModel)]="model.Image" (ClearModel)="ClearImageUrl()" (FileNameEvent)="getImageUrlName($event)" (IsNewFileEvents1)="IsNewImageEvent($event)" [ImageWithAddress]="true" [ngModelOptions]="{standalone:true}"></File-Component>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        <!--<div class="modal-footer">
-                                            <button type="submit" class="btn btn-primary">Update</button>
-                                        </div>-->
-                                    </form>
-
-                                </div>
-                                <div class="col-sm-12">
-                                    <form [formGroup]="Form7" novalidate (ngSubmit)="PatientSaveOrUpdate(Form7.valid)">
-                                        <div class="row justify-content-between mt-4">
-                                            <div class="col-sm-6">
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Blood Group
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <select class="form-control " formControlName="BloodGroupId" [(ngModel)]="model.BloodGroupId">
-                                                                <option *ngFor="let item of BloodList" [value]="item.ID">
-                                                                    {{item.Value}}
-                                                                </option>
-                                                            </select>
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Anniversary Date
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <Datetime-Component formControlName="AnniversaryDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onAnniversaryDateChanged($event)" [(ngModel)]="model.AnniversaryDate">
-                                                            </Datetime-Component>
-
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Contact No (Alt)
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <input class="form-control" formControlName="ContactNo" [(ngModel)]="model.ContactNo" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Emergency No.
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <input class="form-control" formControlName="EmergencyNo" [(ngModel)]="model.EmergencyNo" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Address
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <textarea class="form-control" formControlName="Address" [(ngModel)]="model.Address"></textarea>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Notes
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <textarea class="form-control" formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                                <div class="row">
-                                                    <div class="col-sm-4 text-right">
-                                                        <label>
-                                                            Referred by
-                                                        </label>
-                                                    </div>
-                                                    <div class="col-sm-8">
-                                                        <div class="form-group">
-                                                            <input class="form-control" formControlName="ReferredBy" [(ngModel)]="model.ReferredBy" placeholder="Enter Name" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-
-                                            </div>
-
-                                        </div>
-                                        <div class="modal-footer" *ngIf="ControlRights.CreateRights">
-                                            <button type="submit" class="btn btn-primary">Update</button>
-                                        </div>
-                                    </form>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="tab-pane" id="Health">
-                        <form [formGroup]="Form7" novalidate (ngSubmit)="PatientSaveOrUpdate(Form7.valid)">
-                            <div class="row mt-5">
-                                <div class="col-sm-12 CustomAccordion">
-
-                                    <ngb-accordion [closeOthers]="true" activeIds="static-1">
-
-                                        <ngb-panel id="static-1">
-                                            <ng-template ngbPanelTitle>
-                                                <span>
-                                                    <img src="../assets/app/media/img/icons/illness.png" class="img-fluid radius">
-
-                                                    Illness
-                                                </span><i class="icon-chevron-right iconImage"></i>
-                                            </ng-template>
-                                            <ng-template ngbPanelContent>
-                                                <div class="col-sm-12">
-                                                    <div class="row">
-                                                        <div class="custom-control custom-checkbox mb-3">
-                                                            <input type="checkbox" class="custom-control-input" id="customCheck" formControlName="Illness_Diabetes" [(ngModel)]="model.Illness_Diabetes">
-                                                            <label class="custom-control-label" for="customCheck">Diabetes</label>
-                                                        </div>
-
-                                                        <div class="custom-control custom-checkbox mb-3 ml-5">
-                                                            <input type="checkbox" class="custom-control-input" id="customCheckTuberculosis" formControlName="Illness_Tuberculosis" [(ngModel)]="model.Illness_Tuberculosis">
-                                                            <label class="custom-control-label" for="customCheckTuberculosis">Tuberculosis</label>
-                                                        </div>
-
-                                                        <div class="custom-control custom-checkbox mb-3 ml-5">
-                                                            <input type="checkbox" class="custom-control-input" id="customCheckHeartPatient" formControlName="Illness_HeartPatient" [(ngModel)]="model.Illness_HeartPatient">
-                                                            <label class="custom-control-label" for="customCheckHeartPatient"> Heart Patient</label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="custom-control custom-checkbox mb-3">
-                                                            <input type="checkbox" class="custom-control-input" id="customCheckBloodPressure" formControlName="Illness_BloodPressure" [(ngModel)]="model.Illness_BloodPressure">
-                                                            <label class="custom-control-label" for="customCheckBloodPressure">Blood Pressure</label>
-                                                        </div>
-
-                                                        <div class="custom-control custom-checkbox mb-3 ml-5">
-                                                            <input type="checkbox" class="custom-control-input" id="customCheckMigraine" formControlName="Illness_Migraine" [(ngModel)]="model.Illness_Migraine">
-                                                            <label class="custom-control-label" for="customCheckMigraine">Migraine</label>
-                                                        </div>
-
-                                                        <div class="custom-control custom-checkbox mb-3 ml-5">
-                                                            <input type="checkbox" class="custom-control-input" id="customCheckLungsRelated" formControlName="Illness_LungsRelated" [(ngModel)]="model.Illness_LungsRelated">
-                                                            <label class="custom-control-label" for="customCheckLungsRelated">  Lungs related</label>
-                                                        </div>
-                                                    </div>
-                                                    <div class="row">
-                                                        <div class="mb-3 col-sm-7 p-0 mt-1">
-                                                            <div class="form-group">
-                                                                <input class="form-control" style="max-width: 428px;" placeholder="Other" formControlName="Illness_Other" [(ngModel)]="model.Illness_Other" />
-                                                            </div>
-                                                        </div>
-                                                    </div>
-
-                                                </div>
-                                            </ng-template>
-                                        </ngb-panel>
-
-                                        <ngb-panel id="static2">
-                                            <ng-template ngbPanelTitle>
-                                                <span>
-                                                    <img src="../assets/app/media/img/icons/allergies.png" class="img-fluid radius">
-
-                                                    Allergies
-                                                </span><i class="icon-chevron-right iconImage"></i>
-                                            </ng-template>
-                                            <ng-template ngbPanelContent>
-                                                <div class="row">
-                                                    <div class="col-sm-5">
-                                                        <div class="form-group">
-                                                            <input class="form-control" placeholder="Food" formControlName="Allergies_Food" [(ngModel)]="model.Allergies_Food" />
-                                                        </div>
-
-                                                        <div class="form-group mt-3 mb-3">
-                                                            <input class="form-control" placeholder="Drug" formControlName="Allergies_Drug" [(ngModel)]="model.Allergies_Drug" />
-                                                        </div>
-
-                                                        <div class="form-group">
-                                                            <input class="form-control" placeholder="Others" formControlName="Allergies_Other" [(ngModel)]="model.Allergies_Other" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </ng-template>
-                                        </ngb-panel>
-
-
-                                        <ngb-panel id="static3">
-                                            <ng-template ngbPanelTitle>
-                                                <span>
-                                                    <img src="../assets/app/media/img/icons/habits.png" class="img-fluid radius">
-
-                                                    Habits
-                                                </span><i class="icon-chevron-right iconImage"></i>
-                                            </ng-template>
-                                            <ng-template ngbPanelContent>
-                                                <div class="row">
-                                                    <div class="col-sm-8">
-                                                        <table class="table table-bordered">
-                                                            <tbody>
-                                                                <tr>
-                                                                    <td style="width:200px">
-                                                                        <h6>
-                                                                            Smoking
-                                                                        </h6>
-                                                                    </td>
-
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio mr-5">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Smoking" id="Habits_Smoking" value="N" formControlName="Habits_Smoking" [(ngModel)]="model.Habits_Smoking">
-                                                                            <label class="custom-control-label" for="Habits_Smoking">Never</label>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio mr-5">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Smoking" id="Habits_Smoking1" value="O" formControlName="Habits_Smoking" [(ngModel)]="model.Habits_Smoking">
-                                                                            <label class="custom-control-label" for="Habits_Smoking1">Occational</label>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Smoking" id="Habits_Smoking2" value="H" formControlName="Habits_Smoking" [(ngModel)]="model.Habits_Smoking">
-                                                                            <label class="custom-control-label" for="Habits_Smoking2">Habitual</label>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-
-
-
-                                                                <tr>
-                                                                    <td>
-                                                                        <h6>
-                                                                            Drinking
-                                                                        </h6>
-                                                                    </td>
-
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio mr-5">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Drinking" id="Habits_Drinking" value="N" formControlName="Habits_Drinking" [(ngModel)]="model.Habits_Drinking">
-                                                                            <label class="custom-control-label" for="Habits_Drinking">Never</label>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio mr-5">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Drinking" id="Habits_Drinking1" value="O" formControlName="Habits_Drinking" [(ngModel)]="model.Habits_Drinking">
-                                                                            <label class="custom-control-label" for="Habits_Drinking1">Occational</label>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Drinking" id="Habits_Drinking2" value="H" formControlName="Habits_Drinking" [(ngModel)]="model.Habits_Drinking">
-                                                                            <label class="custom-control-label" for="Habits_Drinking2">Habitual</label>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-
-
-                                                                <tr>
-                                                                    <td>
-                                                                        <h6>
-                                                                            Tobacco
-                                                                        </h6>
-                                                                    </td>
-
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio mr-5">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Tobacco" id="Habits_Tobacco" value="N" formControlName="Habits_Tobacco" [(ngModel)]="model.Habits_Tobacco">
-                                                                            <label class="custom-control-label" for="Habits_Tobacco">Never</label>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio mr-5">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Tobacco" id="Habits_Tobacco1" value="O" formControlName="Habits_Tobacco" [(ngModel)]="model.Habits_Tobacco">
-                                                                            <label class="custom-control-label" for="Habits_Tobacco1">Occational</label>
-                                                                        </div>
-                                                                    </td>
-                                                                    <td>
-                                                                        <div class="custom-control custom-radio">
-                                                                            <input type="radio" class="custom-control-input" name="Habits_Tobacco" id="Habits_Tobacco2" value="H" formControlName="Habits_Tobacco" [(ngModel)]="model.Habits_Tobacco">
-                                                                            <label class="custom-control-label" for="Habits_Tobacco2">Habitual</label>
-                                                                        </div>
-                                                                    </td>
-                                                                </tr>
-                                                            </tbody>
-                                                        </table>
-
-                                                    </div>
-
-                                                </div>
-
-
-                                                <div class="row">
-                                                    <div class="col-sm-8 mt-2">
-                                                        <div class="form-group">
-                                                            <input class="form-control" placeholder="Others" formControlName="Habits_Other" [(ngModel)]="model.Habits_Other" />
-                                                        </div>
-                                                    </div>
-                                                </div>
-                                            </ng-template>
-                                        </ngb-panel>
-
-
-                                    </ngb-accordion>
-                                </div>
-                            </div>
-                            <div class="modal-footer"*ngIf="ControlRights.CreateRights">
-                                <button type="submit" class="btn btn-primary">Update</button>
-                            </div>
-                        </form>
-                    </div>
-                    <div class="tab-pane" id="Medical">
-                        <form [formGroup]="Form7" novalidate (ngSubmit)="PatientSaveOrUpdate(Form7.valid)">
-                            <div class="row mt-5">
-                                <div class="col-sm-7">
-                                    <div class="row">
-                                        <div class="col-sm-4 text-right">
-                                            <label>
-                                                Past Medical History
-                                            </label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <div class="form-group">
-                                                <textarea class="form-control" formControlName="MedicalHistory" [(ngModel)]="model.MedicalHistory"></textarea>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-sm-4 text-right">
-                                            <label>
-                                                Family History
-                                            </label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <div class="form-group">
-                                                <input class="form-control" formControlName="CurrentMedication" [(ngModel)]="model.CurrentMedication" />
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div class="row">
-                                        <div class="col-sm-4 text-right">
-                                            <label>
-                                                Surgical History
-                                            </label>
-                                        </div>
-                                        <div class="col-sm-8">
-                                            <div class="form-group">
-                                                <input class="form-control" formControlName="HabitsHistory" [(ngModel)]="model.HabitsHistory" />
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer"*ngIf="ControlRights.CreateRights">
-                                <button type="submit" class="btn btn-primary">Update</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-
-            </div>
+    </header>
+    <div class="tab-bar">
+        <div role="tablist" aria-label="Patient summary">
+            <button type="button" role="tab" *ngFor="let item of Tabs" [class.active]="Tab === item.id" [attr.aria-selected]="Tab === item.id" (click)="OpenTab(item.id)">
+                <svg aria-hidden="true"><use [attr.xlink:href]="'assets/app/media/img/icons.svg#' + item.icon"></use></svg>{{item.label}}
+            </button>
         </div>
     </div>
 
+    <div class="sheet-body" *ngIf="model" #body>
+        <div class="home" *ngIf="Tab === 'home'">
+            <div class="home-column">
+                <article class="card tone-primary">
+                    <h3><span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-round"></use></svg></span>Personal Information</h3>
+                    <dl class="details">
+                        <div><dt>Mobile</dt><dd>{{model.Mobile || '—'}}</dd></div>
+                        <div><dt>Patient</dt><dd>{{model.PatientName}}</dd></div>
+                        <div><dt>Email</dt><dd>{{model.Email || '—'}}</dd></div>
+                        <div><dt>Patient ID</dt><dd>{{model.ID}}</dd></div>
+                        <div>
+                            <dt>O/s Amt</dt>
+                            <dd class="outstanding">
+                                <span class="pill" [ngClass]="OutStdAmount > 0 ? 'warning' : 'success'">{{Currency}} {{OutStdAmount | number}}</span>
+                                <button type="button" class="reminder" (click)="SendReminder()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#bell-ring"></use></svg>Send Reminder</button>
+                            </dd>
+                        </div>
+                        <div><dt>Clinics</dt><dd>{{ClinicName}}</dd></div>
+                    </dl>
+                    <label class="current"><input type="checkbox" name="CurrentPat">Mark as Current Patient</label>
+                </article>
+                <article class="card tone-teal">
+                    <h3><span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#clipboard-list"></use></svg></span>Medical History</h3>
+                    <dl class="history">
+                        <div *ngFor="let item of MedicalHistory"><dt>{{item.label}}</dt><dd>{{item.text}}</dd></div>
+                    </dl>
+                    <p class="none" *ngIf="MedicalHistory.length === 0">No data found.</p>
+                </article>
+            </div>
+            <article class="card tone-warning">
+                <h3><span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#stethoscope"></use></svg></span>Visits / Prescriptions</h3>
+                <ol class="visits">
+                    <li *ngFor="let visit of Visits">
+                        <div>
+                            <p class="visit-date">{{visit.date | date:'dd/MM/yyyy'}}</p>
+                            <p *ngFor="let line of visit.lines"><b>{{line.label}}:</b> {{line.text}}</p>
+                            <p class="visit-amounts">
+                                <span class="pill primary">{{Currency}} {{visit.paid | number}}</span>
+                                <span class="pill" [ngClass]="visit.outstanding > 0 ? 'warning' : 'success'">O/s: {{Currency}} {{visit.outstanding | number}}</span>
+                            </p>
+                        </div>
+                        <button type="button" class="print" title="Print prescription" aria-label="Print prescription" (click)="PrintRxform(visit.id)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></button>
+                    </li>
+                </ol>
+                <p class="none" *ngIf="Visits.length === 0">No visits yet.</p>
+            </article>
+        </div>
 
+        <form class="hms-form" *ngIf="Tab === 'basic' || Tab === 'health' || Tab === 'history'" [formGroup]="Form7" novalidate (ngSubmit)="PatientSaveOrUpdate(Form7.valid)">
+            <ng-container *ngIf="Tab === 'basic'">
+                <patient-fields [form]="Form7" [model]="model" [titles]="TittleList" [genders]="GenderList" [billTypes]="BillTypeList" [submitted]="submitted" [showFather]="false" [cnicRequired]="CompanyObj.IsCNICMandatory" [photoUrl]="PatientImage"
+                                (photoUploaded)="SetImage($event)" (photoRemoved)="SetImage('')"></patient-fields>
+                <patient-personal class="more-fields" [form]="Form7" [model]="model" [bloodGroups]="BloodList" [showNotes]="false"></patient-personal>
+            </ng-container>
+            <patient-health *ngIf="Tab === 'health'" [form]="Form7" [model]="model" [showCounts]="true"></patient-health>
+            <patient-history *ngIf="Tab === 'history'" [form]="Form7" [model]="model"></patient-history>
+            <div class="form-foot" *ngIf="ControlRights.CreateRights"><button type="submit" class="primary-button">Update</button></div>
+        </form>
 
-</div>
+        <patient-vitals *ngIf="Tab === 'vital'" [patientId]="patientId"></patient-vitals>
+        <patient-appointments *ngIf="Tab === 'appointments'" [patient]="model"></patient-appointments>
+        <patient-billing *ngIf="Tab === 'billing'" [patient]="model"></patient-billing>
+        <patient-documents *ngIf="Tab === 'documents'" [patientId]="patientId"></patient-documents>
+    </div>
+
+    <button type="button" class="close-sheet" aria-label="Close" (click)="closed.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg></button>
+</section>
 
 <!-- ============================   Rx Print  Modal ========= -->
 <ng-template #PrintRx let-modal class="RxPrintModal TemplateTwo">

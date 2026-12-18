@@ -6,6 +6,20 @@ export class AsidebarService {
     private _SelectId: string = "";
     private _IntervalId: number = 0;
     private _accountId: any = [];
+    /** Desktop: the sidebar shows icons only. */
+    public IsCollapsed: boolean = false;
+    /** Mobile: the sidebar is open over the page. */
+    public IsMobileOpen: boolean = false;
+
+    ToggleSidebar(): void {
+        if (window.innerWidth < 768) {
+            this.IsMobileOpen = !this.IsMobileOpen;
+            return;
+        }
+        this.IsCollapsed = !this.IsCollapsed;
+        // Charts and calendars size themselves on window resize.
+        setTimeout(() => window.dispatchEvent(new Event('resize')));
+    }
     MenuId(): number {
         return this._MenuId;
     }

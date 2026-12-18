@@ -1,0 +1,173 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$lg: '(min-width: 1024px)';
+
+.bill-form {
+    min-height: 100vh;
+    background: $background;
+}
+
+.back {
+    @include outline-button;
+    gap: 8px;
+    width: auto;
+    padding: 8px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+
+    &:hover { text-decoration: none; }
+}
+
+.page {
+    display: grid;
+    gap: 20px;
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 16px;
+
+    @media #{$sm} { padding: 24px; }
+
+    @media #{$lg} {
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+}
+
+.cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+
+    @media #{$lg} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.box {
+    overflow: hidden;
+    border: 1px solid rgba($border, .5);
+    border-radius: 24px;
+    background: $card;
+    box-shadow: $shadow-card;
+
+    &.violet .box-head { background: linear-gradient(90deg, rgba($accent, .9), rgba($accent, .35)); }
+    &.violet .box-icon { color: $accent-foreground; }
+    &.teal .box-head { background: linear-gradient(90deg, rgba($teal-soft, .35), rgba($teal-soft, .95)); }
+    &.teal .box-icon { color: $teal-foreground; }
+}
+
+.box-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba($border, .6);
+
+    h2 {
+        margin: 0;
+        font-family: $font-sans;
+        font-size: 14px;
+        font-weight: 600;
+        line-height: 20px;
+    }
+}
+
+.box-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: rgba($card, .8);
+
+    svg { @include icon(18px, 1.8); }
+}
+
+.box-body { padding: 16px; }
+
+.grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    @media #{$sm} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+    .wide { @media #{$sm} { grid-column: 1 / -1; } }
+}
+
+.hint {
+    padding: 10px 12px;
+    border-radius: 14px;
+    background: $muted;
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+// The date picker of the bill date
+.date-field ::ng-deep .mydp {
+    border: 1px solid $border !important;
+    border-radius: 16px !important;
+    background: $card;
+    box-shadow: $shadow-sm;
+
+    .selectiongroup { border-radius: 16px; }
+
+    .selection {
+        height: 42px !important;
+        padding-left: 12px;
+        border: 0;
+        border-radius: 16px;
+        background: transparent;
+        color: $foreground;
+        font-family: $font-sans;
+        font-size: 14px !important;
+        box-shadow: none !important;
+    }
+
+    .btnpicker, .btnclear, .selbtngroup { height: 42px !important; }
+
+    .btnpicker, .btnclear {
+        border-radius: 0 16px 16px 0;
+        background: transparent;
+    }
+}
+
+.foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+
+    .grow { flex: 1; }
+    .outline-button, .primary-button { height: 40px; }
+    .outline-button { font-size: 14px; }
+}
+
+.delete {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 40px;
+    padding: 0 16px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $card;
+    box-shadow: $shadow-sm;
+    color: $danger-foreground;
+    font-family: $font-sans;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+
+    svg { @include icon(16px); }
+
+    &:hover { background: $danger-soft; }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+}

@@ -1,896 +1,262 @@
-﻿<style>
-    .dashboard-refresh-btn {
-        width: 34px;
-        height: 34px;
-        padding: 0;
-        border: 1px solid #dee2e6;
-        border-radius: 5px;
-        background: #fff;
-        color: #2c3e50;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
+<div class="dashboard">
+    <page-header heading="Dashboard" [subtitle]="'Welcome back, ' + UserName">
+        <ng-container *ngIf="IsCustomDate">
+            <Datetime-Component class="date" placeholder="From" (DateChangeValue)="onDateChanged()" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.FormDate"></Datetime-Component>
+            <Datetime-Component class="date" placeholder="To" (DateChangeValue)="onDateChanged()" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.ToDate"></Datetime-Component>
+        </ng-container>
+        <select-menu class="period" label="Period" [options]="PeriodOptions" [value]="Period" (valueChange)="onChange($event)"></select-menu>
+        <button type="button" class="action-button" aria-label="Refresh" (click)="RefreshDashboard()">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#refresh-cw"></use></svg>
+        </button>
+    </page-header>
 
-        .dashboard-refresh-btn i {
-            font-size: 15px;
-        }
-
-        .dashboard-refresh-btn:hover {
-            background: #f5f7fa;
-            border-color: #c5ccd3;
-            color: #007bff;
-            transform: rotate(20deg);
-        }
-
-    /* .dashboard-refresh-btn:active {
-            transform: scale(0.92);
-        }*/
-</style>
-<div class="col-sm-12 DashboardWraper">
-    <div class="row JournalListWrap DefaultView removeAction">
-        <div class="col-sm-12 no-padding-lr headSection paginationHead p-0">
-            <div class="col-sm-6">
-                <h3 class="page-heading mt-d-inline-block">
-                    Dashboard
-                </h3>
-            </div>
-            <div class="col-sm-6">
-                <div class="row justify-content-end mt-2 small-input">
-                    <div class="form-group col-md-4 col-lg-3" *ngIf="IsCustomDate">
-                        <Datetime-Component placeholder="From" (DateChangeValue)="onDateChanged()" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.FormDate">
-                        </Datetime-Component>
+    <div class="page-body">
+        <section>
+            <h2 class="block-title">Hospital overview</h2>
+            <div class="stats">
+                <article class="stat tone-primary wide">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">Appointments</p>
+                            <p class="stat-value">{{dashboardSummary.TotalAppointments | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-check"></use></svg></span>
                     </div>
-                    <div class="form-group col-md-4  col-lg-3" *ngIf="IsCustomDate">
-                        <Datetime-Component placeholder="To" (DateChangeValue)="onDateChanged()" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.ToDate">
-                        </Datetime-Component>
-                    </div>
-
-                    <div class="form-group mr-2" style="max-width:calc(100% - 60px)">
-                        <select class="form-control form-control-sm" (change)="onChange($event.target.value)">
-                            <option value="0">
-                                Today
-                            </option>
-                            <option value="1">
-                                Yesterday
-                            </option>
-                            <option value="2">
-                                Last 15 Days
-                            </option>
-                            <option value="3">
-                                This Month
-                            </option>
-                            <option value="4">
-                                Custom Date
-                            </option>
-                        </select>
-                    </div>
-                    <div class="form-group mr-2" style="width:60px">
-                        <button type="button"
-                                class="dashboard-refresh-btn"
-                                (click)="RefreshDashboard()"
-                                placement="top"
-                                aria-label="Refresh Dashboard">
-                            <i class="fa fa-refresh"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-            <div class="clearfix"></div>
-        </div>
-
-    </div>
-    <div>
-        <div class="row dashboardSummary">
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-2">
-                                <img src="../assets/app/media/img/icons/newPatient.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-10 text-right ps-0">
-                                <h2 class="card-title mb-0">
-                                    <span class="text-sm mb-0">Appointment</span>
-                                    {{ dashboardSummary.TotalAppointments | number:'1.0-0' }}
-                                </h2>
-                                <div class="row">
-                                    <div class="col-sm-12 text-right ps-0">
-                                        <p class="mb-0">
-                                            <span class="text-sm mb-0">New</span>
-                                            <strong class="card-title text-uppercase mb-0">
-                                                {{ dashboardSummary.NewPatients | number:'1.0-0' }}
-                                            </strong>
-                                            &nbsp;
-
-                                            <span class="text-sm mb-0">Missed</span>
-                                            <strong class="card-title text-uppercase mb-0">
-                                                {{ dashboardSummary.MissedAppointments | number:'1.0-0' }}
-                                            </strong>
-                                            &nbsp;
-
-                                            <span class="text-sm mb-0">Visit</span>
-                                            <strong class="card-title text-uppercase mb-0">
-                                                {{ dashboardSummary.PatientVisits | number:'1.0-0' }}
-                                            </strong>
-                                        </p>
-                                    </div>
-                                </div>
-                            </div>
+                    <div class="stat-split three">
+                        <div>
+                            <p class="split-label"><i class="dot tone-primary"></i>New</p>
+                            <p class="split-value">{{dashboardSummary.NewPatients | number:'1.0-0'}}</p>
+                        </div>
+                        <div>
+                            <p class="split-label"><i class="dot tone-danger"></i>Missed</p>
+                            <p class="split-value">{{dashboardSummary.MissedAppointments | number:'1.0-0'}}</p>
+                        </div>
+                        <div>
+                            <p class="split-label"><i class="dot tone-success"></i>Visit</p>
+                            <p class="split-value">{{dashboardSummary.PatientVisits | number:'1.0-0'}}</p>
                         </div>
                     </div>
-                </div>
-            </div>
+                </article>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-2">
-                                <img src="../assets/app/media/img/icons/2.png" class="img-fluid radius">
+                <article class="stat tone-teal wide">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">OPD Income</p>
+                            <p class="stat-value">{{Currency}} {{dashboardSummary.PaymentCollection | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#stethoscope"></use></svg></span>
+                    </div>
+                    <div class="stat-line">
+                        <span>Professional Fees</span>
+                        <strong>{{Currency}} {{dashboardSummary.ProfessionalFees | number:'1.0-0'}}</strong>
+                    </div>
+                </article>
+
+                <article class="stat tone-info">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">IPD Income</p>
+                            <p class="stat-value">{{Currency}} {{dashboardSummary.IPDIncome | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#bed-double"></use></svg></span>
+                    </div>
+                </article>
+
+                <article class="stat tone-success">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">Pharmacy Income</p>
+                            <p class="stat-value">{{Currency}} {{dashboardSummary.PharmacyIncome | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#pill"></use></svg></span>
+                    </div>
+                </article>
+
+                <article class="stat tone-primary">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">Pathology Income</p>
+                            <p class="stat-value">{{Currency}} {{dashboardSummary.PathologyIncome | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#microscope"></use></svg></span>
+                    </div>
+                </article>
+
+                <article class="stat tone-teal">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">General Income</p>
+                            <p class="stat-value">{{Currency}} {{dashboardSummary.GeneralIncome | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#hand-coins"></use></svg></span>
+                    </div>
+                </article>
+
+                <article class="stat tone-warning wide">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">Outstanding Amount</p>
+                            <p class="stat-value">{{Currency}} {{dashboardSummary.DueIncome | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#hourglass"></use></svg></span>
+                    </div>
+                    <p class="stat-note">Bills issued but not yet collected.</p>
+                </article>
+
+                <article class="stat tone-success wide">
+                    <div class="stat-top">
+                        <div>
+                            <p class="stat-label">Net (Earning − Expense)</p>
+                            <p class="stat-value">{{Currency}} {{TotalEarning - TotalExpense | number:'1.0-0'}}</p>
+                        </div>
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#scale"></use></svg></span>
+                    </div>
+                    <div class="stat-split two">
+                        <div class="flow up">
+                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-up-right"></use></svg>
+                            <div>
+                                <p class="split-label">Earning</p>
+                                <p class="flow-value">{{Currency}} {{TotalEarning | number:'1.0-0'}}</p>
                             </div>
-                            <div class="col-10 text-right">
-                                <div class="d-flex justify-content-end">
-                                    <span class="text-sm mb-0">OPD Income</span>  &nbsp;
-                                    <h2 class="card-title text-uppercase mb-0">
-                                        {{ dashboardSummary.PaymentCollection | number:'1.0-0' }}
-                                    </h2>
-
-                                </div>
-
-                                <div class="d-flex justify-content-end">
-                                    <span class="text-sm mb-0">Professional Fees</span> &nbsp;
-                                    <h2 class="card-title text-uppercase mb-0">
-                                        {{ dashboardSummary.ProfessionalFees | number:'1.0-0' }}
-                                    </h2>
-
-                                </div>
+                        </div>
+                        <div class="flow down">
+                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-down-right"></use></svg>
+                            <div>
+                                <p class="split-label">Expense</p>
+                                <p class="flow-value">{{Currency}} {{TotalExpense | number:'1.0-0'}}</p>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
+        </section>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/3.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.IPDIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">IPD Income</span>
-                            </div>
+        <section>
+            <h2 class="block-title">Reports &amp; insights</h2>
+            <div class="reports">
+                <article class="widget tone-primary">
+                    <div class="widget-head">
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chart-no-axes-combined"></use></svg></span>
+                        <div class="widget-title">
+                            <h2>Income &amp; Expense</h2>
+                            <p>Year to date, by month</p>
                         </div>
                     </div>
-                </div>
-            </div>
+                    <div class="widget-body">
+                        <income-chart [data]="dashboardSummary.IncomeAndExpense"></income-chart>
+                    </div>
+                </article>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/4.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.PharmacyIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Pharmacy Income</span>
-                            </div>
+                <article class="widget tone-teal">
+                    <div class="widget-head">
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#users"></use></svg></span>
+                        <div class="widget-title">
+                            <h2>Number of Patients</h2>
+                            <p>Split by group</p>
                         </div>
                     </div>
-                </div>
+                    <div class="widget-body centered">
+                        <patient-chart [male]="dashboardSummary.Male" [female]="dashboardSummary.Female" [child]="dashboardSummary.Child" [others]="dashboardSummary.Other"></patient-chart>
+                    </div>
+                </article>
             </div>
+        </section>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/5.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.PathologyIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Pathology Income</span>
-                            </div>
+        <section>
+            <h2 class="block-title">Today's activity</h2>
+            <div class="activity">
+                <article class="widget tone-primary">
+                    <div class="widget-head">
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-check"></use></svg></span>
+                        <div class="widget-title">
+                            <h2>Appointments today</h2>
+                            <p>{{dashboardSummary.TodaysAppointments.length}} scheduled</p>
                         </div>
                     </div>
-                </div>
-            </div>
+                    <div class="widget-body">
+                        <ul class="rows" *ngIf="dashboardSummary.TodaysAppointments.length; else noAppointments">
+                            <li *ngFor="let app of dashboardSummary.TodaysAppointments">
+                                <span class="time" [title]="app.StartTime + ' - ' + app.EndTime">{{app.StartTime}}</span>
+                                <span class="person">
+                                    <span class="person-name">{{app.PatientName}}</span>
+                                    <span class="person-note">{{app.DoctorName}}</span>
+                                </span>
+                                <span class="status" [ngClass]="'tone-' + _CommonService.StatusTone(app.ScheduledStatus)">{{app.ScheduledStatus}}</span>
+                            </li>
+                        </ul>
+                        <ng-template #noAppointments>
+                            <div class="empty">
+                                <span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-check"></use></svg></span>
+                                <p>No appointments today</p>
+                                <small>New bookings will show up here.</small>
+                            </div>
+                        </ng-template>
+                    </div>
+                </article>
 
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/6.png" class="img-fluid radius">
-                            </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.GeneralIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">General Income</span>
-                            </div>
+                <article class="widget tone-warning">
+                    <div class="widget-head">
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#cake"></use></svg></span>
+                        <div class="widget-title">
+                            <h2>Birthdays today</h2>
+                            <p>Patients to greet</p>
                         </div>
                     </div>
-                </div>
-            </div>
-
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/7.png" class="img-fluid radius">
+                    <div class="widget-body">
+                        <ul class="rows" *ngIf="dashboardSummary.TodaysBirthdays.length; else noBirthdays">
+                            <li *ngFor="let patient of dashboardSummary.TodaysBirthdays">
+                                <span class="person"><span class="person-name">{{patient.PatientName}}</span></span>
+                                <span class="person-note">{{patient.DOB | date:'dd MMM yyyy'}}</span>
+                            </li>
+                        </ul>
+                        <ng-template #noBirthdays>
+                            <div class="empty">
+                                <span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#cake"></use></svg></span>
+                                <p>No birthdays today</p>
+                                <small>Patient birthdays will appear here so you can send wishes.</small>
                             </div>
-                            <div class="col-8 text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ dashboardSummary.DueIncome | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Outstanding Amount</span>
+                        </ng-template>
+                    </div>
+                </article>
+
+                <article class="widget tone-teal">
+                    <div class="widget-head">
+                        <span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#clipboard-check"></use></svg></span>
+                        <div class="widget-title">
+                            <h2>Follow-ups due today</h2>
+                            <p>{{FollowUps.length}} patients</p>
+                        </div>
+                        <select-menu class="follow-up-type" label="Follow-up type" [options]="FollowUpOptions" [(value)]="FollowUpType"></select-menu>
+                    </div>
+                    <div class="widget-body">
+                        <ul class="rows" *ngIf="FollowUps.length; else noFollowUps">
+                            <li *ngFor="let app of FollowUps">
+                                <span class="person" [ngbTooltip]="app.FollowUpNotes">
+                                    <span class="person-name">{{app.PatientName}}</span>
+                                    <span class="person-note">{{app.DoctorName}}<ng-container *ngIf="app.Mobile"> · {{app.Mobile}}</ng-container><ng-container *ngIf="app.AppointmentTime"> · {{app.AppointmentTime}}</ng-container></span>
+                                </span>
+                                <span class="status tone-info" *ngIf="app.IsCreateAppointment">Scheduled</span>
+                                <button type="button" class="status tone-teal" *ngIf="!app.IsCreateAppointment" (click)="openAppointmentModal(longContent, app.Id)">+ Appointment</button>
+                            </li>
+                        </ul>
+                        <ng-template #noFollowUps>
+                            <div class="empty">
+                                <span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#clipboard-check"></use></svg></span>
+                                <p>No follow-ups due</p>
+                                <small>You're all caught up for today.</small>
                             </div>
-                        </div>
+                        </ng-template>
                     </div>
-                </div>
+                </article>
             </div>
-
-            <div class="col-summary">
-                <div class="card card-stats mb-4 mb-xl-0">
-                    <div class="card-body">
-                        <div class="row" style="flex-wrap: nowrap;">
-                            <div class="col-4">
-                                <img src="../assets/app/media/img/icons/8.png" class="img-fluid radius">
-                            </div>
-
-                            <div class="col text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{ (dashboardSummary.Expenses + dashboardSummary.ProExpenses + dashboardSummary.PurPayment) | number:'1.0-0' }}
-                                </h2>
-                                <span class="text-sm mb-0">Expense</span>
-                            </div>
-
-                            <div class="col text-right">
-                                <h2 class="card-title text-uppercase mb-0">
-                                    {{
-                                (
-                                    dashboardSummary.PaymentCollection +
-                                    dashboardSummary.IPDIncome +
-                                    dashboardSummary.PharmacyIncome +
-                                    dashboardSummary.PathologyIncome +
-                                    dashboardSummary.GeneralIncome -
-                                    (dashboardSummary.Expenses + dashboardSummary.ProExpenses + dashboardSummary.PurPayment)
-                                )
-                                | number:'1.0-0'
-                                    }}
-                                </h2>
-                                <span class="text-sm mb-0">Earning</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
-    </div>
-    <!-- =========== -->
-
-    <div class="row mt-4  customscroll-">
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header -danger">
-                    Income & Expense (YTD)
-                </div>
-                <div class="card-body">
-                    <div echarts [options]="incomeANDexpense"></div>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-6">
-            <div class="card">
-                <div class="card-header -danger">
-                    Number of Patients
-                </div>
-                <div class="card-body">
-                    <div echarts [options]="options"></div>
-
-                </div>
-
-            </div>
-        </div>
-    </div>
-
-    <div class="row mt-4 largecard">
-        <div class="col-md-6 col-lg-4">
-            <div class="card">
-                <div class="card-header">
-                    Appointments for {{TodayDate}}
-                </div>
-                <div class="card-body">
-                    <div class="row list-row border-bottom mb-2" *ngFor="let app of dashboardSummary.TodaysAppointments">
-                        <div class="col-sm-3 border-right">
-                            {{app.StartTime}}
-                            <span class="badge bg bg-primary text-white">
-                                {{app.ScheduledStatus}}
-                            </span>
-                        </div>
-                        <div class="col-sm-9">
-
-                            <p class="mb-0">
-                                <strong>
-                                    Patient:
-                                </strong> {{app.PatientName}}
-
-                            </p>
-                            <p class="mb-0">
-
-                                <strong>
-                                    Doctor:
-                                </strong>
-                                {{app.Name}}
-                            </p>
-                            <p class="text-muted">
-                                {{app.StartTime}}- {{app.EndTime}}
-                            </p>
-
-                        </div>
-                    </div>
-
-
-                </div>
-
-            </div>
-        </div>
-
-        <div class="col-md-6  col-lg-4">
-            <div class="card">
-                <div class="card-header">
-                    Birthdays for {{TodayDate}}
-                </div>
-                <div class="card-body">
-                    <div class="row list-row border-bottom mb-2" *ngFor="let app of dashboardSummary.TodaysBirthdays">
-
-                        <div class="col-sm-3 border-right" *ngIf="app.Gender==1 && app.Image==null && app.Image ==''">
-                            <span class="user_img md">
-                                <img src="../../../../../assets/app/media/img/patient-icon-4.jpg" class="img-fluid" />
-                            </span>
-                        </div>
-
-                        <div class="col-sm-3 border-right" *ngIf="(app.Gender==2 ||app.Gender==3) && app.Image==null && app.Image ==''">
-                            <span class="user_img md">
-                                <img src="../assets/app/media/img/patientgirl.png" class="img-fluid">
-                            </span>
-                        </div>
-
-                        <div class="col-sm-3 border-right" *ngIf="app.Image!=null && app.Image!='' ">
-                            <span class="user_img md">
-                                <img [src]="app.Image" class="img-fluid">
-                            </span>
-                        </div>
-
-                        <div class="col-sm-9">
-
-                            <p class="mb-0">
-
-                                <strong>
-                                    Patient:
-                                </strong>
-                                {{app.PatientName}}
-                            </p>
-                            <p class="text-muted">
-                                {{app.DOB|date: 'MM/dd/yyyy'}}
-                            </p>
-
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
-
-        <div class="col-md-6  col-lg-4">
-            <div class="card">
-                <div class="card-header">
-                    Follow-up due for {{TodayDate}}
-                    <select class="float-right" (change)="onChangeType($event.target.value)">
-                        <option value="0">All</option>
-                        <option value="1">Scheduled</option>
-                        <option value="2">Un-Scheduled</option>
-                    </select>
-                </div>
-                <div class="card-body">
-                    <div class="row list-row border-bottom mb-2" *ngFor="let app of dashboardSummary.TodaysFollowUps">
-                        <div class="col-sm-3 border-right  p-0 text-center">
-                            {{app.AppointmentTime}}
-                            <span class="badge bg bg-primary text-white" *ngIf="app.IsCreateAppointment">
-                                Scheduled
-                            </span>
-                            <span class="badge bg bg-dark text-white" *ngIf="app.IsCreateAppointment==false">
-                                Un-Scheduled
-                            </span>
-                        </div>
-                        <div class="col-sm-9" [ngbTooltip]="app.FollowUpNotes">
-
-                            <p class="mb-0">
-                                <strong>
-                                    Patient:
-                                </strong> {{app.PatientName}} {{ app.Mobile}}
-
-                            </p>
-                            <p class="mb-0">
-
-                                <strong>
-                                    Doctor:
-                                </strong>
-                                {{app.Name}}
-                            </p>
-                            <p class="text-muted" *ngIf="app.IsCreateAppointment">
-                                {{app.AppointmentTime}}-{{app.EndTime}}
-                            </p>
-                            <p class="text-muted" *ngIf="app.IsCreateAppointment==false">
-                                <button class="btn btn-outline-danger btn-sm mb-2 mr-2" style="height: 20px; padding: 0 4px;" (click)="openAppointmentModal(longContent,app.Id)">
-                                    <i class="icon icon-plus"></i> Appointment
-                                </button>
-                            </p>
-                        </div>
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
+        </section>
     </div>
 </div>
 
-
 <!-- =========== Appointment  Information Model ===================-->
 <ng-template #longContent let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Appointment Detail
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <div class="modal-body" *ngIf="Rights.indexOf(12)>-1">
-        <ngb-tabset #appt="ngbTabset" (tabChange)="onTabChange($event)">
-            <ngb-tab id="tab-selectbyid1" title="Appointment">
-                <ng-template ngbTabContent>
-                    <form [formGroup]="Form2">
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-
-                                            <label class="form-control-label mt-2" for="input-username">Patient</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <div class="input-group mb-3">
-
-                                                <input type="text" id="PatientSearchByName" class="form-control form-control-sm form-control-alternative" formControlName="PatientName" [(ngModel)]="AppointmentModel.PatientName" (click)="LoadSearchableDropdown()" (focusout)="onPatientNameEvent(AppointmentModel.PatientName)" placeholder="Search by mobile no" autocomplete="off">
-
-                                                <div class="input-group-prepend btn btn-light" style="width:50px;" (click)="openNewPatient(content)">
-                                                    <span class="svgIcon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" focusable="false" width="1em" height="1em" style="-ms-transform: rotate(360deg);-webkit-transform: rotate(360deg);transform: rotate(360deg);width: 22px;margin-right: 13px;height: 22px;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="#626262" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #5e72e4;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M20 8v6"></path><path d="M23 11h-6"></path></g></svg>
-                                                    </span>
-                                                </div>
-                                            </div>
-
-                                            <small class="text-danger" *ngIf="Form2.controls.PatientName.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2 pl-0" for="input-username"> CNIC</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" class="form-control form-control-sm form-control-alternative" formControlName="CNIC" [(ngModel)]="AppointmentModel.CNIC" placeholder="CNIC" autocomplete="off" disabled="disabled">
-
-                                            <small class="text-danger" *ngIf="Form2.controls.CNIC.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                            <small *ngIf="Form2.controls.CNIC.hasError('pattern') && !Form2.controls.CNIC.hasError('required')">
-                                                CNIC No must follow the XXXXX-XXXXXXX-X format!"
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2 pl-0" for="input-username"> Mobile</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" class="form-control form-control-sm form-control-alternative" formControlName="Mobile" [(ngModel)]="AppointmentModel.Mobile" placeholder="Mobile" autocomplete="off" disabled="disabled">
-                                            <small class="text-danger" *ngIf="Form2.controls.Mobile.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2 pl-0" for="input-username"> Patient Prob</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" id="" class="form-control form-control-sm form-control-alternative" formControlName="PatientProblem" [(ngModel)]="AppointmentModel.PatientProblem" placeholder="Patient Problem">
-                                        </div>
-                                    </div>
-
-                                    <!-- =============== -->
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Notes</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <textarea class="form-control-alternative form-control" formControlName="Notes" [(ngModel)]="AppointmentModel.Notes"></textarea>
-                                        </div>
-                                    </div>
-                                    <!-- =============== -->
-                                </div>
-                                <div class="col-sm-6">
-                                    <!-- =============== -->
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Doctor</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <select class="form-control form-control-sm form-control-alternative" (change)="DoctorChange()" formControlName="DoctorId" [(ngModel)]="AppointmentModel.DoctorId">
-                                                <option *ngFor="let item of DoctorList" [value]="item.ID">
-                                                    {{item.Name}}
-                                                </option>
-                                            </select>
-                                            <small class="text-danger" *ngIf="Form2.controls.DoctorId.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Date</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <Datetime-Component formControlName="AppointmentDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onAppDateChanged($event)" [(ngModel)]="AppointmentModel.AppointmentDate">
-                                            </Datetime-Component>
-                                            <small class="text-danger" *ngIf="Form2.controls.AppointmentDate.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <!-- =============== -->
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Time </label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" formControlName="AppointmentTime" [(ngModel)]="AppointmentModel.AppointmentTime" (click)="SelectTime()" (change)="SelectTime()" class="form-control time" id="basicExample" autocomplete="off">
-                                            <small class="text-danger" *ngIf="Form2.controls.AppointmentTime.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Status</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <select class="form-control form-control-sm form-control-alternative" formControlName="StatusId" [(ngModel)]="AppointmentModel.StatusId">
-                                                <option *ngFor="let item of StatusList" [value]="item.ID">
-                                                    {{item.Value}}
-                                                </option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Reminder</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <select class="form-control form-control-sm form-control-alternative" formControlName="ReminderId" [(ngModel)]="AppointmentModel.ReminderId">
-                                                <option *ngFor="let item of ReminderList" [value]="item.ID">
-                                                    {{item.Value}}
-                                                </option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="row">
-                            <div class="col text-right">
-                                <button class="btn btn-primary" (click)="appt.select('tab-selectbyid2')">Next</button>
-                            </div>
-                        </div>
-                    </form>
-
-                </ng-template>
-            </ngb-tab>
-            <ngb-tab id="tab-selectbyid2">
-                <ng-template ngbTabTitle>Billing</ng-template>
-                <ng-template ngbTabContent>
-                    <form [formGroup]="Form2" novalidate (ngSubmit)="AppointmentSaveOrUpdate(Form2.valid)">
-                        <div class="row">
-                            <div class="col-sm-7 mt-3">
-                                <div class="row">
-                                    <div class="col-4 text-right">
-                                        <label>
-                                            Service
-                                        </label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <input type="text" id="ServiceSearch" (click)="LoadService()" formControlName="ServiceId" [(ngModel)]="AppointmentModel.ServiceName" class="form-control form-control-sm form-control-alternative" placeholder="Search Service" autocomplete="off">
-                                            <small class="text-danger" *ngIf="Form2.controls.ServiceId.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                            <div class="d-flex justify-content-between" *ngIf="AppointmentModel.CategoryId==3 ||AppointmentModel.CategoryId==4">
-                                                <span><strong>Remaining:</strong></span>
-                                                <span class="badge badge-primary">
-                                                    {{AppointmentModel.ConsumedSessions }} / {{AppointmentModel.TotalSessions}}
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-4 text-right">
-                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Bill Date*</label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <Datetime-Component formControlName="BillDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onDateChanged($event)" [(ngModel)]="AppointmentModel.BillDate">
-                                            </Datetime-Component>
-                                            <small class="text-danger" *ngIf="Form2.controls.BillDate.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-4 text-right">
-                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Price</label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <input type="number" id="" formControlName="Price" [(ngModel)]="AppointmentModel.Price" (keyup)="CalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Price" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-4 text-right">
-
-                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Discount</label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <input type="text" id="" formControlName="Discount" [(ngModel)]="AppointmentModel.Discount" (keyup)="CalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Discount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
-                                        </div>
-                                    </div>
-                                </div>
-
-                                <div class="row">
-                                    <div class="col-4 text-right">
-                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Paid Amount</label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <input type="text" id="" formControlName="PaidAmount" [(ngModel)]="AppointmentModel.PaidAmount" (keyup)="PaidCalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Paid Amount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
-                                            <small class="text-danger" *ngIf="Form2.controls.PaidAmount.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-4 text-right">
-                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Outstanding Balance</label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <input type="text" id="" formControlName="OutstandingBalance" [(ngModel)]="AppointmentModel.OutstandingBalance" class="form-control form-control-sm form-control-alternative" placeholder="Outstanding Balance" readonly="readonly">
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-4 text-right">
-                                        <label class="form-control-label mt-2 pl-0" for="input-username"> Remarks</label>
-                                    </div>
-                                    <div class="col-8">
-                                        <div class="form-group">
-                                            <textarea class="form-control form-control-sm" formControlName="Remarks" [(ngModel)]="AppointmentModel.Remarks" autocomplete="off"></textarea>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-sm-5 mt-3" id="print-section">
-                                <!-- ========== Print Setion ----------------- -->
-                                <div class="coupn_card" style="border: 2px dashed #b1d0f1; padding: 10px; border-radius: 5px; line-height: normal; background: #edf6ff; color: #000000; max-width: 250px;">
-                                    <h3 style="text-align: center; font-size: 22px">
-                                        {{CompanyObj.CompanyName}}
-                                    </h3>
-                                    <h3 style="text-align: center;">
-                                        {{AppointmentModel.PatientName}}
-                                    </h3>
-                                    <p style="text-align: center;">
-                                        Paid:  {{AppointmentModel.PaidAmount}}
-                                    </p>
-                                    <p style="text-align: center;">
-                                        Outstanding:  {{AppointmentModel.OutstandingBalance}}
-                                    </p>
-                                    <h1 style="text-align: center; font-size: 70px; font-weight: bold; margin: 0;">
-                                        {{AppointmentModel.TokenNo}}
-                                    </h1>
-                                    <p style="text-align: center;">
-                                        App Date:{{AppointmentModel.AppointmentDate|date: 'MM/dd/yyyy'}}
-                                    </p>
-                                </div>
-                                <!-- ========== Print Setion ----------------- -->
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button class="btn btn-light" printSectionId="print-section" ngxPrint><i class="icon icon-printer"></i> Print Coupn</button>
-                            <button type="submit" class="btn btn-primary">Save</button>
-                        </div>
-                    </form>
-                </ng-template>
-            </ngb-tab>
-
-        </ngb-tabset>
-    </div>
-    <div class="modal-body NavtabLine" *ngIf="Rights.indexOf(12)==-1">
-        <ngb-tabset #t="ngbTabset">
-            <ngb-tab id="tab-selectbyid1" title="Appointment">
-                <ng-template ngbTabContent>
-                    <form [formGroup]="Form2" novalidate (ngSubmit)="AppointmentSaveOrUpdate(Form2.valid)">
-                        <div class="modal-body">
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-
-                                            <label class="form-control-label mt-2" for="input-username">Patient</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <div class="input-group mb-3">
-
-                                                <input type="text" id="PatientSearchByName" class="form-control form-control-sm form-control-alternative" formControlName="PatientName" [(ngModel)]="AppointmentModel.PatientName" (focusout)="onPatientNameEvent(AppointmentModel.PatientName)" placeholder="Search by mobile no" autocomplete="off">
-
-                                                <div class="input-group-prepend btn btn-light" style="width:50px;" (click)="openNewPatient(content)">
-                                                    <span class="svgIcon">
-                                                        <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" aria-hidden="true" focusable="false" width="1em" height="1em" style="-ms-transform: rotate(360deg);-webkit-transform: rotate(360deg);transform: rotate(360deg);width: 22px;margin-right: 13px;height: 22px;" preserveAspectRatio="xMidYMid meet" viewBox="0 0 24 24"><g fill="none" stroke="#626262" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="stroke: #5e72e4;"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="8.5" cy="7" r="4"></circle><path d="M20 8v6"></path><path d="M23 11h-6"></path></g></svg>
-                                                    </span>
-                                                </div>
-                                            </div>
-                                            <small class="text-danger" *ngIf="Form2.controls.PatientName.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-
-
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2 pl-0" for="input-username"> CNIC</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" class="form-control form-control-sm form-control-alternative" formControlName="CNIC" [(ngModel)]="AppointmentModel.CNIC" placeholder="XXXXX-XXXXXXX-X" autocomplete="off" disabled="disabled">
-                                            <small class="text-danger" *ngIf="Form2.controls.CNIC.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                            <small *ngIf="Form2.controls.CNIC.hasError('pattern') && !Form2.controls.CNIC.hasError('required')">
-                                                CNIC No must follow the XXXXX-XXXXXXX-X format!"
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2 pl-0" for="input-username"> Mobile</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" class="form-control form-control-sm form-control-alternative" formControlName="Mobile" [(ngModel)]="AppointmentModel.Mobile" placeholder="Mobile" autocomplete="off" disabled="disabled">
-                                            <small class="text-danger" *ngIf="Form2.controls.Mobile.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-
-                                    </div>
-
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2 pl-0" for="input-username"> Patient Prob</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" id="" class="form-control form-control-sm form-control-alternative" formControlName="PatientProblem" [(ngModel)]="AppointmentModel.PatientProblem" placeholder="Patient Problem">
-                                        </div>
-                                    </div>
-
-                                    <!-- =============== -->
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Notes</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <textarea class="form-control-alternative form-control" formControlName="Notes" [(ngModel)]="AppointmentModel.Notes"></textarea>
-                                        </div>
-                                    </div>
-                                    <!-- =============== -->
-                                </div>
-                                <div class="col-sm-6">
-                                    <!-- =============== -->
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Doctor</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <select class="form-control form-control-sm form-control-alternative" formControlName="DoctorId" [(ngModel)]="AppointmentModel.DoctorId">
-                                                <option *ngFor="let item of DoctorList" [value]="item.ID">
-                                                    {{item.Name}}
-                                                </option>
-                                            </select>
-                                            <small class="text-danger" *ngIf="Form2.controls.DoctorId.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Date</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <Datetime-Component formControlName="AppointmentDate" placeholder="DD/MM/YYYY" (DateChangeValue)="onAppDateChanged($event)" [(ngModel)]="AppointmentModel.AppointmentDate">
-                                            </Datetime-Component>
-                                            <small class="text-danger" *ngIf="Form2.controls.AppointmentDate.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <!-- =============== -->
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Time </label>
-                                        </div>
-                                        <div class="col-8">
-                                            <input type="text" formControlName="AppointmentTime" [(ngModel)]="AppointmentModel.AppointmentTime" (click)="SelectTime()" (change)="SelectTime()" class="form-control time" id="basicExample" autocomplete="off">
-                                            <small class="text-danger" *ngIf="Form2.controls.AppointmentTime.hasError('required') && submitted">
-                                                This value is required.
-                                            </small>
-                                        </div>
-                                    </div>
-                                    <div class="row form-group">
-                                        <div class="col-4 text-right">
-                                            <label class="form-control-label mt-2" for="input-username"> Status</label>
-                                        </div>
-                                        <div class="col-8">
-                                            <select class="form-control form-control-sm form-control-alternative" formControlName="StatusId" [(ngModel)]="AppointmentModel.StatusId">
-                                                <option *ngFor="let item of StatusList" [value]="item.ID">
-                                                    {{item.Value}}
-                                                </option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="submit" class="btn btn-primary">Save</button>
-                        </div>
-                    </form>
-                </ng-template>
-            </ngb-tab>
-        </ngb-tabset>
-    </div>
+    <appointment-dialog [form]="Form2" [model]="AppointmentModel" [doctors]="DoctorList" [statuses]="StatusList" [reminders]="ReminderList" [companyName]="CompanyObj.CompanyName" [submitted]="submitted"
+                        [hasBilling]="Rights.indexOf(12) > -1" [canAddPatient]="false" [savesBeforePrint]="false" (dismiss)="modal.dismiss('Cross click')"
+                        (patientSearch)="LoadSearchableDropdown()" (doctorChange)="DoctorChange()" (dateChange)="onAppDateChanged($event)" (timeOpen)="SelectTime()" (timeChange)="SelectTime()"
+                        (serviceSearch)="LoadService()" (amountChange)="CalAmount()" (paidChange)="PaidCalAmount()" (save)="AppointmentSaveOrUpdate(Form2.valid)"></appointment-dialog>
 </ng-template>

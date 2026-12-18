@@ -214,6 +214,7 @@ namespace HMS.Repository.Repositories.Appointment
                     lvm.HeaderDescription = item["HeaderDescription"].ToString();
                     lvm.QualificationUrdu = item["QualificationUrdu"].ToString();
                     lvm.DesignationUrdu = item["DesignationUrdu"].ToString();
+                    lvm.SlotTime = item["SlotTime"].ToString();
                     Calenderlist.Add(lvm);
                 }
                 foreach (DataRow item in result.Tables[1].Rows)
@@ -241,6 +242,7 @@ namespace HMS.Repository.Repositories.Appointment
                     lvm.HeaderDescription = item["HeaderDescription"].ToString();
                     lvm.QualificationUrdu = item["QualificationUrdu"].ToString();
                     lvm.DesignationUrdu = item["DesignationUrdu"].ToString();
+                    lvm.SlotTime = item["SlotTime"].ToString();
 
                     Doclist.Add(lvm);
                 }

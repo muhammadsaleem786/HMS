@@ -109,9 +109,10 @@ namespace HMS.Repository.Repositories.Appointment
                 {
                     DisplayDate = PFilter.VisibleColumnInfoList.IndexOf("Date") > -1;
                     DisplayRemarks = PFilter.VisibleColumnInfoList.IndexOf("Remarks") > -1;
-                    predicate = (c => c.CompanyID == CompanyID &&
+                    predicate = (c => c.CompanyID == CompanyID && c.ReferenceNo == admitId &&
                     (DisplayDate && c.Date.ToString().Contains(PFilter.SearchText.ToLower()) ||
-                    (DisplayRemarks && c.Remarks.ToString().Contains(PFilter.SearchText.ToLower())
+                    (DisplayRemarks && c.Remarks.ToLower().Contains(PFilter.SearchText.ToLower())
+                    || c.sys_drop_down_value.Value.ToLower().Contains(PFilter.SearchText.ToLower())
 
                     )));
                 }

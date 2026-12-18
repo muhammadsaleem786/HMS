@@ -1,0 +1,32 @@
+<div class="two-columns" [formGroup]="form">
+    <div class="field">
+        <label for="patient-blood">Blood Group</label>
+        <select id="patient-blood" formControlName="BloodGroupId" [(ngModel)]="model.BloodGroupId">
+            <option *ngFor="let item of bloodGroups" [value]="item.ID">{{item.Value}}</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="patient-anniversary">Anniversary Date</label>
+        <date-input inputId="patient-anniversary" formControlName="AnniversaryDate" [(ngModel)]="model.AnniversaryDate"></date-input>
+    </div>
+    <div class="field">
+        <label for="patient-contact">Contact No (Alt)</label>
+        <input id="patient-contact" type="text" formControlName="ContactNo" [(ngModel)]="model.ContactNo">
+    </div>
+    <div class="field">
+        <label for="patient-emergency">Emergency No.</label>
+        <input id="patient-emergency" type="text" formControlName="EmergencyNo" [(ngModel)]="model.EmergencyNo">
+    </div>
+    <div class="field wide">
+        <label for="patient-address">Address</label>
+        <textarea id="patient-address" formControlName="Address" [(ngModel)]="model.Address"></textarea>
+    </div>
+    <div class="field wide" *ngIf="showNotes">
+        <label for="patient-notes">Notes</label>
+        <textarea id="patient-notes" formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
+    </div>
+    <div class="field wide">
+        <label for="patient-referred">Referred by</label>
+        <input id="patient-referred" type="text" placeholder="Enter name" formControlName="ReferredBy" [(ngModel)]="model.ReferredBy">
+    </div>
+</div>

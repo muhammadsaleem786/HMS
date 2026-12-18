@@ -13,9 +13,12 @@ import { ActivatedRoute } from '@angular/router';
 import { Router } from '@angular/router';
 import { filter } from 'rxjs/operators';
 import { PatientService } from './../Patient/PatientService';
+import { GlobalVariable } from '../../../../AngularConfig/global';
+import { SummaryCard } from '../../../components/summary-cards.component';
 declare var $: any;
 @Component({
     templateUrl: './BillingComponentForm.html',
+    styleUrls: ['./BillingComponentForm.scss'],
     moduleId: module.id,
     providers: [BillingService, PatientService],
 })
@@ -41,6 +44,25 @@ export class BillingComponentForm implements OnInit {
     public CompanyInfo: any[] = [];
     public Rights: any;
     public ControlRights: any;
+    private cardsKey: string;
+    private cards: SummaryCard[] = [];
+    /** Bill total, collected and outstanding of this bill; rebuilt only when an amount changes. */
+    get FormCards(): SummaryCard[] {
+        const price = Number(this.model.Price) || 0, discount = Number(this.model.Discount) || 0;
+        const paid = Number(this.model.PaidAmount) || 0, balance = Number(this.model.OutstandingBalance) || 0;
+        const key = [price, discount, paid, balance].join('|');
+        if (key !== this.cardsKey) {
+            this.cardsKey = key;
+            const currency = this._CommonService.getCurrency() || GlobalVariable.Currency;
+            const money = (value: number) => currency + ' ' + value.toLocaleString('en-US');
+            this.cards = [
+                { label: 'Bill Total', value: money(price - discount), icon: 'receipt-text', tone: 'primary' },
+                { label: 'Net Collected', value: money(paid), icon: 'wallet', tone: 'success' },
+                { label: 'Outstanding Balance', value: money(balance), icon: 'hand-coins', tone: 'warning' }
+            ];
+        }
+        return this.cards;
+    }
 
     @HostListener('document:keydown.control.s', ['$event'])
 

@@ -1,0 +1,113 @@
+@import '../../../tokens';
+@import './chart-tooltip';
+
+:host {
+    display: grid;
+    align-items: center;
+    gap: 24px;
+    width: 100%;
+    font-family: $font-sans;
+
+    @media (min-width: 640px) {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+}
+
+.donut {
+    position: relative;
+    width: 100%;
+    max-width: 220px;
+    margin: 0 auto;
+
+    svg {
+        display: block;
+        width: 100%;
+        max-height: none;
+    }
+
+    .empty {
+        fill: none;
+        stroke: $muted;
+        stroke-width: 21;
+    }
+}
+
+.total {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+
+    .number {
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 30px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 36px;
+    }
+
+    .caption {
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.tooltip-card {
+    top: 100%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+
+ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 0;
+    font-size: 14px;
+    line-height: 20px;
+
+    & + li { border-top: 1px solid rgba($border, .6); }
+
+    i {
+        flex-shrink: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+    }
+
+    .label {
+        @include truncate;
+        flex: 1;
+        min-width: 0;
+        color: $muted-foreground;
+    }
+
+    .count {
+        color: $foreground;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    .percent {
+        width: 40px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+        font-variant-numeric: tabular-nums;
+        text-align: right;
+    }
+}

@@ -1,85 +1,122 @@
-import { Component, OnInit, ViewEncapsulation, AfterViewInit, Output, EventEmitter } from '@angular/core';
-//import { Helpers } from '../../../helpers';
-import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { CompanyService } from '../../Module/setup/Setting/Company/company.service';
-import { LoaderService } from '../../../CommonService/LoaderService';
-import { AsidebarService } from '../../../CommonService/AsidebarService';
+import { Component, ElementRef, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
-import { ValidationVariables } from '../../../AngularConfig/global';
-import { Company } from '../../Module/models/company.model';
-//import { Jsonp } from '@angular/http';
-import { CommonService } from '../../../CommonService/CommonService';
+import { AsidebarService } from '../../../CommonService/AsidebarService';
 import { DashboardMenuService } from '../../../CommonService/DashboardMenuService';
 import { User } from '../../../Module/model/User.model';
 import { AuthenticationService } from '../../../CommonService/AuthenticationService';
-import { CommonToastrService } from '../../../CommonService/CommonToastrService';
+import { CommonService } from '../../../CommonService/CommonService';
 import { GlobalVariable } from '../../../AngularConfig/global';
 import { EncryptionService } from '../../../CommonService/encryption.service';
-//import * as $ from "jquery";
+
+interface MenuItem {
+    label: string;
+    icon: string;
+    link: string;
+    right?: number;
+    module?: number;
+    adminOnly?: boolean;
+    queryParams?: any;
+}
+
+const MENU: MenuItem[] = [
+    { label: 'Dashboard', icon: 'layout-dashboard', link: '/home/dashboard', right: 78 },
+    { label: 'Schedule', icon: 'calendar-days', link: '/home/Appoint', right: 22 },
+    { label: 'Patients', icon: 'users', link: '/home/Patient', right: 11 },
+    { label: 'Admit Patients', icon: 'bed-double', link: '/home/Admit', right: 80 },
+    { label: 'Prescription', icon: 'file-text', link: '/home/Prescription', right: 21 },
+    { label: 'Billing', icon: 'receipt-text', link: '/home/Billing', right: 12 },
+    { label: 'Lab', icon: 'flask-conical', link: '/home/lab', right: 113 }
+];
+
+const MORE_MENU: MenuItem[] = [
+    { label: 'POS', icon: 'shopping-cart', link: '/home/Sale/savesale', right: 63, queryParams: { id: 0 } },
+    { label: 'Sales', icon: 'receipt-text', link: '/home/saleinv', right: 123, queryParams: { id: 0 } },
+    { label: 'Quotes', icon: 'file-text', link: '/home/quoteinv', right: 126, queryParams: { id: 0 } },
+    { label: 'Items', icon: 'package', link: '/home/Item', right: 61 },
+    { label: 'Income', icon: 'trending-up', link: '/home/Income', right: 20 },
+    { label: 'Expenses', icon: 'trending-down', link: '/home/Expense', right: 14 },
+    { label: 'Purchases', icon: 'shopping-bag', link: '/home/Invoice', right: 62 },
+    { label: 'Session', icon: 'clock', link: '/home/session', right: 76 },
+    { label: 'Reports', icon: 'chart-column', link: '/home/report', module: 5 },
+    { label: 'Setting', icon: 'settings', link: '/home/setup', right: 118 },
+    { label: 'Payment', icon: 'wallet', link: '/home/Admin', adminOnly: true },
+    { label: 'Subscriber', icon: 'users', link: '/home/Admin/Subscriber', adminOnly: true },
+    { label: 'View Profile', icon: 'user', link: '/home/Profile/saveuser' },
+    { label: 'Change Password', icon: 'lock', link: '/home/changepassword' }
+];
+
+const MORE_ITEM_HEIGHT = 36;
+const MORE_PADDING = 14;
+
 @Component({
     selector: 'app-asidebar',
     templateUrl: './asidebar.component.html',
-    providers: [FormBuilder, CompanyService, AuthenticationService],
+    styleUrls: ['./asidebar.component.scss'],
+    providers: [AuthenticationService],
 })
-export class AsidebarComponent implements OnInit {
-    Form1: FormGroup;
-    Form2: FormGroup;
-    @Output() profilePopup: EventEmitter<void> = new EventEmitter<void>();
-    @Output() ClassAssign: EventEmitter<void> = new EventEmitter<void>();
-    public submitted: boolean;
-    public isCompanyExist: boolean;
-    public IsFeatureslist: boolean = false;
-    public UserLock: boolean = true;
-    public IsPortalLogin: any;
-    public model = new Company();
+export class AsidebarComponent {
+    public readonly iconUrl = 'assets/app/media/img/icons.svg#';
     public Usermodel = new User();
-    public CompanyID: number;
-    public PackageID: number;
-    public LoadModules = [];
-    public Languages = [];
-    public Packages = [];
-    public passwd: string = "";
-    public Rights: number[] = [];
-    public Modules: number[] = [];
-    public PayrollRegion: string;
-    public DueDate: string;
-    public PortalType: string;
-    public Email: string;
-    public Keywords: any[] = [];
-    public PaymentList: any[] = [];
-    public PackgeList: any[] = [];
-    public UsersObj: any;
-    public admCompany = new Company();
-    constructor(public _fb: FormBuilder, public _router: Router, public companyService: CompanyService
-        , public commonservice: CommonService, public _authenticationService: AuthenticationService,
-        public _AsidebarService: AsidebarService, public loader: LoaderService, public DashboardMenu: DashboardMenuService, public toastr: CommonToastrService, private encrypt: EncryptionService) {
-        this.Modules = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Modules')));
-        this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
-        this.UsersObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('currentUser')));
-        this.Email = this.UsersObj.Email;
-        this.PayrollRegion = this.commonservice.getPayrollRegion();
-        let company: any = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
-        this.CompanyID = company.CompanyID;
+    public menuItems: MenuItem[] = [];
+    public moreItems: MenuItem[] = [];
+    public isMoreOpen: boolean = false;
+    public moreTop: number = 8;
+    public initials: string;
+    public roleName: string;
 
-        if (company.CompanyID !== null && company.CompanyID !== 'undefined' && company.CompanyID > 0 && this.UserLock == true) {
-            this.model.ID = company.CompanyID;
-            this.isCompanyExist = true;
+    constructor(public _router: Router, public _authenticationService: AuthenticationService,
+        public _AsidebarService: AsidebarService, public DashboardMenu: DashboardMenuService,
+        commonService: CommonService, private encrypt: EncryptionService, private host: ElementRef) {
+        const modules: number[] = this.read('Modules') || [];
+        const rights: number[] = this.read('Rights') || [];
+        const company: any = this.read('company') || {};
+        const user: any = this.read('currentUser');
+
+        if (company.CompanyID > 0) {
             this.DashboardMenu.ShowMenues();
-            if (this.IsPortalLogin == 'false')
-                this.LoadDropDown();
         } else {
-            this.isCompanyExist = false;
             this.DashboardMenu.HideMenues();
-        } 
-        if (this.UsersObj !== null && this.UsersObj !== 'undefined') {
-            this.Usermodel = this.UsersObj;
-            this.passwd = this.Usermodel.Pwd;
-            if (this.Usermodel.UserImage === "")
-                this.Usermodel.UserImage = null;           
-            if (this.Usermodel.UserImage !== null && this.Usermodel.UserImage !== undefined) {
-                this.Usermodel.UserImage = GlobalVariable.BASE_Temp_File_URL + this.CompanyID + '/' + this.Usermodel.UserImage;
-
+        }
+        if (user) {
+            this.Usermodel = user;
+            if (user.UserImage) {
+                this.Usermodel.UserImage = GlobalVariable.BASE_Temp_File_URL + company.CompanyID + '/' + user.UserImage;
             }
+        }
+        this.initials = commonService.GetInitials(this.Usermodel.Name);
+        this.roleName = this.encrypt.decryptionAES(localStorage.getItem('RoleName'));
+
+        const isAllowed = (item: MenuItem) =>
+            (!item.right || rights.indexOf(item.right) > -1) &&
+            (!item.module || modules.indexOf(item.module) > -1) &&
+            (!item.adminOnly || this.Usermodel.Email === 'saleem4292@gmail.com');
+        this.menuItems = MENU.filter(isAllowed);
+        this.moreItems = MORE_MENU.filter(isAllowed).map(item =>
+            item.label === 'View Profile' ? Object.assign({}, item, { queryParams: { id: this.Usermodel.ID } }) : item);
+    }
+
+    private read(key: string): any {
+        const value = this.encrypt.decryptionAES(localStorage.getItem(key));
+        return value ? JSON.parse(value) : null;
+    }
+
+    IsMoreActive(): boolean {
+        const url = this._router.url.split('?')[0];
+        return this.moreItems.some(item => url === item.link || url.indexOf(item.link + '/') === 0);
+    }
+
+    ToggleMore(event: MouseEvent): void {
+        this.isMoreOpen = !this.isMoreOpen;
+        const top = (event.currentTarget as HTMLElement).getBoundingClientRect().top;
+        const height = this.moreItems.length * MORE_ITEM_HEIGHT + MORE_PADDING;
+        this.moreTop = Math.max(8, Math.min(top, window.innerHeight - height - 8));
+    }
+
+    @HostListener('document:click', ['$event'])
+    onDocumentClick(event: MouseEvent): void {
+        const more = this.host.nativeElement.querySelector('[aria-haspopup]');
+        if (this.isMoreOpen && !(more && more.contains(event.target))) {
+            this.isMoreOpen = false;
         }
     }
 
@@ -87,94 +124,4 @@ export class AsidebarComponent implements OnInit {
         this._authenticationService.Logout();
         this._router.navigate(['/login']);
     }
-    AddProfile() {
-        var id = this.UsersObj.ID;
-        this._router.navigate(['home/Profile/saveuser'], { queryParams: { id: id } });
-    }
-    LoadDropDown(): any {
-
-        this.loader.ShowLoader();
-        this.commonservice.LoadDropdown("14").then(m => {
-            if (m.IsSuccess) {
-                this.LoadModules = m.ResultSet.dropdownValues;
-                this.Languages = m.ResultSet.languaheList;
-                this.Usermodel.MultilingualId = m.ResultSet.ID;
-                this.PackgeList = m.ResultSet.PackgeList;
-            }
-        });
-        this.loader.HideLoader();
-    }
-
-    ngOnInit() {
-        this.Form1 = this._fb.group({
-            ContactPersonFirstName: ['', [Validators.pattern(ValidationVariables.AlphabetPattern), Validators.required]],
-            ContactPersonLastName: ['', [Validators.pattern(ValidationVariables.AlphabetPattern), Validators.required]],
-            GenderID: [''],
-            Phone: [''],
-            Fax: [''],
-            Email: ['', [Validators.pattern(ValidationVariables.EmailPattern)]],
-        });
-
-        $('body').on("click", ".dropdown-menu", function (e) {
-            $(this).parent().is(".open") && e.stopPropagation();
-        })
-
-    }
-    changeLanguage(event: any) {
-        this.loader.ShowLoader();
-        this.commonservice.changeLanguage(event).then(m => {
-            if (m.IsSuccess) {
-                this.Languages = m.ResultSet.languaheList;
-                this.Usermodel.MultilingualId = m.ResultSet.ID;
-                localStorage.removeItem('MultiKeyword');
-                localStorage.setItem('MultiKeyword', JSON.stringify(m.ResultSet.MultiKeyword));
-                this._router.navigate(['/home/dashboard']).then(() => { window.location.reload(); });
-                localStorage.setItem('lingualId', m.ResultSet.ID);
-
-            }
-        });
-        this.loader.HideLoader();
-    }
-    changePackage(event: any) {
-        this.loader.ShowLoader();
-        this.commonservice.changePackage(event).then(m => {
-            if (m.IsSuccess) {
-                localStorage.removeItem('IsLogin');
-                localStorage.removeItem('currentUser');
-                localStorage.removeItem('UserID');
-                localStorage.removeItem('Token');
-                localStorage.removeItem('PayrollRegion');
-                localStorage.removeItem('Currency');
-                localStorage.removeItem('ValidTo');
-                localStorage.removeItem('Modules');
-                localStorage.removeItem('Rights');
-                this._router.navigate(['/login']);
-            }
-        });
-        this.loader.HideLoader();
-    }
-    GetContactDetail() {
-        this.profilePopup.emit();
-    }
-    ToggleScreen() {
-        this.ClassAssign.emit();
-    }
-    HideSetting() {
-        this._AsidebarService.SetMenuId(1);
-        this._router.navigate(['/home/dashboard']);
-    }
-    SaveFeatureList(isValid: boolean): void {
-        this.submitted = true; // set form submit to true
-        if (isValid) {
-            this.submitted = false;
-            this.loader.ShowLoader();
-
-        }
-    }
-    Featureslist() {
-        this.loader.ShowLoader();
-
-
-    }
 }
-

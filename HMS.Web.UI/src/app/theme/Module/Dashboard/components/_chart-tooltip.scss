@@ -1,0 +1,44 @@
+@import '../../../tokens';
+
+.tooltip-card {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    gap: 6px;
+    min-width: 128px;
+    padding: 6px 10px;
+    border: 1px solid rgba($border, .5);
+    border-radius: 12px;
+    background: $background;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, .1), 0 8px 10px -6px rgba(0, 0, 0, .1);
+    color: $muted-foreground;
+    font-family: $font-sans;
+    font-size: 12px;
+    line-height: 16px;
+    pointer-events: none;
+
+    strong {
+        color: $foreground;
+        font-weight: 500;
+    }
+
+    span {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        line-height: 1;
+    }
+
+    i {
+        width: 10px;
+        height: 10px;
+        border-radius: 2px;
+    }
+
+    b {
+        margin-left: auto;
+        color: $foreground;
+        font-weight: 500;
+        font-variant-numeric: tabular-nums;
+    }
+}

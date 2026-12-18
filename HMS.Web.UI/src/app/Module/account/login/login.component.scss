@@ -1,0 +1,470 @@
+@import '../../../theme/tokens';
+
+$sm: '(min-width: 640px)';
+$lg: '(min-width: 1024px)';
+$xl: '(min-width: 1280px)';
+
+.login {
+    display: grid;
+    min-height: 100vh;
+    background: $background;
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+
+    @media #{$lg} {
+        grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+    }
+}
+
+h1, h2, p, ul {
+    margin: 0;
+    padding: 0;
+}
+
+ul { list-style: none; }
+a:hover { text-decoration: none; }
+label { margin: 0; }
+svg { @include icon(16px); }
+
+.brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    .name {
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.025em;
+        line-height: 28px;
+
+        span { color: $primary; }
+    }
+}
+
+.brand-mark {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 16px;
+    background: $primary;
+    box-shadow: $shadow-primary;
+    color: $primary-foreground;
+
+    svg {
+        width: 70%;
+        height: 70%;
+    }
+}
+
+// Left panel
+
+.panel {
+    position: relative;
+    display: none;
+    overflow: hidden;
+    background: $auth-panel;
+    color: $auth-panel-foreground;
+
+    @media #{$lg} {
+        display: flex;
+        flex-direction: column;
+    }
+
+    &::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        background:
+            linear-gradient(to right, rgba($auth-panel, .7), rgba($auth-panel, 0)),
+            linear-gradient(to bottom, rgba($auth-panel, .85), rgba($auth-panel, .1), rgba($auth-panel, .95));
+    }
+
+    h1 {
+        max-width: 448px;
+        margin-top: 20px;
+        font-family: $font-display;
+        font-size: 36px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 1.1;
+
+        @media #{$xl} { font-size: 48px; }
+
+        span { color: $teal; }
+    }
+}
+
+.photo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% center;
+}
+
+.panel-body {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 40px;
+
+    @media #{$xl} { padding: 56px; }
+}
+
+.badge-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border: 1px solid $auth-panel-border;
+    border-radius: 999px;
+    background: $auth-glass;
+    color: $teal;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+
+    svg {
+        width: 14px;
+        height: 14px;
+    }
+}
+
+.lead-text {
+    max-width: 384px;
+    margin-top: 16px;
+    color: $auth-panel-muted;
+}
+
+.contact-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 40px;
+
+    a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 14px;
+        border: 1px solid $auth-panel-border;
+        border-radius: 16px;
+        background: $auth-glass;
+        color: inherit;
+        -webkit-backdrop-filter: blur(12px);
+        backdrop-filter: blur(12px);
+        transition: border-color .15s $ease;
+
+        &:hover { border-color: rgba($teal, .5); }
+    }
+}
+
+.contact-icon {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+    background: $auth-panel-border;
+    color: $teal;
+}
+
+.contact-label {
+    display: block;
+    color: $auth-panel-muted;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.contact-value {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+}
+
+// Right side
+
+main {
+    display: flex;
+    flex-direction: column;
+}
+
+.mobile-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 24px;
+    background: $auth-panel;
+    color: $auth-panel-foreground;
+
+    @media #{$lg} { display: none; }
+
+    .brand-mark {
+        width: 32px;
+        height: 32px;
+    }
+
+    .name {
+        font-size: 18px;
+        letter-spacing: normal;
+    }
+
+    .tagline {
+        color: $auth-panel-muted;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.form-area {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 24px;
+
+    @media #{$sm} {
+        padding-right: 40px;
+        padding-left: 40px;
+    }
+}
+
+.form-box {
+    width: 100%;
+    max-width: 420px;
+
+    h2 {
+        margin-top: 32px;
+        font-family: $font-display;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -.025em;
+        line-height: 36px;
+
+        @media #{$sm} {
+            font-size: 36px;
+            line-height: 40px;
+        }
+    }
+}
+
+.form-brand {
+    display: none;
+
+    @media #{$lg} { display: inline-flex; }
+}
+
+.subtitle {
+    margin-top: 8px;
+    color: $muted-foreground;
+}
+
+form {
+    display: grid;
+    gap: 20px;
+    margin-top: 36px;
+}
+
+.field label {
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.control {
+    position: relative;
+
+    > svg {
+        position: absolute;
+        top: 16px;
+        left: 14px;
+        color: $muted-foreground;
+        pointer-events: none;
+    }
+
+    input {
+        display: flex;
+        width: 100%;
+        height: 48px;
+        padding: 4px 12px 4px 40px;
+        border: 1px solid $border;
+        border-radius: 10px;
+        background: $card;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, .05);
+        color: $foreground;
+        font-family: $font-sans;
+        font-size: 16px;
+        line-height: 24px;
+        transition: border-color .15s $ease;
+
+        @media (min-width: 768px) {
+            font-size: 14px;
+            line-height: 20px;
+        }
+
+        &.has-toggle { padding-right: 40px; }
+        &::placeholder { color: $muted-foreground; }
+
+        &:focus {
+            outline: none;
+            box-shadow: 0 0 0 1px $primary, 0 1px 2px 0 rgba(0, 0, 0, .05);
+        }
+    }
+}
+
+.toggle {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: $muted-foreground;
+    cursor: pointer;
+
+    &:hover {
+        background: $muted;
+        color: $foreground;
+    }
+}
+
+.error {
+    margin-top: 6px;
+    color: $danger-foreground;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.options {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    font-size: 14px;
+    line-height: 20px;
+
+    a {
+        color: $primary;
+        font-weight: 500;
+
+        &:hover { text-decoration: underline; }
+    }
+}
+
+.remember {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        transform: none;
+        accent-color: $primary;
+        cursor: pointer;
+    }
+
+    label {
+        color: $muted-foreground;
+        line-height: 1;
+    }
+}
+
+.submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    padding: 0 32px;
+    border: 0;
+    border-radius: 10px;
+    background: $primary;
+    box-shadow: $shadow-primary;
+    color: $primary-foreground;
+    font-family: $font-sans;
+    font-size: 16px;
+    font-weight: 500;
+    line-height: 24px;
+    cursor: pointer;
+    transition: background-color .15s $ease;
+
+    &:hover { background: rgba($primary, .9); }
+
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 1px $primary;
+    }
+
+    &:disabled {
+        opacity: .5;
+        cursor: not-allowed;
+    }
+}
+
+.contact-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 40px;
+    padding-top: 24px;
+    border-top: 1px solid $border;
+    font-size: 14px;
+    line-height: 20px;
+
+    @media #{$lg} { display: none; }
+
+    a {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        color: $muted-foreground;
+
+        &:hover { color: $foreground; }
+    }
+
+    svg { color: $primary; }
+}
+
+.help {
+    margin-top: 40px;
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+    text-align: center;
+
+    a {
+        color: $foreground;
+        font-weight: 500;
+
+        &:hover { text-decoration: underline; }
+    }
+}

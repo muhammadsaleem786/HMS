@@ -187,17 +187,7 @@ namespace HMS.Repository.Repositories.Appointment
                 var PFilter = Utility.SetPaginationFilter(CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText);
                 Expression<Func<emr_patient_bill, bool>> predicate = (e => e.CompanyId == ID && e.PatientId == patientid);
 
-                bool DisplayName;
                 bool OrderByName;
-
-
-                if (!string.IsNullOrEmpty(PFilter.SearchText))
-                {
-                    DisplayName = PFilter.VisibleColumnInfoList.IndexOf("Patient") > -1;
-                    predicate = (c =>
-                    (DisplayName && c.emr_patient_mf.PatientName.ToString().ToLower().Contains(PFilter.SearchText.ToLower()
-                    )));
-                }
 
                 IQueryable<emr_patient_bill> filteredData = repository.Queryable().Where(predicate);
 
@@ -229,6 +219,25 @@ namespace HMS.Repository.Repositories.Appointment
                                ID = usermf.ID,
                            }).OrderByDescending(a => a.ID).ToList();
 
+                if (string.IsNullOrEmpty(PFilter.SearchText))
+                {
+                    objResult.OtherDataModel = new
+                    {
+                        TotalBilled = filteredData.Sum(b => (decimal?)(b.Price - b.Discount)) ?? 0,
+                        Paid = filteredData.Sum(b => (decimal?)b.PaidAmount) ?? 0,
+                        Outstanding = filteredData.Sum(b => (decimal?)b.OutstandingBalance) ?? 0,
+                    };
+                }
+                else
+                {
+                    string search = PFilter.SearchText.ToLower();
+                    var doctorIds = obj.Where(d => d.Name != null && d.Name.ToLower().Contains(search)).Select(d => d.ID).ToList();
+                    filteredData = filteredData.Where(b => b.ID.ToString().Contains(search)
+                        || b.emr_service_mf.ServiceName.ToLower().Contains(search)
+                        || b.emr_patient_mf.PatientName.ToLower().Contains(search)
+                        || b.Remarks.ToLower().Contains(search)
+                        || doctorIds.Contains(b.DoctorId));
+                }
                 filteredData = filteredData.OrderByDescending(d => (d.ID)).AsQueryable();
 
                 objResult.TotalRecord = filteredData.Count();

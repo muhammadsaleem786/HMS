@@ -1,338 +1,213 @@
-﻿<div class="tab-pane" id="Billing">
-    <div class="row mt-2">
-        <div class="col-sm-12 text-right">
-            <button class="btn btn-danger btn-sm" (click)="openBillModal(BillContent)"*ngIf="ControlRights.CreateRights && IsEdit">
-                <i class="icon icon-pulse"></i>    Update Bill
-            </button>
-            <button class="btn btn-danger btn-sm" (click)="openBillModal(BillContent)" *ngIf="ControlRights.CreateRights && IsEdit==false">
-                <i class="icon icon-pulse"></i>    New Bill
-            </button>
-        </div>
-        <div class="col-sm-12 table_border">
-            <div class="TableView">
-                <div class="input-group searchAddEmployee">
-                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="GetBillList()" maxlength="30" aria-describedby="basic-addon1" />
-                </div>
-                <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                    <div class="uk-overflow-container col-sm-12 p-0">
-                        <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                            <thead class="grid-header">
-                                <tr>
-                                    <th>Bill No </th>
-                                    <th> Patient </th>
-                                    <th> Doctor </th>
-                                    <th> Date </th>
-                                    <th>Amount</th>
-                                    <th>Discount</th>
-                                    <th>Paid </th>
-                                    <th>O/s Balance</th>
-                                    <th>Created By </th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let item of BillingList">
-                                    <td (click)="UpdatebillRecord(item.ID)">
-                                        {{item.ID}}
-                                    </td>
-                                    <td (click)="UpdatebillRecord(item.ID)">
-                                        {{item.PatientName}}
-                                    </td>
-                                    <td (click)="UpdatebillRecord(item.ID)">
-                                        {{item.DoctorName}}
-                                    </td>
-                                    <td (click)="UpdatebillRecord(item.ID)">
-                                        {{item.Date |date: 'MM/dd/yyyy'}}
-                                    </td>
-                                    <td (click)="UpdatebillRecord(item.ID)">
-                                        {{item.Amount}}
-                                    </td>
-                                    <td (click)="UpdatebillRecord(item.ID)">
-                                        <span class="m-0 font-12 badge badge-primary p-1 px-2" *ngIf="item.Discount > 0">Dis:  {{item.Discount}}</span>
-                                    </td>
-                                    <td (click)="UpdatebillRecord(item.ID)">{{item.PaidAmount}}</td>
-                                    <td (click)="UpdatebillRecord(item.ID)">{{item.OutstandingBalance}}</td>
-                                    <td (click)="UpdatebillRecord(item.ID)">{{item.CreatedBy}}</td>
-                                    <td>
-                                        <button class="btn btn-light btn-sm" (click)="openInvoiceModal(InvoiceModal,item.ID)">
-                                            <i class="icon icon-printer">
-                                            </i>
-                                        </button>
-                                        <button class="btn btn-light btn-sm" (click)="Delete(item.ID)"*ngIf="ControlRights.DeleteRights">
-                                            <i class="icon icon-trash2 text-danger"></i>
-                                        </button>
-
-                                    </td>
-                                </tr>
-                                <tr [hidden]="!(BillingList.length == 0)" style="background:#fff;">
-                                    <td [attr.colspan]="10" align="center">
-                                        <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                        <strong class="nodateFound">No record found</strong>
-                                    </td>
-                                </tr>
-                            </tbody>
-
-
-                        </table>
-                    </div>
-                    <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                    <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                        <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                        <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                            <a (click)="selectPage(page)">
-                                {{page}}
-                            </a>
-                        </li>
-                        <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                    </ul>
-
-                </div>
-
-            </div>
-        </div>
+<div class="tab">
+    <div class="tiles bill-tiles">
+        <div class="tone-primary"><p class="label">Total billed</p><p class="value">{{Money(Totals?.TotalBilled)}}</p></div>
+        <div class="tone-success"><p class="label">Paid</p><p class="value">{{Money(Totals?.Paid)}}</p></div>
+        <div class="tone-warning"><p class="label">Outstanding</p><p class="value">{{Money(Totals?.Outstanding)}}</p></div>
     </div>
 
+    <div class="actions">
+        <label class="search-box">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+            <input type="text" placeholder="Search" aria-label="Search bills" maxlength="30" [(ngModel)]="PModel.SearchText" (ngModelChange)="Search()">
+        </label>
+        <button type="button" class="add-button" *ngIf="ControlRights.CreateRights" (click)="NewBill()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>New Bill</button>
+    </div>
+
+    <div class="table-box framed">
+        <table class="bill-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Bill No</th>
+                    <th>Service</th>
+                    <th>Amount</th>
+                    <th>Discount</th>
+                    <th>Paid</th>
+                    <th>Balance</th>
+                    <th>Status</th>
+                    <th>Created By</th>
+                    <th><span class="sr-only">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr class="clickable" *ngFor="let item of BillingList" (click)="UpdatebillRecord(item.ID)">
+                    <td class="nowrap">{{item.Date | date:'dd/MM/yyyy'}}</td>
+                    <td class="name">{{item.ID}}</td>
+                    <td>{{item.Service}}<small>{{item.DoctorName}}</small></td>
+                    <td class="digits nowrap">{{Money(item.Amount)}}</td>
+                    <td class="digits nowrap">{{Money(item.Discount)}}</td>
+                    <td class="digits nowrap">{{Money(item.PaidAmount)}}</td>
+                    <td class="digits nowrap">{{Money(item.OutstandingBalance)}}</td>
+                    <td><span class="pill" [ngClass]="item.OutstandingBalance > 0 ? 'warning' : 'success'">{{item.OutstandingBalance > 0 ? 'Due' : 'Paid'}}</span></td>
+                    <td>{{item.CreatedBy}}</td>
+                    <td class="row-actions">
+                        <button type="button" class="square-button" title="Invoice" [attr.aria-label]="'Invoice of bill ' + item.ID" (click)="openInvoiceModal(InvoiceModal, item.ID); $event.stopPropagation()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg></button>
+                        <button type="button" class="square-button danger" *ngIf="ControlRights.DeleteRights" title="Delete" [attr.aria-label]="'Delete bill ' + item.ID" (click)="Delete(item.ID); $event.stopPropagation()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
+                    </td>
+                </tr>
+                <tr *ngIf="IsLoaded && BillingList.length === 0"><td class="empty" colspan="10">No bills found.</td></tr>
+            </tbody>
+        </table>
+    </div>
+    <list-pager [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="GoToPage($event)"></list-pager>
 </div>
+
 <!-------Add Bill Model-->
-
 <ng-template #BillContent let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title"><img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon"> Add Bill</h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
+    <div class="dialog-head">
+        <span class="dialog-icon"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#receipt-text"></use></svg></span>
+        <div>
+            <h2>{{BillModel.ID ? 'Update Bill' : 'New Bill'}}</h2>
+            <p>{{patient.PatientName}} · MR {{patient.MRNO}}</p>
+        </div>
+        <button type="button" class="dialog-close" aria-label="Close" (click)="modal.dismiss('Cross click')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg></button>
     </div>
-    <form [formGroup]="Form9" novalidate (ngSubmit)="SaveOrUpdateBill(Form9.valid)">
-        <div class="modal-body DoctorShiftModal">
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label>
-                                Doctor
-                            </label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-
-                                <input type="text" id="BillDoctorSearch" (click)="LoadBillDoctor()" formControlName="DoctorId" [(ngModel)]="BillModel.DoctorName" class="form-control form-control-sm form-control-alternative" placeholder="Search Doctor" autocomplete="off">
-                                <small class="text-danger" *ngIf="Form9.controls.DoctorId.hasError('required') && submitted">
-                                    This value is required.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label>
-                                Patient
-                            </label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-
-                                <input type="text" formControlName="PatientId" [(ngModel)]="BillModel.PatientName" class="form-control form-control-sm form-control-alternative" placeholder="Search Patient" autocomplete="off" readonly>
-                                <small class="text-danger" *ngIf="Form9.controls.PatientId.hasError('required') && submitted">
-                                    This value is required.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label>
-                                Service
-                            </label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-
-                                <input type="text" id="BillServiceSearch" (click)="LoadBillService()" formControlName="ServiceId" [(ngModel)]="BillModel.ServiceName" class="form-control form-control-sm form-control-alternative" placeholder="Search Service" autocomplete="off">
-                                <small class="text-danger" *ngIf="Form9.controls.ServiceId.hasError('required') && submitted">
-                                    This value is required.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label class="form-control-label mt-2 pl-0" for="input-username"> Bill Date*</label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-                                <Datetime-Component formControlName="BillDate" placeholder="DD/MM/YYYY" [(ngModel)]="BillModel.BillDate">
-                                </Datetime-Component>
-                                <small class="text-danger" *ngIf="Form9.controls.BillDate.hasError('required') && submitted">
-                                    This value is required.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-
-
-                    <div class="row">
-                        <div class="col-4 text-right">
-
-                            <label class="form-control-label mt-2 pl-0" for="input-username"> Price</label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-                                <input type="text" id="" formControlName="Price" [(ngModel)]="BillModel.Price" (keyup)="BillCalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Price">
-                                <small class="text-danger" *ngIf="Form9.controls.Price.hasError('required') && submitted">
-                                    This value is required.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-4 text-right">
-
-                            <label class="form-control-label mt-2 pl-0" for="input-username"> Discount</label>
-                        </div>
-                        <div class="col-8">
-
-                            <div class="form-group">
-                                <input type="text" id="" formControlName="Discount" [(ngModel)]="BillModel.Discount" (keyup)="BillCalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Discount">
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label class="form-control-label mt-2 pl-0" for="input-username"> Paid Amount</label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-                                <input type="text" id="" formControlName="PaidAmount" [(ngModel)]="BillModel.PaidAmount" (keyup)="PaidCalAmount()" class="form-control form-control-sm form-control-alternative" placeholder="Paid Amount">
-                                <small class="text-danger" *ngIf="Form9.controls.PaidAmount.hasError('required') && submitted">
-                                    This value is required.
-                                </small>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label class="form-control-label mt-2 pl-0" for="input-username"> Outstanding Balance</label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-                                <input type="text" id="" formControlName="OutstandingBalance" [(ngModel)]="BillModel.OutstandingBalance" class="form-control form-control-sm form-control-alternative" placeholder="Outstanding Balance" readonly="readonly">
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row">
-                        <div class="col-4 text-right">
-                            <label class="form-control-label mt-2 pl-0" for="input-username"> Remarks</label>
-                        </div>
-                        <div class="col-8">
-                            <div class="form-group">
-                                <textarea class="form-control form-control-sm" formControlName="Remarks" [(ngModel)]="BillModel.Remarks" autocomplete="off"></textarea>
-                            </div>
-                        </div>
-                    </div>
+    <form class="dialog-form hms-form" [formGroup]="Form9" novalidate (ngSubmit)="SaveOrUpdateBill(Form9.valid)">
+        <div class="dialog-body">
+            <div class="dialog-grid">
+                <div class="field">
+                    <label for="BillDoctorSearch">Doctor<span class="star">*</span></label>
+                    <input type="text" id="BillDoctorSearch" placeholder="Search Doctor" autocomplete="off" formControlName="DoctorId" [(ngModel)]="BillModel.DoctorName" (focus)="LoadBillDoctor()">
+                    <small *ngIf="IsMissing('DoctorId')">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="bill-patient">Patient</label>
+                    <input type="text" id="bill-patient" readonly formControlName="PatientId" [(ngModel)]="BillModel.PatientName">
+                </div>
+                <div class="field">
+                    <label for="BillServiceSearch">Service<span class="star">*</span></label>
+                    <input type="text" id="BillServiceSearch" placeholder="Search Service" autocomplete="off" formControlName="ServiceId" [(ngModel)]="BillModel.ServiceName" (focus)="LoadBillService()">
+                    <small *ngIf="IsMissing('ServiceId')">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="bill-date">Bill Date<span class="star">*</span></label>
+                    <date-input inputId="bill-date" formControlName="BillDate" [(ngModel)]="BillModel.BillDate"></date-input>
+                    <small *ngIf="IsMissing('BillDate')">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="bill-price">Price<span class="star">*</span></label>
+                    <input type="text" id="bill-price" placeholder="Price" autocomplete="off" formControlName="Price" [(ngModel)]="BillModel.Price" (keyup)="BillCalAmount()">
+                    <small *ngIf="IsMissing('Price')">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="bill-discount">Discount</label>
+                    <input type="text" id="bill-discount" placeholder="Discount" autocomplete="off" formControlName="Discount" [(ngModel)]="BillModel.Discount" (keyup)="BillCalAmount()">
+                </div>
+                <div class="field">
+                    <label for="bill-paid">Paid Amount<span class="star">*</span></label>
+                    <input type="text" id="bill-paid" placeholder="Paid Amount" autocomplete="off" formControlName="PaidAmount" [(ngModel)]="BillModel.PaidAmount" (keyup)="PaidCalAmount()">
+                    <small *ngIf="IsMissing('PaidAmount')">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="bill-outstanding">Outstanding Balance</label>
+                    <input type="text" id="bill-outstanding" readonly formControlName="OutstandingBalance" [(ngModel)]="BillModel.OutstandingBalance">
+                </div>
+                <div class="field wide">
+                    <label for="bill-remarks">Remarks</label>
+                    <textarea id="bill-remarks" class="short" formControlName="Remarks" [(ngModel)]="BillModel.Remarks"></textarea>
                 </div>
             </div>
         </div>
-        <div class="modal-footer">
-            <button id="saveSchedule" type="submit" class="btn btn-primary"*ngIf="ControlRights.CreateRights">Save</button>
-            <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
+        <div class="dialog-foot">
+            <button type="button" class="ghost-button" (click)="modal.dismiss('Cancel')">Close</button>
+            <button type="submit" class="primary-button" *ngIf="ControlRights.CreateRights"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>Save</button>
         </div>
     </form>
 </ng-template>
 
 <ng-template #InvoiceModal let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-        <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Invoice</h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
+    <div class="dialog-head">
+        <span class="dialog-icon"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#receipt-text"></use></svg></span>
+        <div>
+            <h2>Invoice</h2>
+            <p>{{InvoiceCompanyInfo.PatientName}}</p>
+        </div>
+        <button type="button" class="dialog-close" aria-label="Close" (click)="modal.dismiss('Cross click')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg></button>
     </div>
-    <div class="modal-body Invoice_Template" id="printBill-section">
-        <div class="Invoice_template">
-            <header class="clearfix">
-              
-                <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
-                    <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px;">
-                </div>
-                <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
-                    <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px;">
-                </div>
-                <div id="company">
-                    <h2 class="name">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                    <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                    <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
-                    <div><a href="mailto:company@example.com">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-                </div>
+    <div class="dialog-form hms-form">
+        <div class="dialog-body">
+            <div class="modal-body Invoice_Template" id="printBill-section">
+                <div class="Invoice_template">
+                    <header class="clearfix">
+                      
+                        <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
+                            <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px;">
+                        </div>
+                        <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
+                            <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px;">
+                        </div>
+                        <div id="company">
+                            <h2 class="name">{{InvoiceCompanyInfo.CompanyName}}</h2>
+                            <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
+                            <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
+                            <div><a href="mailto:company@example.com">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
+                        </div>
 
-            </header>
-            <main>
-                <div id="details" class="clearfix">
-                    <div id="client">
-                        <div class="to">INVOICE TO:</div>
-                        <h2 class="name">{{InvoiceCompanyInfo.PatientName}}</h2>
-                        <div class="address">{{InvoiceCompanyInfo.PatientAddress}}</div>
-                        <div class="email"><a href="mailto:john@example.com">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
-                    </div>
-                    <div id="invoice">
-                        <h1>INVOICE-{{InvoiceCompanyInfo.invoiceNo}}</h1>
-                        <div class="date">Date of Invoice: {{InvoiceCompanyInfo.BillDate |date: 'MM/dd/yyyy'}}</div>
-                        <div class="date">Due Date: 30/06/2014</div>
-                    </div>
+                    </header>
+                    <main>
+                        <div id="details" class="clearfix">
+                            <div id="client">
+                                <div class="to">INVOICE TO:</div>
+                                <h2 class="name">{{InvoiceCompanyInfo.PatientName}}</h2>
+                                <div class="address">{{InvoiceCompanyInfo.PatientAddress}}</div>
+                                <div class="email"><a href="mailto:john@example.com">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
+                            </div>
+                            <div id="invoice">
+                                <h1>INVOICE-{{InvoiceCompanyInfo.invoiceNo}}</h1>
+                                <div class="date">Date of Invoice: {{InvoiceCompanyInfo.BillDate |date: 'MM/dd/yyyy'}}</div>
+                                <div class="date">Due Date: 30/06/2014</div>
+                            </div>
+                        </div>
+                        <table cellspacing="0" cellpadding="0">
+                            <thead>
+                                <tr>
+                                    <th class="no">#</th>
+                                    <th class="desc">Item</th>
+                                    <th class="unit text-right">UNIT PRICE</th>
+                                    <th class="total text-right">TOTAL</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let b of InvoiceBillModel">
+                                    <td class="no">{{b.ID}}</td>
+                                    <td class="desc">{{b.ServiceName}}</td>
+                                    <td class="unit"> {{b.Price}}</td>
+                                    <td class="total"> {{b.Price}}</td>
+                                </tr>
+                            </tbody>
+                            <tfoot>
+                                <tr>
+                                    <td colspan="2"></td>
+                                    <td colspan="1">SUBTOTAL</td>
+                                    <td> {{SubTotal}}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"></td>
+                                    <td colspan="1">Discount</td>
+                                    <td> {{TotalDiscount}}</td>
+                                </tr>
+                                <tr>
+                                    <td colspan="2"></td>
+                                    <td colspan="1">GRAND TOTAL</td>
+                                    <td> {{Total}}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                        <div id="thanks">Thank you!</div>
+                        <div id="notices">
+                            <div>NOTICE:</div>
+                            <div class="notice">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
+                        </div>
+                    </main>
+                    <footer>
+                        {{valueForUser.RepotFooter}}
+                    </footer>
                 </div>
-                <table cellspacing="0" cellpadding="0">
-                    <thead>
-                        <tr>
-                            <th class="no">#</th>
-                            <th class="desc">Item</th>
-                            <th class="unit text-right">UNIT PRICE</th>
-                            <th class="total text-right">TOTAL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let b of InvoiceBillModel">
-                            <td class="no">{{b.ID}}</td>
-                            <td class="desc">{{b.ServiceName}}</td>
-                            <td class="unit"> {{b.Price}}</td>
-                            <td class="total"> {{b.Price}}</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">SUBTOTAL</td>
-                            <td> {{SubTotal}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">Discount</td>
-                            <td> {{TotalDiscount}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2"></td>
-                            <td colspan="1">GRAND TOTAL</td>
-                            <td> {{Total}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div id="thanks">Thank you!</div>
-                <div id="notices">
-                    <div>NOTICE:</div>
-                    <div class="notice">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
-                </div>
-            </main>
-            <footer>
-                {{valueForUser.RepotFooter}}
-            </footer>
+            </div>
+        </div>
+        <div class="dialog-foot">
+            <button type="button" class="ghost-button" (click)="modal.dismiss('Cross click')">Close</button>
+            <button type="button" class="primary-button" useExistingCss="true" printSectionId="printBill-section" ngxPrint><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print</button>
         </div>
     </div>
-
-    <div class="modal-footer">
-        <button type="button" class="btn btn-danger" (click)="modal.dismiss('Cross click')">Close</button>
-        <button type="button" class="btn btn-danger"useExistingCss="true"  data-dismiss="modal" printSectionId="printBill-section" ngxPrint>Print</button>
-    </div>
-
 </ng-template>

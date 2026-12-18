@@ -130,8 +130,8 @@ export class DashboardSummaryDto {
     IPDIncome: number = 0;
     PathologyIncome: number = 0;
     GeneralIncome: number = 0;
-    TodaysAppointments: AppointmentDto[];
-    TodaysBirthdays: BirthdayDto[];
-    TodaysFollowUps: FollowUpDto[];
-    IncomeAndExpense: IncomeAndExpense[];
+    TodaysAppointments: AppointmentDto[] = [];
+    TodaysBirthdays: BirthdayDto[] = [];
+    TodaysFollowUps: FollowUpDto[] = [];
+    IncomeAndExpense: IncomeAndExpense[] = [];
 }

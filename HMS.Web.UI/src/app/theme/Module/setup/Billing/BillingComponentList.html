@@ -1,132 +1,110 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Billing
-                    </h3>
+<div class="billing">
+    <page-header heading="Billing" subtitle="Patient bills, payments & receipts">
+        <button type="button" class="new-button" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg><span>New Billing</span>
+        </button>
+    </page-header>
+
+    <div class="page-body">
+        <summary-cards [cards]="Cards"></summary-cards>
+
+        <section class="panel">
+            <div class="panel-head">
+                <div class="panel-title">
+                    <h2>All Bills <span class="count">{{PModel.TotalRecord | number}}</span></h2>
+                    <p>Select a patient to update their bill.</p>
                 </div>
-                <div class="col">
-                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
-                </div>
+                <label class="search-box">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+                    <input type="text" placeholder="Search" aria-label="Search bills" maxlength="30" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()">
+                </label>
             </div>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-danger" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">New Billing</a>
-        </div>
-    </div>
-    <div class="Cardview px-3 pb-3">
-        <div class="TableView">
-            <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">
-                <div class="uk-overflow-container col-sm-12 p-0">
-                    <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
-                        <thead class="grid-header">
-                            <tr>
-                                <th>Bill No </th>
-                                <th> Patient </th>
-                                <th> Service Type </th>
-                                <th>Remarks</th>
-                                <th> Doctor </th>
-                                <th> Date </th>
-                                <th>Amount</th>
-                                <th>Discount</th>
-                                <th>Paid </th>
-                                <th>Refund </th>
-                                <th>O/s Balance</th>
-                                <th>Admission No</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let item of BillList" index as i>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.ID}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.PatientName}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Service}}
-                                </td>                                
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Remarks}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.DoctorName}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Date |date: 'dd/MM/yyyy'}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Amount}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    <span class="m-0 font-12 badge badge-primary p-1 px-2" *ngIf="item.Discount > 0">Dis:  {{item.Discount}}</span>
-                                </td>
-                                <td>
-                                    <strong style="min-width:40px;display:inline-block;">
-                                        {{item.PaidAmount}}
-                                    </strong>
-                                    <span class="btn text-danger" (click)="openAddBill(adBill,item.ID)">
-                                        <i class="icon icon-plus-circle"></i>
-                                    </span>
-                                    <span class="btn text-danger" (click)="openRefundBill(RefundBill,item.ID)">
-                                        <i class="icon icon-minus"></i>
-                                    </span>
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.RefundAmount}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.OutstandingBalance}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">{{item.AdmissionNo}}</td>
-                                <td>
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-light">
-                                            <i class="icon icon-printer"></i>
+
+            <div class="table-scroll">
+                <table class="bill-table">
+                    <thead>
+                        <tr>
+                            <th>Bill No</th>
+                            <th>Patient</th>
+                            <th>Service Type</th>
+                            <th>Remarks</th>
+                            <th>Doctor</th>
+                            <th>Date</th>
+                            <th class="num">Amount</th>
+                            <th class="num">Discount</th>
+                            <th class="num">Paid</th>
+                            <th class="num">Refund</th>
+                            <th class="num">O/s Balance</th>
+                            <th>Admission No</th>
+                            <th class="action">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of BillList" (click)="AddRecord(item.ID)">
+                            <td><span class="bill-no">{{item.ID}}</span></td>
+                            <td>
+                                <div class="person">
+                                    <span class="avatar">{{Initials(item.PatientName)}}</span>
+                                    <div class="person-text">
+                                        <a class="name">{{item.PatientName}}</a>
+                                        <span class="status {{BillStatus(item).toLowerCase()}}">{{BillStatus(item)}}</span>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{item.Service}}<span class="none" *ngIf="!item.Service">—</span></td>
+                            <td class="remarks">{{item.Remarks}}<span class="none" *ngIf="!item.Remarks">—</span></td>
+                            <td class="doctor">{{item.DoctorName}}<span class="none" *ngIf="!item.DoctorName">—</span></td>
+                            <td class="digits nowrap">{{item.Date |date: 'dd/MM/yyyy'}}</td>
+                            <td class="num">{{item.Amount | number}}</td>
+                            <td class="num">{{item.Discount || 0 | number}}</td>
+                            <td class="num" (click)="$event.stopPropagation()">
+                                <div class="paid">
+                                    <span>{{item.PaidAmount | number}}</span>
+                                    <button type="button" class="mini" title="Record payment" aria-label="Record payment" (click)="openAddBill(adBill,item.ID)">
+                                        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>
+                                    </button>
+                                    <button type="button" class="mini" title="Record refund" aria-label="Record refund" (click)="openRefundBill(RefundBill,item.ID)">
+                                        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#minus"></use></svg>
+                                    </button>
+                                </div>
+                            </td>
+                            <td class="num">{{item.RefundAmount || 0 | number}}</td>
+                            <td class="num" [class.owed]="item.OutstandingBalance > 0">{{item.OutstandingBalance | number}}</td>
+                            <td class="nowrap">{{item.AdmissionNo}}<span class="none" *ngIf="!item.AdmissionNo">—</span></td>
+                            <td class="action" (click)="$event.stopPropagation()">
+                                <div class="actions">
+                                    <button type="button" class="print-button" title="Bill Invoice" aria-label="Bill invoice" (click)="openInvoiceModal(InvoiceModal,item.ID)">
+                                        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>
+                                    </button>
+                                    <div ngbDropdown container="body" placement="bottom-right">
+                                        <button type="button" class="more-button" ngbDropdownToggle [attr.aria-label]="'Actions for bill ' + item.ID">
+                                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#ellipsis"></use></svg>
                                         </button>
-                                        <button type="button" class="btn btn-light dropdown-toggle dropdown-toggle-split" data-toggle="dropdown">
-                                            <span class="caret"></span>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-right">
-                                            <a class="dropdown-item cursor-pointer" (click)="openInvoiceModal(InvoiceModal,item.ID)">
-                                                Bill Invoice
-                                            </a>
-                                            <a class="dropdown-item cursor-pointer" (click)="openinvoiceBillModal(DetailInvocie,item.AdmissionId,item.AppointmentId,item.PatientId)" *ngIf="item.AdmissionNo!=null">
-                                                Provisional Bill
-                                            </a>
-                                            <a class="dropdown-item cursor-pointer" (click)="openPaymentModal(PaymentModal,item.ID)">
-                                                Payment
-                                            </a>
+                                        <div ngbDropdownMenu class="bill-menu">
+                                            <button type="button" class="dropdown-item" (click)="AddRecord(item.ID)">Update bill</button>
+                                            <button type="button" class="dropdown-item" (click)="openInvoiceModal(InvoiceModal,item.ID)">Bill Invoice</button>
+                                            <button type="button" class="dropdown-item" *ngIf="item.AdmissionNo!=null" (click)="openinvoiceBillModal(DetailInvocie,item.AdmissionId,item.AppointmentId,item.PatientId)">Provisional Bill</button>
+                                            <button type="button" class="dropdown-item" (click)="openPaymentModal(PaymentModal,item.ID)">Payment</button>
+                                            <div class="dropdown-divider"></div>
+                                            <button type="button" class="dropdown-item" (click)="openAddBill(adBill,item.ID)">Record Payment</button>
+                                            <button type="button" class="dropdown-item" (click)="openRefundBill(RefundBill,item.ID)">Record Refund</button>
                                         </div>
                                     </div>
-                                </td>
-                            </tr>
-                            <tr [hidden]="!(BillList.length == 0)" style="background:#fff;">
-                                <td [attr.colspan]="10" align="center">
-                                    <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                    <strong class="nodateFound">No record found</strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                    <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                    <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                        <a (click)="selectPage(page)">
-                            {{page}}
-                        </a>
-                    </li>
-                    <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                </ul>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr *ngIf="BillList.length === 0">
+                            <td class="empty" colspan="13">No record found</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
-        </div>
+
+            <list-pager class="panel-foot" [full]="true" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="selectPage($event)"></list-pager>
+        </section>
     </div>
 </div>
+
 <ng-template #InvoiceModal let-modal>
     <div class="modal-header">
         <h4 class="modal-title"> <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Invoice</h4>

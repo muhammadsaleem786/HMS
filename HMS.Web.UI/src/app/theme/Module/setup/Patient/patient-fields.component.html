@@ -1,0 +1,74 @@
+<div class="patient-fields" [formGroup]="form">
+    <div class="fields">
+        <div class="name-row wide">
+            <div class="field">
+                <label for="patient-title">Title</label>
+                <select id="patient-title" formControlName="PrefixTittleId" [(ngModel)]="model.PrefixTittleId">
+                    <option *ngFor="let item of titles" [value]="item.ID">{{item.Value}}</option>
+                </select>
+            </div>
+            <div class="field">
+                <label for="patient-name">Name<span class="star">*</span></label>
+                <input id="patient-name" type="text" placeholder="Patient name" formControlName="PatientName" [(ngModel)]="model.PatientName">
+                <small *ngIf="IsMissing('PatientName')">This value is required.</small>
+            </div>
+        </div>
+        <div class="field wide" *ngIf="showFather">
+            <label for="patient-father">Father/Husband</label>
+            <input id="patient-father" type="text" formControlName="Father_Husband" [(ngModel)]="model.Father_Husband">
+        </div>
+        <div class="age-row wide">
+            <div class="field">
+                <label for="patient-age">Age<span class="star">*</span></label>
+                <input id="patient-age" type="text" placeholder="Years" formControlName="Age" [(ngModel)]="model.Age" (change)="OnAge()">
+                <small *ngIf="IsMissing('Age')">This value is required.</small>
+            </div>
+            <span class="or">OR</span>
+            <div class="field">
+                <label for="patient-dob">DOB</label>
+                <date-input inputId="patient-dob" formControlName="DOB" [(ngModel)]="model.DOB" (DateChangeValue)="OnBirthDate($event)"></date-input>
+            </div>
+        </div>
+        <div class="field">
+            <label for="patient-gender">Gender<span class="star">*</span></label>
+            <select id="patient-gender" formControlName="Gender" [(ngModel)]="model.Gender" (change)="genderChange.emit(model.Gender)">
+                <option [ngValue]="undefined" disabled hidden>Select gender</option>
+                <option *ngFor="let item of genders" [value]="item.ID">{{item.Value}}</option>
+            </select>
+            <small *ngIf="IsMissing('Gender')">This value is required.</small>
+        </div>
+        <div class="field">
+            <label for="patient-mobile">Mobile<span class="star">*</span></label>
+            <input id="patient-mobile" type="text" placeholder="03XXXXXXXXX" appPhoneMask formControlName="Mobile" [(ngModel)]="model.Mobile">
+            <small *ngIf="IsMissing('Mobile')">This value is required.</small>
+        </div>
+        <div class="field">
+            <label for="patient-email">Email</label>
+            <input id="patient-email" type="text" placeholder="Email" formControlName="Email" [(ngModel)]="model.Email">
+        </div>
+        <div class="field">
+            <label for="patient-cnic">CNIC<span class="star" *ngIf="cnicRequired">*</span></label>
+            <input id="patient-cnic" type="text" placeholder="XXXXX-XXXXXXX-X" maxlength="15" formControlName="CNIC" [(ngModel)]="model.CNIC" #cnic (input)="FormatCnic(cnic)">
+            <small *ngIf="submitted && cnicRequired && !model.CNIC">This value is required.</small>
+        </div>
+        <div class="field wide" *ngIf="showAddress">
+            <label for="patient-address">Address</label>
+            <input id="patient-address" type="text" placeholder="Address" formControlName="Address" [(ngModel)]="model.Address">
+        </div>
+        <div class="field">
+            <label for="patient-mrno">MRNO</label>
+            <input id="patient-mrno" type="text" class="solid" readonly formControlName="MRNO" [(ngModel)]="model.MRNO">
+        </div>
+        <div class="field">
+            <label for="patient-bill-type">Bill Type</label>
+            <select id="patient-bill-type" formControlName="BillTypeId" [(ngModel)]="model.BillTypeId">
+                <option *ngFor="let item of billTypes" [value]="item.ID">{{item.Value}}</option>
+            </select>
+        </div>
+        <div class="field wide">
+            <label for="patient-note">Note</label>
+            <textarea id="patient-note" placeholder="Note" formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
+        </div>
+    </div>
+    <patient-photo [url]="photoUrl" [initials]="Initials" (uploaded)="photoUploaded.emit($event)" (removed)="photoRemoved.emit()"></patient-photo>
+</div>

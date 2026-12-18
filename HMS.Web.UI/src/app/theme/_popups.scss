@@ -1,0 +1,452 @@
+// The look of the new dialogs for the popups that still have Bootstrap markup (.modal-header, .modal-body, .modal-footer).
+// Dialogs written for the new design have .hms-dialog, see _forms.scss. Nothing here applies to them or to print layouts.
+@import './tokens';
+
+$popup-sm: '(min-width: 640px)';
+
+@mixin popup-control {
+    min-height: 44px;
+    padding: 4px 12px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background-color: $card;
+    box-shadow: $shadow-sm;
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+// Bootstrap's own rules and the older ones in styles.scss are at most this specific
+.modal:not(.hms-dialog) .modal-dialog {
+    .modal-content {
+        overflow: visible;
+        border: 0;
+        border-radius: 24px;
+        background: $card;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+    }
+
+    // Head
+
+    .modal-header {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 12px;
+        min-height: 68px;
+        padding: 16px 48px 16px 24px;
+        border-bottom: 1px solid $border;
+        border-radius: 24px 24px 0 0;
+        background: linear-gradient(115deg, $card, $accent) !important; // some have inline colours
+
+        h3, h4, h5, .modal-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin: 0;
+            color: $foreground;
+            font-family: $font-display;
+            font-size: 20px;
+            font-weight: 600;
+            letter-spacing: -.025em;
+            line-height: 28px;
+        }
+
+        img.icon {
+            flex-shrink: 0;
+            width: 44px;
+            height: 44px;
+            margin: 0 !important;
+            padding: 11px;
+            border-radius: 20px;
+            background: $card;
+            box-shadow: $shadow-card;
+            object-fit: contain;
+        }
+
+        .close, .btn-close {
+            position: absolute;
+            top: 16px;
+            right: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 24px !important; // .mt-modal-close
+            height: 24px !important;
+            margin: 0;
+            padding: 0;
+            border-radius: 6px;
+            background: transparent;
+            color: $foreground;
+            font-family: $font-sans;
+            font-size: 24px;
+            font-weight: 400;
+            line-height: 22px;
+            text-shadow: none;
+            cursor: pointer;
+            opacity: .7 !important;
+
+            // the same cross for every popup, whichever icon font it names
+            .fa-times, .icon-cross {
+                font-size: 0;
+
+                &::before {
+                    content: "\00d7";
+                    font-family: $font-sans;
+                    font-size: 24px;
+                    font-weight: 400;
+                    line-height: 22px;
+                }
+            }
+
+            &:hover { opacity: 1 !important; }
+        }
+    }
+
+    .popup-search {
+        @include popup-control;
+        height: 44px;
+    }
+
+    // Body
+
+    .modal-body {
+        padding: 24px;
+        color: $foreground;
+        font-family: $font-sans;
+
+        &.p-0 { padding: 0; }
+        &:last-child, &.p-0:last-child .bg-light:last-child { border-radius: 0 0 24px 24px; }
+        &.bg-secondary { background: $card !important; }
+
+        label {
+            margin-bottom: 6px;
+            padding-top: 0;
+            color: $foreground;
+            font-family: $font-sans;
+            font-size: 12px;
+            font-weight: 500;
+            line-height: 16px;
+        }
+
+        .form-group { margin-bottom: 16px; }
+
+        // "Label | field" rows become a label above its field
+        .row > .col-4.text-right, .row > .col-sm-4.text-right {
+            flex: 0 0 100%;
+            max-width: 100%;
+            text-align: left !important;
+
+            + .col-8, + .col-sm-8 {
+                flex: 0 0 100%;
+                max-width: 100%;
+            }
+
+            label { margin-top: 0 !important; }
+            &:empty { display: none; }
+        }
+
+        .form-control:not([type=checkbox]):not([type=radio]) {
+            @include popup-control;
+            height: 44px;
+
+            &::placeholder { color: $muted-foreground; }
+
+            &:focus {
+                border-color: $border;
+                outline: none;
+                box-shadow: 0 0 0 1px $primary, $shadow-sm;
+            }
+
+            &[readonly], &:disabled { background-color: rgba($muted, .6); }
+        }
+
+        textarea.form-control:not([type=checkbox]) {
+            height: auto;
+            min-height: 80px;
+            padding: 8px 12px;
+        }
+
+        // A field with a title or unit attached to it
+        .input-group {
+            flex-wrap: nowrap;
+
+            > .form-control:not(:last-child) {
+                border-top-right-radius: 0;
+                border-bottom-right-radius: 0;
+            }
+
+            > .form-control:not(:first-child) {
+                border-top-left-radius: 0;
+                border-bottom-left-radius: 0;
+            }
+        }
+
+        .input-group-text {
+            padding: 0 12px;
+            border: 1px solid $border;
+            background: $card;
+            color: $muted-foreground;
+        }
+
+        .input-group-text .icon-search { // the icon font has no such icon
+            width: 16px;
+            height: 16px;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / 16px no-repeat;
+        }
+
+        .input-group-prepend .input-group-text { border-radius: 16px 0 0 16px; }
+        .input-group-append .input-group-text { border-radius: 0 16px 16px 0; }
+
+        .mydp {
+            border: 1px solid $border;
+            border-radius: 16px;
+            box-shadow: $shadow-sm;
+
+            .selectiongroup { border-radius: 16px; }
+
+            .selection {
+                height: 42px !important;
+                padding-left: 12px;
+                border: 0;
+                border-radius: 16px;
+                color: $foreground;
+                font-family: $font-sans;
+                font-size: 14px !important;
+            }
+
+            .btnpicker, .btnclear { height: 42px !important; }
+            .selbtngroup { height: 42px; }
+
+            .btnpicker {
+                border-radius: 0 16px 16px 0;
+                background: transparent;
+            }
+        }
+
+        ss-multiselect-dropdown {
+            display: block;
+            margin-bottom: 12px;
+        }
+
+        ss-multiselect-dropdown .dropdown-toggle {
+            @include popup-control;
+            width: 100%;
+            text-align: left;
+        }
+
+        .text-danger, small.text-danger {
+            color: $danger-foreground !important;
+        }
+
+        small.text-danger {
+            font-size: 11px;
+            line-height: 16px;
+        }
+
+        input[type=checkbox], input[type=radio] {
+            margin-right: 6px;
+            accent-color: $primary;
+        }
+
+        table:not(.table-condensed) {
+            thead th {
+                border-top: 0;
+                border-bottom: 1px solid rgba($border, .6);
+                background: rgba($muted, .4);
+                color: $muted-foreground;
+                font-family: $font-sans;
+                font-size: 11px;
+                font-weight: 600;
+                letter-spacing: .025em;
+                text-transform: uppercase;
+            }
+
+            tbody td {
+                border-color: rgba($border, .5);
+                font-family: $font-sans;
+                font-size: 14px;
+            }
+        }
+
+        .nav-tabs {
+            margin-bottom: 16px;
+            border-bottom: 1px solid $border;
+
+            .nav-link {
+                padding: 10px 4px;
+                margin-right: 20px;
+                border: 0;
+                border-bottom: 2px solid transparent;
+                background: transparent;
+                color: $muted-foreground;
+                font-family: $font-sans;
+                font-size: 14px;
+                font-weight: 500;
+
+                &.active {
+                    border-color: $primary;
+                    color: $primary;
+                }
+            }
+        }
+
+        .upload-wrapper {
+            padding: 0;
+            border: 0;
+            background: transparent;
+
+            .upload-box {
+                width: 100%;
+                border: 1px dashed rgba($primary, .3);
+                border-radius: 24px;
+                background: linear-gradient(115deg, $card, $accent);
+            }
+
+            .upload-icon i { color: $primary; }
+
+            .upload-title {
+                color: $foreground;
+                font-size: 14px;
+                font-weight: 600;
+            }
+
+            .upload-file-name {
+                color: $muted-foreground;
+                font-size: 12px;
+            }
+        }
+    }
+
+    // Buttons
+
+    .modal-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 8px;
+        padding: 16px 24px;
+        border-top: 1px solid $border;
+        border-radius: 0 0 24px 24px;
+        background: rgba($background, .5);
+
+        &.bg-secondary { background: rgba($background, .5) !important; }
+        &.justify-content-center { justify-content: center; }
+
+        > * { margin: 0; }
+    }
+
+    // Buttons that are part of the body
+    .modal-body:not(.p-0) .modal-footer {
+        padding: 16px 0 0;
+        border-radius: 0;
+        background: transparent;
+    }
+
+    .modal-footer, .modal-body {
+        .btn:not(.btn-link):not(.dropdown-toggle) {
+            min-height: 36px;
+            border-radius: 16px !important;
+            font-family: $font-sans;
+            font-size: 14px;
+            font-weight: 500;
+            line-height: 20px;
+            text-transform: none;
+        }
+
+        .btn-primary, .btn-danger, .btn-red, .btn-success, .btn-info {
+            &:not(.btn-link):not(.dropdown-toggle) {
+                border: 0;
+                background: $primary;
+                box-shadow: $shadow-sm;
+                color: $primary-foreground;
+
+                &:hover { background: rgba($primary, .9); }
+                &:focus { box-shadow: 0 0 0 1px $primary; }
+            }
+        }
+
+        .btn-light, .btn-secondary, .btn-default {
+            &:not(.btn-link):not(.dropdown-toggle) {
+                border: 1px solid $border;
+                background: $card;
+                box-shadow: $shadow-sm;
+                color: $foreground;
+
+                &:hover {
+                    background: $accent;
+                    color: $accent-foreground;
+                }
+            }
+        }
+    }
+
+    .modal-footer .btn:not(.btn-link):not(.dropdown-toggle) {
+        min-width: 0;
+        margin: 0;
+        padding: 8px 16px;
+    }
+}
+
+@media #{$popup-sm} {
+    .modal:not(.hms-dialog) .modal-dialog:not(.modal-lg):not(.modal-sm):not(.modal-xl) { max-width: 560px; }
+}
+
+.modal-backdrop:not(.hms-backdrop) {
+    background-color: #000;
+
+    &.show { opacity: .8; }
+}
+
+// Questions ("Are you sure?")
+
+.swal-overlay { background-color: rgba(0, 0, 0, .8); }
+
+.swal-modal {
+    border-radius: 24px;
+    font-family: $font-sans;
+
+    .swal-title {
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.025em;
+    }
+
+    .swal-text {
+        color: $muted-foreground;
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .swal-footer {
+        border-top: 1px solid $border;
+        border-radius: 0 0 24px 24px;
+        background: rgba($background, .5);
+    }
+
+    .swal-button {
+        padding: 8px 16px;
+        border-radius: 16px;
+        background: $primary;
+        box-shadow: $shadow-sm;
+        color: $primary-foreground;
+        font-family: $font-sans;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+
+        &:not([disabled]):hover { background: rgba($primary, .9); }
+        &:focus { box-shadow: 0 0 0 1px $primary; }
+    }
+
+    .swal-button--cancel, .swal-button--cancel:not([disabled]):hover {
+        border: 1px solid $border;
+        background: $card;
+        color: $foreground;
+    }
+}

@@ -1,0 +1,184 @@
+<div class="dialog-head">
+    <span class="dialog-icon"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-plus"></use></svg></span>
+    <div>
+        <h2>Appointment Detail</h2>
+        <p>{{model.ID ? 'Appointment #' + model.ID : 'New appointment'}}</p>
+    </div>
+    <button type="button" class="dialog-close" aria-label="Close" (click)="dismiss.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg></button>
+</div>
+
+<div class="dialog-tabs" role="tablist">
+    <button type="button" role="tab" [attr.aria-selected]="tab === 'appointment'" [class.active]="tab === 'appointment'" (click)="tab = 'appointment'">
+        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-round"></use></svg>Appointment
+    </button>
+    <button type="button" role="tab" *ngIf="hasBilling" [attr.aria-selected]="tab === 'billing'" [class.active]="tab === 'billing'" (click)="OpenBilling()">
+        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#credit-card"></use></svg>Billing
+    </button>
+</div>
+
+<form class="dialog-form hms-form" [formGroup]="form" novalidate>
+    <div class="dialog-body">
+        <div class="appointment-pane" [hidden]="tab !== 'appointment'">
+            <section>
+                <h3><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-round"></use></svg>Patient information</h3>
+                <div class="patient-search">
+                    <div class="field">
+                        <label for="PatientSearchByName">Patient search</label>
+                        <div class="with-button">
+                            <input type="text" id="PatientSearchByName" placeholder="Search by mobile, name or MR number" autocomplete="off"
+                                   formControlName="PatientName" [(ngModel)]="model.PatientName" (click)="patientSearch.emit()" (focusout)="patientLeft.emit()">
+                            <button type="button" class="square-button" *ngIf="canAddPatient" aria-label="Add new patient" title="Add new patient" (click)="addPatient.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-plus"></use></svg></button>
+                        </div>
+                        <small *ngIf="IsMissing('PatientName')">This value is required.</small>
+                    </div>
+                    <div class="patient-chip" *ngIf="model.PatientId">
+                        <span class="chip-avatar">{{PatientInitials}}</span>
+                        <div>
+                            <p class="chip-name">{{model.PatientName}}</p>
+                            <p class="chip-note"><ng-container *ngIf="MrNo">MR {{MrNo}}</ng-container><ng-container *ngIf="MrNo && model.Mobile"> · </ng-container>{{model.Mobile}}</p>
+                        </div>
+                        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>
+                    </div>
+                </div>
+                <div class="pair">
+                    <div class="field">
+                        <label for="appointment-cnic">CNIC</label>
+                        <input id="appointment-cnic" type="text" placeholder="Select a patient" readonly formControlName="CNIC" [(ngModel)]="model.CNIC">
+                    </div>
+                    <div class="field">
+                        <label for="appointment-mobile">Mobile</label>
+                        <input id="appointment-mobile" type="text" placeholder="Select a patient" readonly formControlName="Mobile" [(ngModel)]="model.Mobile">
+                        <small *ngIf="IsMissing('Mobile')">This value is required.</small>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="appointment-problem">Patient Problem</label>
+                    <input id="appointment-problem" type="text" placeholder="Reason for the visit" formControlName="PatientProblem" [(ngModel)]="model.PatientProblem">
+                </div>
+                <div class="field">
+                    <label for="appointment-notes">Notes</label>
+                    <textarea id="appointment-notes" placeholder="Additional appointment notes" formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
+                </div>
+            </section>
+            <section>
+                <h3 class="teal"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#stethoscope"></use></svg>Visit details</h3>
+                <div class="field">
+                    <label for="appointment-doctor">Doctor</label>
+                    <select id="appointment-doctor" formControlName="DoctorId" [(ngModel)]="model.DoctorId" (change)="doctorChange.emit()">
+                        <option *ngFor="let item of doctors" [value]="item.ID">{{item.Name}}</option>
+                    </select>
+                </div>
+                <div class="pair">
+                    <div class="field">
+                        <label for="appointment-date">Date</label>
+                        <date-input inputId="appointment-date" formControlName="AppointmentDate" [(ngModel)]="model.AppointmentDate" (DateChangeValue)="dateChange.emit($event)"></date-input>
+                        <small *ngIf="IsMissing('AppointmentDate')">This value is required.</small>
+                    </div>
+                    <div class="field">
+                        <label for="basicExample">Time</label>
+                        <div class="time-field">
+                            <input type="text" id="basicExample" autocomplete="off" placeholder="--:-- --" formControlName="AppointmentTime" [(ngModel)]="model.AppointmentTime" (click)="timeOpen.emit()" (change)="timeChange.emit()">
+                            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#clock"></use></svg>
+                        </div>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="appointment-status">Status</label>
+                    <select id="appointment-status" formControlName="StatusId" [(ngModel)]="model.StatusId">
+                        <option *ngFor="let item of statuses" [value]="item.ID">{{item.Value}}</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="appointment-reminder">Reminder</label>
+                    <select id="appointment-reminder" formControlName="ReminderId" [(ngModel)]="model.ReminderId">
+                        <option *ngFor="let item of reminders" [value]="item.ID">{{item.Value}}</option>
+                    </select>
+                </div>
+            </section>
+        </div>
+
+        <div class="billing-pane" *ngIf="hasBilling" [hidden]="tab !== 'billing'">
+            <section>
+                <h3>Billing information</h3>
+                <div class="field">
+                    <label for="ServiceSearch">Service</label>
+                    <input type="text" id="ServiceSearch" placeholder="Search Service" autocomplete="off" formControlName="ServiceId" [(ngModel)]="model.ServiceName" (click)="serviceSearch.emit()">
+                    <p class="sessions" *ngIf="model.CategoryId == 3 || model.CategoryId == 4">Remaining sessions <b>{{model.ConsumedSessions}} / {{model.TotalSessions}}</b></p>
+                </div>
+                <div class="field">
+                    <label for="appointment-bill-date">Bill Date</label>
+                    <date-input inputId="appointment-bill-date" formControlName="BillDate" [(ngModel)]="model.BillDate"></date-input>
+                </div>
+                <div class="pair">
+                    <div class="field">
+                        <label for="appointment-price">Price</label>
+                        <input id="appointment-price" type="text" formControlName="Price" [(ngModel)]="model.Price" #price (input)="CleanAmount(price, 'Price')" (keyup)="amountChange.emit()">
+                    </div>
+                    <div class="field">
+                        <label for="appointment-discount">Discount ({{currency}})</label>
+                        <input id="appointment-discount" type="text" formControlName="Discount" [(ngModel)]="model.Discount" #discount (input)="CleanAmount(discount, 'Discount')" (keyup)="amountChange.emit()">
+                    </div>
+                    <div class="field">
+                        <label for="appointment-paid">Paid Amount</label>
+                        <input id="appointment-paid" type="text" formControlName="PaidAmount" [(ngModel)]="model.PaidAmount" #paid (input)="CleanAmount(paid, 'PaidAmount')" (keyup)="paidChange.emit()">
+                    </div>
+                    <div class="field">
+                        <label for="appointment-outstanding">Outstanding Balance</label>
+                        <input id="appointment-outstanding" type="text" readonly formControlName="OutstandingBalance" [(ngModel)]="model.OutstandingBalance">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="appointment-remarks">Remarks</label>
+                    <textarea id="appointment-remarks" class="short" placeholder="Optional billing remarks" formControlName="Remarks" [(ngModel)]="model.Remarks"></textarea>
+                </div>
+            </section>
+            <aside class="receipt">
+                <span class="receipt-icon"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#credit-card"></use></svg></span>
+                <p class="receipt-label">Receipt</p>
+                <h3>{{companyName}}</h3>
+                <p class="receipt-patient">{{model.PatientName}}<ng-container *ngIf="MrNo"> · MR {{MrNo}}</ng-container></p>
+                <dl>
+                    <div><dt>Token no.</dt><dd>{{model.TokenNo || '—'}}</dd></div>
+                    <div><dt>Appointment</dt><dd>{{model.AppointmentDate | date:'MMMM d, y'}} {{model.AppointmentTime}}</dd></div>
+                    <div><dt>Doctor</dt><dd>{{DoctorName}}</dd></div>
+                    <div><dt>Service</dt><dd>{{model.ServiceName}}</dd></div>
+                    <div><dt>Price / discount</dt><dd>{{currency}} {{model.Price || 0 | number}} / {{currency}} {{model.Discount || 0 | number}}</dd></div>
+                    <div><dt>Paid amount</dt><dd>{{currency}} {{model.PaidAmount || 0 | number}}</dd></div>
+                </dl>
+                <p class="receipt-total"><span>Outstanding</span><strong>{{currency}} {{model.OutstandingBalance || 0 | number}}</strong></p>
+            </aside>
+            <!-- What "Print Coupon" prints. It is copied to another window, so it carries its own styles. -->
+            <div id="print-section" hidden>
+                <div style="border: 2px dashed #b1d0f1; padding: 10px; border-radius: 5px; line-height: normal; background: #edf6ff; color: #000000; max-width: 250px;">
+                    <h3 style="text-align: center; font-size: 22px">{{companyName}}</h3>
+                    <h4 style="text-align: center; margin: 0;">{{DoctorName}}</h4>
+                    <h4 style="text-align: center; margin: 0;">{{model.PatientName}}</h4>
+                    <p style="text-align: center; margin: 0;">MR#:{{MrNo}}</p>
+                    <p style="text-align: center; margin: 0;">Paid:{{model.PaidAmount}}</p>
+                    <p style="text-align: center; margin: 0;">Outstanding:{{model.OutstandingBalance}}</p>
+                    <h1 style="text-align: center; font-size: 70px; font-weight: bold; margin: 0;">{{model.TokenNo}}</h1>
+                    <p style="text-align: center; margin: 0;">App Date:{{model.AppointmentDate | date:'dd-MM-yy'}} {{model.AppointmentTime}}</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="dialog-foot">
+        <ng-container *ngIf="tab === 'appointment'">
+            <button type="button" class="ghost-button" (click)="dismiss.emit()">Cancel</button>
+            <button type="button" class="primary-button next" *ngIf="hasBilling" (click)="OpenBilling()">Next<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-right"></use></svg></button>
+            <button type="button" class="primary-button" *ngIf="!hasBilling && canSave" (click)="Submit(save)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>Save</button>
+        </ng-container>
+        <ng-container *ngIf="tab === 'billing'">
+            <button type="button" class="ghost-button" (click)="tab = 'appointment'"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg>Back</button>
+            <div class="foot-buttons">
+                <ng-container *ngIf="savesBeforePrint">
+                    <button type="button" class="outline-button" *ngIf="canPrintPrescription" (click)="Submit(printPrescription)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print Prescription</button>
+                    <button type="button" class="outline-button" (click)="Submit(printCoupon)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print Coupon</button>
+                </ng-container>
+                <button type="button" class="outline-button" *ngIf="!savesBeforePrint" printSectionId="print-section" ngxPrint><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print Coupon</button>
+                <button type="button" class="primary-button" *ngIf="canSave" (click)="Submit(save)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg>Save</button>
+            </div>
+        </ng-container>
+    </div>
+</form>

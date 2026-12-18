@@ -1,0 +1,277 @@
+// Design tokens shared by the login, sidebar and dashboard screens.
+$font-sans: 'Figtree', ui-sans-serif, system-ui, sans-serif;
+$font-display: 'Outfit', ui-sans-serif, system-ui, sans-serif;
+
+$background: #f4f6fa;
+$foreground: #20252f;
+$card: #ffffff;
+$primary: #7d4de7;
+$primary-foreground: #fbfcfd;
+$muted: #eef0f6;
+$muted-foreground: #5f6473;
+$accent: #eeebff;
+$accent-foreground: #6539c2;
+$border: #dbdee7;
+
+$teal: #58d1c5;
+$teal-soft: #d1f8f4;
+$teal-foreground: #005d5d;
+$success-soft: #d8f8e2;
+$success-foreground: #005f2c;
+$warning-soft: #feeccd;
+$warning-foreground: #8d4f0c;
+$danger-soft: #ffe9e8;
+$danger-foreground: #b33738;
+$info-soft: #d1f6ff;
+$info-foreground: #00607f;
+
+$chart-1: #7d4de7;
+$chart-2: #45c1b5;
+$chart-4: #d49648;
+$chart-5: #2b8cad;
+
+$sidebar: #20252f;
+$sidebar-foreground: #e8ebf1;
+$sidebar-primary: #9874ff;
+$sidebar-accent: #303543;
+$sidebar-border: #3e424c;
+$sidebar-width: 86px;
+$sidebar-width-collapsed: 48px;
+
+$auth-panel: #111119;
+$auth-panel-foreground: #f7f8fb;
+$auth-panel-muted: #b4b7c3;
+$auth-panel-border: rgba(255, 255, 255, .13);
+$auth-glass: rgba(27, 31, 42, .72);
+
+$shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, .1), 0 1px 2px -1px rgba(0, 0, 0, .1);
+$shadow-md: 0 4px 6px -1px rgba(0, 0, 0, .1), 0 2px 4px -2px rgba(0, 0, 0, .1);
+$shadow-primary: 0 10px 24px -10px rgba($primary, .55);
+
+$ease: cubic-bezier(.4, 0, .2, 1);
+
+$tones: (
+    primary: ($accent, $accent-foreground),
+    teal: ($teal-soft, $teal-foreground),
+    success: ($success-soft, $success-foreground),
+    warning: ($warning-soft, $warning-foreground),
+    danger: ($danger-soft, $danger-foreground),
+    info: ($info-soft, $info-foreground)
+);
+
+$shadow-card: 0 2px 3px rgba($foreground, .03), 0 10px 22px -16px rgba($primary, .25);
+
+@mixin truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+@mixin icon($size, $stroke: 2) {
+    display: block;
+    flex-shrink: 0;
+    width: $size;
+    height: $size;
+    max-height: none;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: $stroke;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+@mixin outline-button($size: 36px, $radius: 10px) {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: $size;
+    height: $size;
+    padding: 0;
+    border: 1px solid $border;
+    border-radius: $radius;
+    background: $card;
+    box-shadow: $shadow-sm;
+    color: $foreground;
+    cursor: pointer;
+    transition: color .15s $ease, background-color .15s $ease;
+
+    &:hover {
+        background: $accent;
+        color: $accent-foreground;
+    }
+
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+
+    svg { @include icon(16px); }
+}
+
+@mixin primary-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    padding: 8px 16px;
+    border: 0;
+    border-radius: 16px;
+    background: $primary;
+    box-shadow: $shadow-primary;
+    color: $primary-foreground;
+    font-family: $font-sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color .15s $ease;
+
+    &:hover { background: rgba($primary, .9); }
+
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 1px $primary;
+    }
+
+    svg { @include icon(16px); }
+}
+
+@mixin search-field {
+    position: relative;
+    display: block;
+    margin: 0;
+
+    svg {
+        @include icon(16px);
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        color: $muted-foreground;
+        pointer-events: none;
+    }
+
+    input {
+        display: block;
+        width: 100%;
+        height: 40px;
+        padding: 4px 12px 4px 36px;
+        border: 1px solid $border;
+        border-radius: 16px;
+        background: $card;
+        box-shadow: $shadow-sm;
+        color: $foreground;
+        font-family: $font-sans;
+        font-size: 14px;
+        line-height: 20px;
+
+        &::placeholder { color: $muted-foreground; }
+
+        &:focus {
+            outline: none;
+            box-shadow: 0 0 0 1px $primary, $shadow-sm;
+        }
+    }
+}
+
+// Page area below <page-header> on the list pages.
+@mixin page-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 16px;
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+
+    @media (min-width: 640px) { padding: 24px; }
+
+    @media (min-width: 1024px) {
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+}
+
+@mixin square-avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    overflow: hidden;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+// Row of tabs, used inside its bar
+@mixin pill-tabs {
+    > div {
+        display: flex;
+        gap: 6px;
+        padding: 6px;
+        overflow-x: auto;
+        border-radius: 20px;
+        background: rgba($muted, .7);
+    }
+
+    button {
+        display: inline-flex;
+        flex-shrink: 0;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 14px;
+        border: 0;
+        border-radius: 16px;
+        background: transparent;
+        color: $muted-foreground;
+        font-family: $font-sans;
+        font-size: 14px;
+        line-height: 20px;
+        white-space: nowrap;
+        cursor: pointer;
+
+        svg { @include icon(16px, 1.6); }
+
+        &:hover { color: $foreground; }
+        &:focus { outline: none; }
+        &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+
+        &.active {
+            background: $card;
+            box-shadow: $shadow-sm;
+            color: $primary;
+            font-weight: 500;
+        }
+    }
+}
+
+// Small rounded label; its tone is a class of its own
+@mixin pill {
+    display: inline-flex;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+    white-space: nowrap;
+
+    @each $name, $colors in $tones {
+        &.#{$name} {
+            background: nth($colors, 1);
+            color: nth($colors, 2);
+        }
+    }
+}

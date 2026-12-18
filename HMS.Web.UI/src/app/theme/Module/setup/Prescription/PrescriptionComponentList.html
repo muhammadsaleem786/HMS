@@ -1,83 +1,82 @@
-﻿<div class="margin-t-68 removeAction">
+<div class="prescriptions">
+    <page-header heading="Prescription" subtitle="Write, review and print prescriptions">
+        <button type="button" class="new-button" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg><span>New Prescription</span>
+        </button>
+    </page-header>
 
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Prescription
-                    </h3>
-                </div>
+    <div class="page-body">
+        <summary-cards [cards]="Cards"></summary-cards>
+
+        <section class="panel">
+            <div class="panel-head">
+                <label class="search-box">
+                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+                    <input type="text" placeholder="Search" aria-label="Search prescriptions" maxlength="30" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()">
+                </label>
+                <span class="count">{{PModel.TotalRecord | number}} {{PModel.TotalRecord === 1 ? 'prescription' : 'prescriptions'}}</span>
             </div>
 
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
+            <table class="rx-table">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Patient Name</th>
+                        <th>VC Obtained</th>
+                        <th>Amount <span class="sub">charged / due</span></th>
+                        <th class="action">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of PrescriptionList" (click)="AddRecord(item.ID)">
+                        <td class="digits">{{item.AppointmentDate | date: 'MM/dd/yyyy'}}</td>
+                        <td>
+                            <div class="person">
+                                <span class="avatar">{{Initials(item.PatientName)}}</span>
+                                <a class="name">{{item.PatientName}}</a>
+                            </div>
+                        </td>
+                        <td><ng-container *ngTemplateOutlet="vc; context: { $implicit: item }"></ng-container></td>
+                        <td><ng-container *ngTemplateOutlet="amount; context: { $implicit: item }"></ng-container></td>
+                        <td class="action"><ng-container *ngTemplateOutlet="rx; context: { $implicit: item }"></ng-container></td>
+                    </tr>
+                </tbody>
+            </table>
 
-            <a class="btn btn-danger" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">New Prescription</a>
-        </div>
-    </div>
+            <ul class="rx-cards">
+                <li *ngFor="let item of PrescriptionList">
+                    <span class="avatar">{{Initials(item.PatientName)}}</span>
+                    <div class="card-text">
+                        <a class="name" (click)="AddRecord(item.ID)">{{item.PatientName}}</a>
+                        <p class="digits">{{item.AppointmentDate | date: 'MM/dd/yyyy'}}</p>
+                        <p class="card-line">VC Obtained <ng-container *ngTemplateOutlet="vc; context: { $implicit: item }"></ng-container></p>
+                        <p class="card-line">Charged / due <ng-container *ngTemplateOutlet="amount; context: { $implicit: item }"></ng-container></p>
+                    </div>
+                    <ng-container *ngTemplateOutlet="rx; context: { $implicit: item }"></ng-container>
+                </li>
+            </ul>
 
+            <p class="empty" *ngIf="PrescriptionList.length === 0">No record found</p>
 
-    <div class="Cardview search_onTop  search_large_left px-3 pb-3 pt-0">
-        <div class="input-group searchAddEmployee">
-            <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
-        </div>
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">
-            <div class="uk-overflow-container col-sm-12 p-0">
-                <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>Date </th>
-                            <th> Patient Name </th>
-                            <th> VC Obtained </th>
-                            <th> Amount </th>
-                            <th>Action</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of PrescriptionList">
-                            <td (click)="AddRecord(item.ID)">
-                                {{item.AppointmentDate |date: 'MM/dd/yyyy'}}
-                            </td>
-                            <td (click)="AddRecord(item.ID)">
-                                {{item.PatientName}}
-                            </td>
-                            <td (click)="AddRecord(item.ID)">
-                                {{item.IsVCObtained ? 'Yes' : 'No' }}
-                            </td>
-                            <td (click)="AddRecord(item.ID)">
-                                {{item.PaidAmount}}/{{item.OutstandingBalance}}
-                            </td>
-
-                            <td (click)="PrintRxform(item.ID)">
-                                <span class="icon icon-p text-danger">
-                                    <svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" style="font-size:30px;" aria-hidden="true" role="img" width="1em" height="1em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 48 48"><g fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M10 4a1 1 0 0 0-1 1v38a1 1 0 0 0 1 1h28a1 1 0 0 0 1-1V15a1 1 0 0 0-.293-.707l-10-10A1 1 0 0 0 28 4H10zm1 38V6h16v9a1 1 0 0 0 1 1h9v26H11zm24.586-28L29 7.414V14h6.586zM17 33h2v-7h1.586l5 5l-3.293 3.293l1.414 1.414L27 32.414l3.293 3.293l1.414-1.414L28.414 31l3.293-3.293l-1.414-1.414L27 29.586l-3.605-3.605A4 4 0 0 0 23 18h-5a1 1 0 0 0-1 1v14zm6-9h-4v-4h4a2 2 0 1 1 0 4z" fill="currentColor" /></g></svg>
-                                </span>
-                            </td>
-                        </tr>
-                        <tr [hidden]="!(PrescriptionList.length == 0)" style="background:#fff;">
-                            <td [attr.colspan]="10" align="center">
-                                <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                <strong class="nodateFound">No record found</strong>
-                            </td>
-                        </tr>
-
-                    </tbody>
-                </table>
-            </div>
-        </div>
-        <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f; margin-left: 16px; font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-        <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-            <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                <a (click)="selectPage(page)">
-                    {{page}}
-                </a>
-            </li>
-            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-        </ul>
+            <list-pager class="panel-foot" [full]="true" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="selectPage($event)"></list-pager>
+        </section>
     </div>
 </div>
+
+<ng-template #vc let-item>
+    <span class="vc" [class.yes]="item.IsVCObtained">{{item.IsVCObtained ? 'Yes' : 'No'}}</span>
+</ng-template>
+
+<ng-template #amount let-item>
+    <span class="digits">{{item.PaidAmount}} / <span [class.owed]="item.OutstandingBalance > 0">{{item.OutstandingBalance}}</span></span>
+</ng-template>
+
+<ng-template #rx let-item>
+    <button type="button" class="rx-button" title="Rx Print" [attr.aria-label]="'Print prescription of ' + item.PatientName" (click)="PrintRxform(item.ID); $event.stopPropagation()">
+        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg><span>Rx</span>
+    </button>
+</ng-template>
+
 
 
 <!-- ============================   Rx Print  Modal ========= -->

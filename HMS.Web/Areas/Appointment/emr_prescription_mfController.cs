@@ -1586,6 +1586,7 @@ result?.emr_prescription_treatment
                 }).ToList();
                 objResult.OtherDataModel = result;
                 objResult.TotalRecord = totalRecords;
+                objResult.OtherData2Model = await PrescriptionFigures(companyId);
 
             }
             catch (Exception ex)
@@ -1593,6 +1594,31 @@ result?.emr_prescription_treatment
                 Logger.Trace.Error(ex);
             }
             return objResult;
+        }
+        // Figures shown at the top of the Prescription page.
+        private async Task<object> PrescriptionFigures(decimal companyId)
+        {
+            DateTime today = Request.DateTimes().Date;
+            DateTime tomorrow = today.AddDays(1);
+            DateTime monthStart = new DateTime(today.Year, today.Month, 1);
+            DateTime monthEnd = monthStart.AddMonths(1);
+            DateTime weekEnd = today.AddDays(8);
+            var all = _service.Queryable().Where(mf => mf.CompanyID == companyId);
+            // Same bills as the list's "due" amount of each prescription.
+            decimal outstanding = await all
+                .Select(mf => mf.emr_patient_mf.emr_patient_bill
+                    .Where(b => b.CompanyId == companyId
+                                && b.DoctorId == mf.DoctorId
+                                && DbFunctions.TruncateTime(b.CreatedDate) == DbFunctions.TruncateTime(mf.CreatedDate))
+                    .Sum(b => (decimal?)b.OutstandingBalance) ?? 0)
+                .SumAsync(x => (decimal?)x) ?? 0;
+            return new
+            {
+                Today = await all.CountAsync(mf => mf.AppointmentDate >= today && mf.AppointmentDate < tomorrow),
+                ThisMonth = await all.CountAsync(mf => mf.AppointmentDate >= monthStart && mf.AppointmentDate < monthEnd),
+                Outstanding = outstanding,
+                FollowUps = await all.CountAsync(mf => mf.FollowUpDate >= today && mf.FollowUpDate < weekEnd)
+            };
         }
 
         [HttpGet]

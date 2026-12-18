@@ -1,0 +1,88 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$lg: '(min-width: 1024px)';
+
+.patient-form {
+    min-height: 100vh;
+    background: $background;
+}
+
+.back {
+    @include outline-button;
+    gap: 8px;
+    width: auto;
+    padding: 8px 16px;
+    border-radius: 16px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+
+    &:hover { text-decoration: none; }
+}
+
+form {
+    width: 100%;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 16px;
+
+    @media #{$sm} { padding: 24px; }
+
+    @media #{$lg} {
+        padding-right: 32px;
+        padding-left: 32px;
+    }
+}
+
+.form-card {
+    border: 1px solid rgba($border, .5);
+    border-radius: 24px;
+    background: $card;
+    box-shadow: $shadow-card;
+}
+
+.tab-bar {
+    padding: 12px;
+    border-bottom: 1px solid rgba($border, .6);
+
+    @media #{$sm} { padding: 16px; }
+
+    @include pill-tabs;
+}
+
+.tab-panel {
+    padding: 16px;
+
+    @media #{$sm} { padding: 24px; }
+}
+
+// Buttons
+
+.form-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: 1px solid rgba($border, .6);
+    border-radius: 0 0 24px 24px;
+    background: rgba($card, .95);
+
+    @media #{$sm} {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+
+    .delete {
+        margin-right: auto;
+        border-color: rgba($danger-foreground, .3);
+        background: $danger-soft;
+        color: $danger-foreground;
+        font-size: 14px;
+    }
+}

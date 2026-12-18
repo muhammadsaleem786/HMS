@@ -1,0 +1,14 @@
+<div class="one-column" [formGroup]="form">
+    <div class="field">
+        <label for="patient-history">Past Medical History</label>
+        <textarea id="patient-history" formControlName="MedicalHistory" [(ngModel)]="model.MedicalHistory"></textarea>
+    </div>
+    <div class="field">
+        <label for="patient-family-history">Family History</label>
+        <textarea id="patient-family-history" class="small" formControlName="CurrentMedication" [(ngModel)]="model.CurrentMedication"></textarea>
+    </div>
+    <div class="field">
+        <label for="patient-surgical-history">Surgical History</label>
+        <textarea id="patient-surgical-history" class="small" formControlName="HabitsHistory" [(ngModel)]="model.HabitsHistory"></textarea>
+    </div>
+</div>

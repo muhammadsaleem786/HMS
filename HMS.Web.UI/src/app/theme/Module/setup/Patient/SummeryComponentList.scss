@@ -1,0 +1,376 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$lg: '(min-width: 1024px)';
+
+:host {
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 16px;
+    line-height: 24px;
+    -webkit-font-smoothing: antialiased;
+}
+
+p, h2, h3, dl, dd, ol {
+    margin: 0;
+    padding: 0;
+}
+
+.backdrop {
+    position: fixed;
+    z-index: 1030;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    background: rgba(0, 0, 0, .8);
+    animation: fade .3s $ease;
+}
+
+.sheet {
+    position: fixed;
+    z-index: 1031;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    overflow: hidden;
+    border-left: 1px solid $border;
+    background: $background;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, .1), 0 4px 6px -4px rgba(0, 0, 0, .1);
+    animation: slide .3s $ease;
+
+    &:focus { outline: none; }
+
+    @media #{$sm} {
+        width: calc(100vw - 3rem);
+        max-width: 1120px;
+    }
+}
+
+@keyframes fade { from { opacity: 0; } }
+@keyframes slide { from { transform: translateX(100%); } }
+
+.close-sheet {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 0;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: $foreground;
+    line-height: 24px;
+    opacity: .7;
+    cursor: pointer;
+
+    svg { @include icon(16px); }
+
+    &:hover { opacity: 1; }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 2px $primary; }
+}
+
+.sheet-head {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 16px;
+    min-height: 89px;
+    padding: 16px 56px 16px 16px;
+    border-bottom: 1px solid rgba($border, .6);
+    background: linear-gradient(115deg, $card, $accent);
+
+    @media #{$sm} { padding-left: 24px; }
+
+    .avatar {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 56px;
+        height: 56px;
+        overflow: hidden;
+        border-radius: 20px;
+        background: $card;
+        box-shadow: $shadow-card;
+        color: $primary;
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        line-height: 28px;
+
+        img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    }
+
+    .patient { min-width: 0; }
+
+    h2 {
+        @include truncate;
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+
+    p {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 4px 8px;
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .mrno {
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: $accent;
+        color: $accent-foreground;
+        font-weight: 500;
+    }
+}
+
+.tab-bar {
+    flex-shrink: 0;
+    padding: 12px;
+    border-bottom: 1px solid rgba($border, .6);
+    background: $card;
+
+    @media #{$sm} {
+        padding-right: 24px;
+        padding-left: 24px;
+    }
+
+    @include pill-tabs;
+}
+
+.sheet-body {
+    flex: 1;
+    min-height: 0;
+    padding: 16px;
+    overflow-y: auto;
+
+    @media #{$sm} { padding: 24px; }
+}
+
+// Home
+
+.home, .home-column {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 16px;
+}
+
+.home {
+    @media #{$lg} { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); }
+}
+
+.card {
+    display: block;
+    min-width: 0;
+    margin: 0;
+    padding: 0 20px 20px;
+    overflow: hidden;
+    border: 1px solid rgba($border, .4);
+    border-radius: 24px;
+    box-shadow: $shadow-card;
+
+    h3 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 20px 0 12px;
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 24px;
+    }
+}
+
+.tile {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 20px;
+
+    svg { @include icon(20px, 1.6); }
+}
+
+@each $name, $colors in $tones {
+    .tone-#{$name} {
+        background: linear-gradient(115deg, $card, nth($colors, 1));
+
+        .tile {
+            background: nth($colors, 1);
+            color: nth($colors, 2);
+        }
+    }
+}
+
+.pill { @include pill; }
+
+.none {
+    color: $muted-foreground;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.details {
+    > div {
+        display: grid;
+        grid-template-columns: 110px minmax(0, 1fr);
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+        font-size: 14px;
+        line-height: 20px;
+
+        & + div { border-top: 1px solid rgba($border, .5); }
+    }
+
+    dt {
+        color: $muted-foreground;
+        font-weight: 400;
+    }
+
+    dd {
+        min-width: 0;
+        font-weight: 500;
+        overflow-wrap: break-word;
+    }
+
+    .outstanding {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+}
+
+.reminder {
+    @include outline-button(28px, 12px);
+    gap: 8px;
+    width: auto;
+    padding: 0 12px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 16px;
+}
+
+.current {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 12px 0 0;
+    padding: 10px 12px;
+    border-radius: 16px;
+    background: rgba($card, .8);
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+
+    input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        transform: none;
+        accent-color: $primary;
+    }
+}
+
+.history > div {
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: rgba($card, .8);
+
+    & + div { margin-top: 8px; }
+
+    dt {
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 400;
+        line-height: 16.5px;
+    }
+
+    dd {
+        font-size: 14px;
+        line-height: 20px;
+        white-space: pre-line;
+        overflow-wrap: break-word;
+    }
+}
+
+.visits {
+    list-style: none;
+
+    li {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: start;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 20px;
+        background: rgba($card, .85);
+
+        & + li { margin-top: 8px; }
+    }
+
+    p {
+        font-size: 14px;
+        line-height: 20px;
+
+        b { font-weight: 600; }
+    }
+
+    .visit-date {
+        margin-bottom: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    .visit-amounts {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 8px;
+    }
+
+    .print {
+        @include outline-button(36px, 16px);
+        color: $primary;
+    }
+}
+
+// Basic Info, Health Information and Medical History
+
+.more-fields {
+    display: block;
+    margin-top: 16px;
+
+    @media #{$lg} { margin-right: 324px; } // the width of the photo panel
+}
+
+.form-foot {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 16px;
+}

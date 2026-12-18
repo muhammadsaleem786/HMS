@@ -13,9 +13,11 @@ import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng
 import { AppointmentService } from './../Appointment/AppointmentService';
 import { strictEqual } from 'assert';
 import { GlobalVariable } from '../../../../AngularConfig/global';
+import { SummaryCard } from '../../../components/summary-cards.component';
 @Component({
     moduleId: module.id,
     templateUrl: 'PrescriptionComponentList.html',
+    styleUrls: ['PrescriptionComponentList.scss'],
     providers: [PrescriptionService, AppointmentService],
 })
 export class PrescriptionComponentList {
@@ -23,6 +25,7 @@ export class PrescriptionComponentList {
     public Id: string;
     public PModel = new PaginationModel();
     public PConfig = new PaginationConfig();
+    public Cards: SummaryCard[] = [];
     public PrescriptionList: any[] = []; public currentTime: Date = new Date();
     public IsList: boolean = true;
     public ID: number = 10;
@@ -54,6 +57,7 @@ export class PrescriptionComponentList {
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
     }
     ngOnInit() {
+        this.SetCards({});
 
         this.PModel.SortName = "";
         this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
@@ -99,6 +103,7 @@ export class PrescriptionComponentList {
             .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText).then(m => {
                 this.PModel.TotalRecord = m.TotalRecord;
                 this.PrescriptionList = m.OtherDataModel || [];
+                if (m.OtherData2Model) this.SetCards(m.OtherData2Model);
                 this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
                 this.loader.HideLoader();
             });
@@ -130,6 +135,18 @@ export class PrescriptionComponentList {
                 this.Refresh();
             });
         }
+    }
+    private SetCards(summary: any): void {
+        const show = (value: any) => value === undefined || value === null ? '—' : Number(value).toLocaleString('en-US');
+        this.Cards = [
+            { label: 'Prescriptions today', value: show(summary.Today), icon: 'calendar-check', tone: 'primary' },
+            { label: 'This month', value: show(summary.ThisMonth), icon: 'file-text', tone: 'teal' },
+            { label: 'Outstanding amount', value: summary.Outstanding == null ? '—' : (this._CommonService.getCurrency() || GlobalVariable.Currency) + ' ' + show(summary.Outstanding), icon: 'wallet', tone: 'warning' },
+            { label: 'Follow-ups in 7 days', value: show(summary.FollowUps), icon: 'calendar-clock', tone: 'info' }
+        ];
+    }
+    Initials(name: string): string {
+        return this._CommonService.GetInitials(name);
     }
     GetList() {
         this.Refresh();

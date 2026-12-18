@@ -22,10 +22,6 @@ export class AppointmentService {
         var data = { 'date': date, 'StatusId': StatusId, 'CurrentPageNo': CurrentPage, 'RecordPerPage': RecordPerPage, 'VisibleColumnInfo': VisibleColumnInfo, 'SortName': SortName, 'SortOrder': SortOrder, 'SearchText': SearchText, 'IgnorePaging': false };
         return this.http.Get(this.urlToApiAp + '/AppointList', data).then(e => e);
     }
-    GetAppointFilterData(date: string, StatusId: string, CurrentPage: number, RecordPerPage: number, VisibleColumnInfo: string, SortName: string, SortOrder: string, SearchText: string): Promise<any> {
-        var data = { 'date': date, 'StatusId': StatusId, 'CurrentPageNo': CurrentPage, 'RecordPerPage': RecordPerPage, 'VisibleColumnInfo': VisibleColumnInfo, 'SortName': SortName, 'SortOrder': SortOrder, 'SearchText': SearchText, 'IgnorePaging': false };
-        return this.http.Get(this.urlToApi + '/AppointFilterData', data).then(e => e);
-    }
     GetUpdatePatientList(date: string, StatusId: string, CurrentPage: number, RecordPerPage: number, VisibleColumnInfo: string, SortName: string, SortOrder: string, SearchText: string): Promise<any> {
         var data = { 'date': date, 'StatusId': StatusId, 'CurrentPageNo': CurrentPage, 'RecordPerPage': RecordPerPage, 'VisibleColumnInfo': VisibleColumnInfo, 'SortName': SortName, 'SortOrder': SortOrder, 'SearchText': SearchText, 'IgnorePaging': false };
         return this.http.Get(this.urlToApiAp + '/UpdateAppointList', data).then(e => e);
@@ -206,10 +202,6 @@ export class AppointmentService {
         return this.http.Get(this.urlToApi + '/DropdownFilterData', data).then(e => e);
     }
 
-    MonthLoadData(fdate: string, tdate: string, StatusId: string): Promise<any> {
-        var data = { 'fdate': fdate, 'tdate': tdate, 'StatusId': StatusId }
-        return this.http.Get(this.urlToApi + '/MonthLoadData', data).then(e => e);
-    }
     GetAllScreens(): Promise<any> {
         return this.http.Get(this.urlToApi + '/GetAllScreens', {}).then(e => e);
     }

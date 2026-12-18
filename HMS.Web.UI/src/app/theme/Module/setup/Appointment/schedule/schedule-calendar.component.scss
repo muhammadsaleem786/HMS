@@ -1,0 +1,272 @@
+@import '../../../../tokens';
+
+$lg: '(min-width: 1024px)';
+
+:host {
+    display: block;
+    min-width: 0;
+}
+
+p { margin: 0; }
+
+.calendar {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba($border, .6);
+    border-radius: 24px;
+    background: $card;
+    box-shadow: $shadow-card;
+}
+
+.calendar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid $border;
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.calendar-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: $foreground;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+
+    svg {
+        @include icon(16px);
+        color: $primary;
+    }
+}
+
+.scroller {
+    max-height: 750px;
+    overflow: auto;
+    overscroll-behavior: contain;
+
+    @media #{$lg} {
+        min-height: 350px;
+        max-height: calc(100vh - 285px);
+    }
+}
+
+.doctors {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: grid;
+    border-bottom: 1px solid $border;
+    background: $card;
+}
+
+.time-title {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: $muted-foreground;
+    font-size: 10px;
+    letter-spacing: .05em;
+    line-height: 15px;
+    text-transform: uppercase;
+}
+
+.doctor {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+    min-height: 70px;
+    padding: 16px;
+    border-left: 1px solid $border;
+
+    > div { min-width: 0; }
+}
+
+.avatar { @include square-avatar; }
+
+.doctor-name {
+    @include truncate;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.doctor-title {
+    @include truncate;
+    margin-top: 2px;
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.grid {
+    position: relative;
+    display: grid;
+}
+
+.time {
+    height: 48px;
+    padding: 8px 12px 0 0;
+    border-bottom: 1px solid $border;
+    color: $muted-foreground;
+    font-size: 11px;
+    line-height: 16.5px;
+    text-align: right;
+}
+
+.column {
+    position: relative;
+    min-width: 0;
+    border-left: 1px solid $border;
+}
+
+.slot {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 48px;
+    padding: 0;
+    border: 0;
+    border-bottom: 1px solid rgba($border, .5);
+    background: transparent;
+    cursor: pointer;
+    transition: background-color .15s $ease;
+
+    svg {
+        @include icon(16px);
+        color: $primary;
+        opacity: 0;
+    }
+
+    &:focus { outline: none; }
+    &:hover { background: rgba($accent, .4); }
+    &:focus-visible { background: $accent; }
+    &:hover svg, &:focus-visible svg { opacity: 1; }
+}
+
+.event {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    min-height: 44px;
+    margin: 0 8px;
+    padding: 6px 12px;
+    border: 0;
+    border-left: 3px solid;
+    border-radius: 16px;
+    box-shadow: $shadow-sm;
+    color: $foreground;
+    text-align: left;
+    cursor: pointer;
+    transition: box-shadow .15s $ease;
+
+    &:hover { box-shadow: 0 1px 2px rgba($foreground, .04), 0 8px 24px -12px rgba($foreground, .12); }
+
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 2px $primary; }
+}
+
+.event-line {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+}
+
+.event-name {
+    @include truncate;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 16px;
+}
+
+.event-status {
+    flex-shrink: 0;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 9px;
+    line-height: 13.5px;
+}
+
+.event-note {
+    @include truncate;
+    width: 100%;
+    margin-top: 2px;
+    color: $muted-foreground;
+    font-size: 10px;
+    line-height: 15px;
+}
+
+@each $name, $colors in $tones {
+    .avatar.tone-#{$name} {
+        background: nth($colors, 1);
+        color: nth($colors, 2);
+    }
+
+    .event.tone-#{$name} {
+        border-color: if($name == 'primary', $primary, nth($colors, 2));
+        background: nth($colors, 1);
+
+        .event-status { color: nth($colors, 2); }
+    }
+}
+
+.now {
+    position: absolute;
+    right: 0;
+    left: 70px;
+    z-index: 5;
+    border-top: 1px solid $danger-foreground;
+    pointer-events: none;
+
+    span {
+        position: absolute;
+        top: -4px;
+        left: -4px;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: $danger-foreground;
+    }
+}
+
+.legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 0 8px;
+    color: $muted-foreground;
+    font-size: 10px;
+    line-height: 15px;
+}
+
+.legend-items {
+    display: flex;
+    gap: 12px;
+
+    span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    i {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+
+    .scheduled { background: $primary; }
+    .arrival { background: $success-foreground; }
+    .missed { background: $danger-foreground; }
+}

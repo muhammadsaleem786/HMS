@@ -1,19 +1,11 @@
-<app-header-user></app-header-user>
-<div class="container body-content mt-bodycontent" id="main-container">
-    <div class="row no-row-margin-lr">
-        <div class="UserAtentWrap" style="margin-left: auto; margin-right: auto;">
-            <router-outlet></router-outlet>
-            <div class="col-xs-12 text-center margin-t-50 Areafooter">
-                <span *ngIf="PayrollRegion=='PK'">
-                    <p>
-                        &copy; 2025 HMS, All rights reserved | <span>
-                            powered by
-                            <a href="https://easyhms.com/" class="">www.easyhms.com</a>
-                        </span>
-                    </p>
-                </span>
-            </div>
-        </div>
-        
-    </div>
-</div>
+<main class="account">
+    <span class="account-brand">
+        <span class="account-mark"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#logo"></use></svg></span>
+        <span>Easy<span>HMS</span></span>
+    </span>
+    <section>
+        <router-outlet></router-outlet>
+        <div class="account-back"><a routerLink="/login"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg>Back to sign in</a></div>
+    </section>
+    <p class="account-help">Need help? <a href="mailto:info@easyhms.com">info@easyhms.com</a><span>&copy; {{Year}} EasyHMS. All rights reserved.</span></p>
+</main>

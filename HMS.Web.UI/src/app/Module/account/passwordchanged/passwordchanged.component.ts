@@ -1,16 +1,7 @@
-import { Component, OnInit } from '@angular/core';
-import { ActivatedRoute, Router } from '@angular/router';
-import { AccountService } from '../account.service';
+import { Component } from '@angular/core';
 
 @Component({
-  selector: 'app-passwordchanged',
-  templateUrl: './passwordchanged.component.html',
-  styleUrls: ['../account.component.css'],
+    selector: 'app-passwordchanged',
+    templateUrl: './passwordchanged.component.html'
 })
-export class PasswordchangedComponent implements OnInit {
-  constructor(){}
-  ngOnInit() {
-  }
-  
-
-}
+export class PasswordchangedComponent { }

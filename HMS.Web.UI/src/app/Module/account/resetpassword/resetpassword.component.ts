@@ -12,7 +12,6 @@ import { strongPasswordValidator } from '../../../common/passwordValidator';
 @Component({
     selector: 'app-resetpassword',
     templateUrl: './resetpassword.component.html',
-    styleUrls: ['./resetpassword.component.css'],
     providers: [AuthenticationService]
 })
 export class ResetpasswordComponent implements OnInit {

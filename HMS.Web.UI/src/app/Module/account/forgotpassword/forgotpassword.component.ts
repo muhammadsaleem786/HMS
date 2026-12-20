@@ -1,23 +1,23 @@
 import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { AccountService } from '../account.service';
-import { AuthenticationService } from '../../../CommonService/AuthenticationService';
-import { Router } from '@angular/router';
 import { ValidationVariables } from '../../../AngularConfig/global';
 import { LoaderService } from '../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../CommonService/CommonToastrService';
+
+/** Asks for the email address of the user and sends the link to choose a new password. */
 @Component({
     selector: 'app-forgotpassword',
     templateUrl: './forgotpassword.component.html',
-    styleUrls: ['../account.component.css'],
-    providers: [FormBuilder, AccountService, AuthenticationService]
+    providers: [AccountService]
 })
 export class ForgotpasswordComponent implements OnInit {
     model: any = {};
     public Form: FormGroup;
     public submitted: boolean;
-    constructor(private _fb: FormBuilder, private _router: Router,
-        private _authService: AuthenticationService, private accountService: AccountService
+    /** The address the link was sent to; empty while it is asked for. */
+    public SentTo: string = '';
+    constructor(private _fb: FormBuilder, private accountService: AccountService
         , public loader: LoaderService, private toastr: CommonToastrService
     ) { }
 
@@ -35,9 +35,8 @@ export class ForgotpasswordComponent implements OnInit {
 
             this.accountService.forgotpasswd(this.model.Email).then(
                 data => {
-                    
                     if (data.IsSuccess) {
-                        this._router.navigate(['/passconfirmation']);
+                        this.SentTo = this.model.Email;
                     } else {
                         this.toastr.Error('Error', data.ErrorMessage);
                     }
@@ -47,8 +46,12 @@ export class ForgotpasswordComponent implements OnInit {
                     this.loader.HideLoader();
                     this.toastr.Error('Error', error);
                 });
-
         }
     }
 
+    TryAnother(): void {
+        this.SentTo = '';
+        this.model.Email = '';
+        this.Form.reset();
+    }
 }

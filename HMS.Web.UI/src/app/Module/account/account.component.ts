@@ -1,20 +1,12 @@
-import { Component, OnInit } from '@angular/core';
-import { LoaderService } from '../../CommonService/LoaderService';
-import { CommonService } from '../../CommonService/CommonService';
+import { Component, ViewEncapsulation } from '@angular/core';
+
+/** Frame of the pages to get a new password. Its styles also cover the pages inside it. */
 @Component({
     selector: 'app-account',
     templateUrl: './account.component.html',
-    styleUrls: ['./account.component.css'],
+    styleUrls: ['./account.component.scss'],
+    encapsulation: ViewEncapsulation.None
 })
-export class AccountComponent implements OnInit {
-    public PayrollRegion: string;
-    constructor(public Loader: LoaderService, public commonservice: CommonService) {
-        //this.PayrollRegion = this.commonservice.getPayrollRegion();
-        this.PayrollRegion = "PK";
-    }
-
-    ngOnInit() {
-
-    }
-
+export class AccountComponent {
+    public readonly Year = new Date().getFullYear();
 }

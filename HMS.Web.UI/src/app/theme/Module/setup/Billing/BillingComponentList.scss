@@ -1,6 +1,7 @@
 @import '../../../tokens';
 
 $sm: '(min-width: 640px)';
+$md: '(min-width: 768px)';
 
 .billing {
     min-height: 100vh;
@@ -72,9 +73,14 @@ p { margin: 0; }
     @media #{$sm} { max-width: 320px; }
 }
 
-// Table: wide, so it scrolls sideways with the actions kept on the right
+// Table: wide, so it scrolls sideways with the actions kept on the right; phones get a card for each bill
 
-.table-scroll { overflow-x: auto; }
+.table-scroll {
+    display: none;
+    overflow-x: auto;
+
+    @media #{$md} { display: block; }
+}
 
 .bill-table {
     width: 100%;
@@ -150,16 +156,78 @@ p { margin: 0; }
         line-height: 16px;
     }
 
-    .owed {
-        color: $danger-foreground;
-        font-weight: 600;
-    }
-
     .empty {
         padding: 48px 20px;
         color: $muted-foreground;
         text-align: center;
     }
+}
+
+article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+    cursor: pointer;
+
+    @media #{$md} { display: none; }
+
+    + article { border-top: 1px solid $border; }
+
+    .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+
+        > div { min-width: 0; }
+    }
+
+    .name {
+        display: block;
+        margin-top: 4px;
+        font-size: 16px;
+        line-height: 24px;
+        word-break: break-word;
+    }
+
+    dl {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 12px;
+        margin: 0;
+    }
+
+    dt { font-weight: 400; }
+
+    dd {
+        margin: 4px 0 0;
+        color: $foreground;
+        font-weight: 600;
+        word-break: break-word;
+    }
+
+    .bottom {
+        justify-self: end;
+        cursor: default;
+    }
+}
+
+.no-bills {
+    padding: 48px 20px;
+    color: $muted-foreground;
+    font-size: 14px;
+    text-align: center;
+
+    @media #{$md} { display: none; }
+}
+
+td.owed, dd.owed {
+    color: $danger-foreground;
+    font-weight: 600;
 }
 
 .nowrap { white-space: nowrap; }

@@ -23,7 +23,6 @@ import { ToastrModule } from 'ngx-toastr';
 import { CommonUtilsModule } from './common/common-utils.module';
 import { ForgotpasswordComponent } from './Module/account/forgotpassword/forgotpassword.component';
 import { ResetpasswordComponent } from './Module/account/resetpassword/resetpassword.component';
-import { ForgotpassconfirmationComponent } from './Module/account/forgotpassconfirmation/forgotpassconfirmation.component';
 import { PasswordchangedComponent } from './Module/account/passwordchanged/passwordchanged.component';
 import { LabResultComponent } from './Module/account/LabResult/LabResultComponent';
 @NgModule({
@@ -33,7 +32,6 @@ import { LabResultComponent } from './Module/account/LabResult/LabResultComponen
         AccountComponent,
         ForgotpasswordComponent,
         ResetpasswordComponent,
-        ForgotpassconfirmationComponent,
         PasswordchangedComponent,
         LabResultComponent,
 

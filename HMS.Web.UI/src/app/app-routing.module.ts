@@ -5,7 +5,6 @@ import { LoginComponent } from './Module/account/login/login.component';
 import { AccountComponent } from './Module/account/account.component';
 import { ForgotpasswordComponent } from './Module/account/forgotpassword/forgotpassword.component';
 import { ResetpasswordComponent } from './Module/account/resetpassword/resetpassword.component';
-import { ForgotpassconfirmationComponent } from './Module/account/forgotpassconfirmation/forgotpassconfirmation.component';
 import { PasswordchangedComponent } from './Module/account/passwordchanged/passwordchanged.component';
 //view lab result
 import { LabResultComponent } from './Module/account/LabResult/LabResultComponent';
@@ -19,11 +18,6 @@ const routes: Routes = [
         path: 'forgotpassword',
         component: AccountComponent,
         children: [{ path: '', component: ForgotpasswordComponent }]
-    },
-    {
-        path: 'passconfirmation',
-        component: AccountComponent,
-        children: [{ path: '', component: ForgotpassconfirmationComponent }]
     },
     {
         path: 'resetpassword',

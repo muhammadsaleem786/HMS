@@ -1,11 +1,8 @@
 <div class="container-fluid main-container no-padding-lr" [class.ArabicLanguage]="slideToggleClass">
-    <button *ngIf="!HasOwnHeader()" type="button" class="mobile-menu-toggle" (click)="_AsidebarService.ToggleSidebar()" [attr.aria-expanded]="_AsidebarService.IsMobileOpen" aria-label="Toggle navigation menu">
-        <i [ngClass]="_AsidebarService.IsMobileOpen ? 'icon-cross' : 'icon-menu'"></i>
-    </button>
     <div class="flex_Main_container">
         <div class="sidebar-overlay" *ngIf="_AsidebarService.IsMobileOpen" (click)="_AsidebarService.IsMobileOpen = false"></div>
         <app-asidebar [class.collapsed]="_AsidebarService.IsCollapsed" [class.open]="_AsidebarService.IsMobileOpen"></app-asidebar>
-        <div class="right-content" [class.has-own-header]="HasOwnHeader()">
+        <div class="right-content">
             <router-outlet></router-outlet>
             <div class="slideToggle" [ngClass]="slideToggle ? 'active' : ''">
                 <div class="header">

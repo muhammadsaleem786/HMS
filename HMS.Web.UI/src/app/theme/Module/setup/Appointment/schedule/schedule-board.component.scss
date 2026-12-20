@@ -189,14 +189,6 @@ aside {
 
 .main-column { min-width: 0; }
 
-.detail {
-    padding: 8px;
-    border: 1px solid rgba($border, .6);
-    border-radius: 24px;
-    background: $card;
-    box-shadow: $shadow-card;
-}
-
 .search-box {
     @include search-field;
 
@@ -234,7 +226,7 @@ aside {
     border-radius: 24px;
 }
 
-.list-head {
+.list-top {
     padding: 16px;
     border-bottom: 1px solid $border;
     background: linear-gradient(115deg, $card, $accent);
@@ -268,9 +260,14 @@ aside {
     border-radius: 20px;
     transition: background-color .15s $ease, border-color .15s $ease;
 
-    &:hover, &.selected {
+    &:hover {
         border-color: rgba($primary, .1);
         background: rgba($accent, .3);
+    }
+
+    &.selected {
+        border-color: rgba($primary, .2);
+        background: rgba($accent, .4);
     }
 }
 
@@ -467,8 +464,10 @@ summary {
         .filter-card { display: block; }
     }
 
+    .detail-open:not(.filters-open) aside { display: none; }
+
     .detail-open {
-        aside { display: none; }
+        .list-card { display: none; }
         .main-column { display: block; }
     }
 }

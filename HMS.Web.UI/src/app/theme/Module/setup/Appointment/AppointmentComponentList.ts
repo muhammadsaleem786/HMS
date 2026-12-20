@@ -11,6 +11,8 @@ import { CommonService } from '../../../../CommonService/CommonService';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
 import { emr_patient_bill } from '../Billing/BillingModel';
+import { ALLERGIES, ILLNESSES } from '../Patient/patient-health.component';
+import { PRESCRIPTION_SECTIONS, PrescriptionSectionNote, ShowDoctorFavorites } from '../Prescription/prescription-sections';
 import { ScheduleSlot } from './schedule/schedule-calendar.component';
 import { DIALOG_OPTIONS, PrintCoupon, StylePatientResults } from '../../../components/dialog';
 import { NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
@@ -31,6 +33,17 @@ declare var $: any;
 import swal from 'sweetalert';
 import { debounce } from 'lodash';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
+
+/** Tabs of the patient details, with the right each one needs. */
+const DETAIL_TABS = [
+    { id: 'prescription', label: 'Prescription', icon: 'file-pen-line', right: 21 },
+    { id: 'basic', label: 'Basic Info', icon: 'user-round', right: 23 },
+    { id: 'appointments', label: 'Appointments', icon: 'calendar-clock', right: 13 },
+    { id: 'health', label: 'Health Information', icon: 'heart-pulse', right: 23 },
+    { id: 'history', label: 'Medical History', icon: 'clipboard-list', right: 23 },
+    { id: 'billing', label: 'Billing', icon: 'receipt-text', right: 12 },
+    { id: 'documents', label: 'Documents', icon: 'folder-open', right: 25 }
+];
 
 @Component({
     moduleId: module.id,
@@ -146,7 +159,12 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
     public SubTotal: number = 0;
     public Total: number = 0;
     public TotalDiscount: number = 0;
-    public IsPatient: boolean = false;
+    /** The patient whose details are open. */
+    public Patient: any;
+    public Tab: string;
+    public Tabs: any[] = [];
+    public Sections = PRESCRIPTION_SECTIONS;
+    public Open: { [key: string]: boolean } = { vital: true };
     public isDayClik: boolean = false;
     public AppointId: number;
     public AppointDate: any;
@@ -193,6 +211,7 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
         searchPlaceholder: 'Search...',
         defaultTitle: 'All',
     };
+    @ViewChild('consultation') Consultation: ElementRef;
     @ViewChild("longContent") ModelContent: TemplateRef<any>;
     @ViewChild("content") PatientContent: TemplateRef<any>;
     @ViewChild("PrintRx") PrintRxContent: TemplateRef<any>;
@@ -263,10 +282,18 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
         this.modalService.open(PrintRx, { size: 'lg' });
     }
     private OpenPatientDialog(content: TemplateRef<any>) {
+        const photo = this.PatientImage;
         this.submitted = false;
         this.PatientImage = '';
         this.Form1.reset(this.model);
         this._patientContentRef = this.modalService.open(content, Object.assign({ backdrop: 'static' }, DIALOG_OPTIONS));
+        // The dialog works on the same model as the open patient details: give those their patient back
+        const restore = () => {
+            if (!this.PatientDetailInfo || !this.Patient) return;
+            this.model = this.Patient;
+            this.PatientImage = photo;
+        };
+        this._patientContentRef.result.then(restore, restore);
     }
     openNewPatient(content) {
         this.loader.ShowLoader();
@@ -304,6 +331,7 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
         this.IsCNICMandatory = this.CompanyObj.IsCNICMandatory;
         this.GenderIds = this.UsersObj.IsGenderDropdown;
+        this.Tabs = DETAIL_TABS.filter(tab => this.Rights.indexOf(tab.right) > -1);
     }
     ngOnInit() {
         this.DurationList = [
@@ -611,24 +639,67 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
             }
         }
     }
-    loadVital() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Appoint/VitalPres'], { queryParams: { id: this.PatientId } });
+    // Patient details
+
+    get Initials(): string {
+        return this._CommonService.GetInitials(this.Patient.PatientName);
     }
-    ShowAppointment() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Appoint/AppointPres'], { queryParams: { id: this.PatientId } });
+    private get GenderName(): string {
+        const gender = (this.GenderList || []).filter(g => g.ID == this.Patient.Gender)[0];
+        return gender ? gender.Value : '';
     }
-    LoadBillList() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Appoint/BillPres'], { queryParams: { id: this.PatientId } });
+    get PatientLine(): string {
+        const age = this.Patient.Age;
+        const years = age && !isNaN(age) ? age + (age == 1 ? ' Year' : ' Years') : age;
+        return ['MR ' + (this.Patient.MRNO || '—'), years, this.GenderName].filter(x => !!x).join(' · ');
     }
-    LoadDocuments() {
-        this.IsPatient = false;
-        this._router.navigate(['home/Appoint/DocPres'], { queryParams: { id: this.PatientId } });
+    get AlertLine(): string {
+        return [this.GenderName, 'MR ' + (this.Patient.MRNO || '—')].filter(x => !!x).join(' · ');
     }
-    PrescriptionPage() {
-        this.IsPatient = true;
+    /** The open appointment, while it is in the day's list and its doctor is in the calendar. */
+    get OpenedAppointment(): any {
+        const doctors = (this.AssignedDoctor || []).map(d => d.ID);
+        return (this.AppointmentList || []).filter(a => a.ID == this.AppointId && doctors.indexOf(a.DoctorId) > -1)[0];
+    }
+    get VisitLine(): string {
+        const visit = (this.AppointmentList || []).filter(a => a.ID == this.AppointId)[0];
+        if (visit) return this._CommonService.GetTimeLabel(visit.AppointmentTime) + ' · ' + visit.DoctorName;
+        const doctor = (this.AssignedDoctor || []).filter(d => d.ID == this.PrescriptionModel.DoctorId)[0];
+        const date = (this.PrescriptionModel.AppointmentDate || '').toString().slice(0, 10).split('-').reverse().join('/');
+        return [date, doctor && doctor.Name].filter(x => !!x).join(' · ');
+    }
+    get Allergies(): string[] {
+        return ALLERGIES.map(field => this.Patient[field]).filter(x => !!x);
+    }
+    get Illnesses(): string[] {
+        return ILLNESSES.filter(x => this.Patient[x.field]).map(x => x.label).concat(this.Patient.Illness_Other || []);
+    }
+    /** The newest measure of each vital. */
+    get LatestVitals(): any[] {
+        const latest = {};
+        this.emr_vital_dynamicArray.forEach(v => {
+            if (!latest[v.Name] || new Date(v.Date) > new Date(latest[v.Name].Date)) latest[v.Name] = v;
+        });
+        return Object.keys(latest).map(name => latest[name]);
+    }
+    ToggleSection(key: string): void {
+        this.Open[key] = !this.Open[key];
+        if (key == 'history') this.LoadEditor();
+        if (key == 'plan') this.PlanEditor();
+    }
+    SectionNote(key: string): string {
+        return PrescriptionSectionNote(this, key);
+    }
+    private SetPatient(patient: any): void {
+        this.model = patient;
+        this.Patient = patient;
+        this.Form7.reset(patient); // a tab that is not open has no fields to fill the form
+    }
+    /** Phones show the details under the date bar: bring them into view. */
+    private ShowDetails(): void {
+        setTimeout(() => {
+            if (window.innerWidth < 1024 && this.Consultation) this.Consultation.nativeElement.scrollIntoView({ block: 'start' });
+        });
     }
     selectPatientPage(page: number) {
         this.PModel.CurrentPage = page;
@@ -701,10 +772,11 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
             dangerMode: true,
         }).then((willAdd) => {
             if (willAdd) {
-                this.model.PatientName = name;
+                this.AppointmentModel.PatientName = name;
+                this.openNewPatient(this.PatientContent);
+                if (this.PatientDetailInfo) return;
                 this.PrescriptionModel.AppointmentDate = this._CommonService.GetFormatDate(new Date());
                 this.PrescriptionModel.ClinicId = this.CompanyObj.CompanyID;
-                this.OpenPatientDialog(this.PatientContent);
                 this.Addtreatment();
             }
         });
@@ -1714,8 +1786,10 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
                 this.AppointmentModel.PatientName = result.ResultSet.CurrentModel.PatientName;
                 this.AppointmentModel.Notes = result.ResultSet.CurrentModel.Notes;
                 this.AppointmentModel.MrNo = result.ResultSet.CurrentModel.MRNO;
-                this.PrescriptionModel.PatientId = result.ResultSet.CurrentModel.ID;
-                this.PrescriptionModel.PatientName = result.ResultSet.CurrentModel.PatientName;
+                if (!this.PatientDetailInfo || result.ResultSet.CurrentModel.ID == this.PatientId) { // an open prescription stays with its patient
+                    this.PrescriptionModel.PatientId = result.ResultSet.CurrentModel.ID;
+                    this.PrescriptionModel.PatientName = result.ResultSet.CurrentModel.PatientName;
+                }
                 this.AppointmentModel.StatusId = 25;
                 this.AppointmentModel.ServiceId = this.ServiceType.ID;
                 this.AppointmentModel.ServiceName = this.ServiceType.ServiceName;
@@ -2051,7 +2125,7 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
         this.PrescriptionModel.ID = 0;
     }
     setupPatientBasicInfo(result: any) {
-        this.model = result.patientInfo;
+        this.SetPatient(result.patientInfo);
         this.PrescriptionModel.PatientName = result.patientInfo.PatientName;
         this.PrescriptionModel.PatientId = result.patientInfo.ID;
         this.BillTypeList = result.BillTypeList;
@@ -2130,9 +2204,10 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
                 } else {
                     this.PrescriptionExist = true;
                 }
-                this.IsPatient = true;
                 this.PatientDetailInfo = true;
-                this.model = m.ResultSet.patientInfo;
+                this.Tab = this.Tabs.length ? this.Tabs[0].id : '';
+                this.SetPatient(m.ResultSet.patientInfo);
+                this.ShowDetails();
                 this.BillTypeList = m.ResultSet.BillTypeList;
                 this.TittleList = m.ResultSet.TittleList;
                 if (m.ResultSet.prescription_mf != null) {
@@ -2154,7 +2229,10 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
                 if (this.model.Image != null && this.model.Image != undefined && this.model.Image != "") {
                     this.getPatientImageUrlName(this.model.Image);
                     this.IsNewPatientImage = false;
-                } else this.IsNewPatientImage = true;
+                } else {
+                    this.IsNewPatientImage = true;
+                    this.PatientImage = '';
+                }
 
                 this.PrescriptionModel.AppointmentDate = selectdate;
                 this.PrescriptionModel.AppointmentId = AppId;
@@ -2316,7 +2394,6 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
         this.IsPrevious = false;
         this.IsVital = false;
         this.PrescriptionExist = false;
-        this.IsPatient = true;
         this.PatientDetailInfo = true;
     }
     IsNewPatientImageEvent(FName) {
@@ -3320,6 +3397,7 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
             var selectdate = this._CommonService.GetFormatDate(new Date());
             this._PrescriptionService.PrescriptionLoad(this.PrescriptionModel.PatientId.toString(), this.PrescriptionModel.DoctorId.toString(), selectdate).then(m => {
                 this.PrescriptionModel.Notes = m.ResultSet.Instruction;
+                ShowDoctorFavorites(this, m.ResultSet);
                 this.loader.HideLoader();
             });
         } else {

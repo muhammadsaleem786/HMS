@@ -1,135 +1,116 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Import Items
-                    </h3>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-1" routerLink="/home/Item">Back</a>
-        </div>
-    </div>
-    <div class="Cardview px-3 pb-3">
-        <div class="TableView">
-            <div class="row">
-                <div class="col-md-6">
-                    <input type="file" (change)="onFileChange($event)" class="form-control" />
-                </div>
-                <div class="col-md-3">
-                    <button class="btn btn-primary btn-block" (click)="CheckImportDataError()">Import Data!</button>
+﻿<div class="hms-page">
+    <page-header heading="Import Items" subtitle="Add many items from an Excel file">
+        <a class="adm-button back" routerLink="/home/Item"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+    </page-header>
 
-                </div>
-                <div class="col-md-3">
-                    <a href="../../../../../assets/app/ExcelFile/Item.xlsx" class="btn btn-primary btn-block">Download Format</a>
-                </div>
+    <div class="page-panel padded">
+        <div class="row import-row">
+            <div class="col-md-6">
+                <input type="file" (change)="onFileChange($event)" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-primary btn-block" type="button" (click)="CheckImportDataError()">Import Data!</button>
+
+            </div>
+            <div class="col-md-3">
+                <a href="../../../../../assets/app/ExcelFile/Item.xlsx" class="btn btn-light btn-block">Download Format</a>
             </div>
         </div>
     </div>
 </div>
 <ng-template #ImportDataModal let-modal>
     <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon" />
-            Error Report
-        </h4>
+        <h4 class="modal-title">Error Report</h4>
         <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="TableView">
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-            <div class="uk-overflow-container col-sm-12 p-0">
-                <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>Error Description</th>
+    <div class="page-scroll">
+        <table class="page-table">
+            <thead>
+                <tr>
+                    <th>Error Description</th>
 
-                            <th>
-                                Group Name
-                            </th>
-                            <th>
-                                Item Type
-                            </th>
-                            <th>
-                                Name
-                            </th>
-                            <th>
-                                Unit
-                            </th>
-                            <th>
-                                Category
-                            </th>
-                            <th>
-                                CostPrice
-                            </th>
-                            <th>
-                                SalePrice
-                            </th>
-                            <th>
-                                Status
-                            </th>
-                            <th>
-                                TrackInventory
-                            </th>
-                            <th>
-                                POS Item
-                            </th>
-                            <th>
-                                Brand
-                            </th>
-                            <th>
-                                Formulation
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of ExcelErrorList">
-                            <td> {{item.ErrorDescription}}</td>
-                            <td>
-                                {{item.Group}}
-                            </td>
-                            <td>
-                                {{item.Type}}
-                            </td>
-                            <td>
-                                {{item.Name}}
-                            </td>
-                            <td>
-                                {{item.Unit}}
-                            </td>
-                            <td>
-                                {{item.Category }}
-                            </td>
-                            <td>
-                                {{item.CostPrice }}
-                            </td>
-                            <td>
-                                {{item.SalePrice }}
-                            </td>
-                            <td>
-                                {{item.Status }}
-                            </td>
-                            <td>
-                                {{item.TrackInventory }}
-                            </td>
-                            <td>
-                                {{item.POSItem }}
-                            </td>
-                            <td>
-                                {{item.Vendor }}
-                            </td>
-                            <td>
-                                {{item.Formulation }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+                    <th>
+                        Group Name
+                    </th>
+                    <th>
+                        Item Type
+                    </th>
+                    <th>
+                        Name
+                    </th>
+                    <th>
+                        Unit
+                    </th>
+                    <th>
+                        Category
+                    </th>
+                    <th>
+                        CostPrice
+                    </th>
+                    <th>
+                        SalePrice
+                    </th>
+                    <th>
+                        Status
+                    </th>
+                    <th>
+                        TrackInventory
+                    </th>
+                    <th>
+                        POS Item
+                    </th>
+                    <th>
+                        Brand
+                    </th>
+                    <th>
+                        Formulation
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of ExcelErrorList">
+                    <td> {{item.ErrorDescription}}</td>
+                    <td>
+                        {{item.Group}}
+                    </td>
+                    <td>
+                        {{item.Type}}
+                    </td>
+                    <td>
+                        {{item.Name}}
+                    </td>
+                    <td>
+                        {{item.Unit}}
+                    </td>
+                    <td>
+                        {{item.Category }}
+                    </td>
+                    <td>
+                        {{item.CostPrice }}
+                    </td>
+                    <td>
+                        {{item.SalePrice }}
+                    </td>
+                    <td>
+                        {{item.Status }}
+                    </td>
+                    <td>
+                        {{item.TrackInventory }}
+                    </td>
+                    <td>
+                        {{item.POSItem }}
+                    </td>
+                    <td>
+                        {{item.Vendor }}
+                    </td>
+                    <td>
+                        {{item.Formulation }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 </ng-template>

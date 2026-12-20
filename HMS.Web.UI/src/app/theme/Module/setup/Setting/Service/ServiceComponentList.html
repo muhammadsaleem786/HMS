@@ -1,28 +1,13 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Services
-                    </h3>
-                </div>
-
-            </div>
-
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-2" routerLink="/home/setup">Back</a>
-            <a class="btn btn-danger" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0',false)">New Services</a>
-        </div>
-    </div>
+﻿<div class="hms-page">
+    <page-header heading="Services" subtitle="Services & their prices">
+        <a class="adm-button back" routerLink="/home/setup"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+        <a class="adm-button primary" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0',false)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>New Services</a>
+    </page-header>
 
 
-    <div>
-        <div class="Cardview search_onTop search_xlarge_left px-2">
-            <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="ServiceList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 
-        </div>
+    <div class="page-panel">
+        <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="ServiceList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 
     </div>
 

@@ -1056,14 +1056,15 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             var favoriteLookup = favorites.GroupBy(f => f.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var complaints = await _emr_complaintService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Complaint
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = complaints
         .Select(i => new
@@ -1075,7 +1076,7 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
             return result;
@@ -1109,14 +1110,15 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             var favoriteLookup = favorites.GroupBy(f => f.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var observations = await _emr_observationService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Observation
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = observations
         .Select(i => new
@@ -1128,7 +1130,7 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
 
@@ -1162,14 +1164,15 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
             var favoriteLookup = favorites.GroupBy(f => f.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var investigations = await _emr_investigationService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Investigation
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = investigations
         .Select(i => new
@@ -1181,7 +1184,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
 
@@ -1214,14 +1217,15 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
             var favoriteLookup = favorites.GroupBy(f => f.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var diagnosis = await _emr_diagnosService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Diagnos
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = diagnosis
         .Select(i => new
@@ -1233,7 +1237,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
             return result;

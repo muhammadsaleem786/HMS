@@ -31,6 +31,8 @@ export class ScheduleBoardComponent implements OnChanges {
     @Input() page: number = 1;
     @Input() totalPages: number = 1;
 
+    /** Asked for the calendar or the list on a phone while a patient is open. */
+    @Output() detailClose = new EventEmitter<void>();
     @Output() dateChange = new EventEmitter<Date>();
     @Output() refresh = new EventEmitter<void>();
     @Output() pageChange = new EventEmitter<number>();
@@ -125,5 +127,6 @@ export class ScheduleBoardComponent implements OnChanges {
     ShowMobile(view: 'calendar' | 'list'): void {
         this.mobileView = view;
         this.filtersOpen = false;
+        if (this.detailOpen) this.detailClose.emit();
     }
 }

@@ -7,7 +7,7 @@
         <div [style.min-width.px]="minWidth">
             <div class="doctors" [style.grid-template-columns]="gridColumns">
                 <div class="time-title">Time</div>
-                <div class="doctor" *ngFor="let column of columns; trackBy: TrackById">
+                <div class="doctor" *ngFor="let column of columns; trackBy: TrackById" [title]="column.doctor.Name + (column.doctor.Designation ? '\n' + column.doctor.Designation : '')">
                     <span class="avatar tone-{{column.tone}}">{{column.initials}}</span>
                     <div>
                         <p class="doctor-name">{{column.doctor.Name}}</p>
@@ -21,9 +21,10 @@
                     <div class="time" *ngFor="let slot of slots">{{slot.label}}</div>
                 </div>
                 <div class="column" *ngFor="let column of columns; trackBy: TrackById" (dragover)="OnDragOver($event)" (drop)="OnDrop($event, column.doctor)">
-                    <button type="button" class="slot" *ngFor="let slot of slots" [attr.aria-label]="'Add appointment at ' + slot.time + ' with ' + column.doctor.Name" (click)="OnSlotClick($event, slot.minutes, column.doctor)">
+                    <button type="button" class="slot" *ngFor="let slot of slots" [class.closed]="IsClosed(column, slot.minutes)" [attr.aria-label]="(IsClosed(column, slot.minutes) ? 'Not available at ' : 'Add appointment at ') + slot.time + ' with ' + column.doctor.Name" (click)="OnSlotClick($event, slot.minutes, column.doctor)">
                         <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>
                     </button>
+                    <div class="closed-time" *ngFor="let time of column.closed" [style.top.px]="time.top" [style.height.px]="time.height"></div>
                     <button type="button" class="event tone-{{event.appointment.Tone}}" draggable="true" *ngFor="let event of column.events; trackBy: TrackById"
                             [style.top.px]="event.top" [style.left.%]="event.left" [style.width]="event.width"
                             [title]="event.appointment.Summary" [attr.aria-label]="'Open appointment for ' + event.appointment.PatientName + ' at ' + event.appointment.TimeLabel"
@@ -43,6 +44,8 @@
 <div class="legend">
     <span>Click an appointment for details, or an empty slot to book.</span>
     <span class="legend-items">
+        <span><i class="box"></i>Available</span>
+        <span><i class="box closed-box"></i>Not available</span>
         <span><i class="scheduled"></i>Scheduled</span>
         <span><i class="arrival"></i>Arrival</span>
         <span><i class="missed"></i>Missed</span>

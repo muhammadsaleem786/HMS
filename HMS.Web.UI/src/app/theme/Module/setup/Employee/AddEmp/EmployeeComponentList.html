@@ -2,34 +2,17 @@
 
 
 
-<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Employee
-                    </h3>
-                </div>
-
-            </div>
-
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-
-            <a class="btn btn-light mr-1" routerLink="/home/setup">Back</a>
-            <a class="btn btn-danger" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">New Employee</a>
-
-        </div>
-    </div>
+<div class="hms-page">
+    <page-header heading="Employee" subtitle="Staff members & their details">
+        <a class="adm-button back" routerLink="/home/setup"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+        <a class="adm-button primary" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>New Employee</a>
+    </page-header>
 
 
-    <div>
-        <div class="Cardview search_onTop px-2">
-            <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="EmployeeList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 
+    <div class="page-panel">
+        <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="EmployeeList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (DeleteEvent)="Delete($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 
-        </div>
 
     </div>
 
@@ -88,9 +71,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <!--<h3 class="grid-heading font-weight-400 no-padding">Allowance</h3>-->
-                    <div class="col-md-12">
-                        <h3 class="grid-heading text-color-skyblue font-weight-400 no-padding">Update {{BulkModel.BulkUpdateCategoryType == 'A'? 'Allowance' : (BulkModel.BulkUpdateCategoryType == 'C' ? 'Contribution' : (BulkModel.BulkUpdateCategoryType == 'D' ? 'Deduction' : 'Base Salary'))}}</h3>
-                    </div>
+                    <h3 class="grid-heading text-color-skyblue font-weight-400 no-padding">Update {{BulkModel.BulkUpdateCategoryType == 'A'? 'Allowance' : (BulkModel.BulkUpdateCategoryType == 'C' ? 'Contribution' : (BulkModel.BulkUpdateCategoryType == 'D' ? 'Deduction' : 'Base Salary'))}}</h3>
                     <button type="button" id="CloseBulkModalfilterId" class="close mt-modal-close" data-dismiss="modal"><i class="fa fa-times"></i></button>
                 </div>
                 <div class="modal-body">
@@ -121,7 +102,7 @@
                                 </div>
                                 <div class="form-group">
                                     <div class="input-group">
-                                        <span class="input-group-addon" id="basic-addon1">{{BulkModel.AllConDedValueType == 'F' ? Currency:'%'}}</span>
+                                        <span class="input-group-prepend"><span class="input-group-text">{{BulkModel.AllConDedValueType == 'F' ? Currency:'%'}}</span></span>
                                         <input type="number" formControlName="Amount" min="0" [(ngModel)]="BulkModel.Amount" pattern=".{0,8}" (keyup)="IsAllConDedValid()" class="form-control" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
                                     </div>
                                     <small class="text-danger" *ngIf="Form1.controls.Amount.hasError('required') && submitted">
@@ -143,7 +124,7 @@
                                 <label>Base Salary</label>
                                 <div class="form-group">
                                     <div class="input-group">
-                                        <span class="input-group-addon" id="basic-addon1">{{Currency}}</span>
+                                        <span class="input-group-prepend"><span class="input-group-text">{{Currency}}</span></span>
                                         <input type="number" formControlName="Amount" min="0" [(ngModel)]="BulkModel.Amount" pattern=".{0,8}" class="form-control" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
                                     </div>
                                     <small class="text-danger" *ngIf="Form1.controls.Amount.hasError('required') && submitted">
@@ -207,16 +188,16 @@
                 <h3 class="grid-heading text-color-skyblue font-weight-400 no-padding mt-d-inline-block">
                     {{BulkModel.BulkUpdateCategoryType == 'A'? ('Update Allowance - ' + BulkModel.Name) : (BulkModel.BulkUpdateCategoryType == 'C' ? ('Update Contribution - ' + BulkModel.Name) : (BulkModel.BulkUpdateCategoryType == 'D' ? ('Update Deduction - ' + BulkModel.Name) : 'Update Base Salary'))}}
                 </h3>
-                <input (keyup)="applyFilter($event.target.value)" class="form-control max-width-250 pull-right" placeholder="Search....">
+                <input (keyup)="applyFilter($event.target.value)" class="form-control popup-search" style="max-width: 250px" placeholder="Search....">
                 <button type="button" id="CloseBFiltEmplyeeModaId" class="close mt-modal-close" data-dismiss="modal"><i class="fa fa-times"></i></button>
             </div>
             <!--<mat-form-field>-->
             <!--<div class="form-group">
 
             </div>-->
-            <div class="">
-                <div class="mat-elevation-z8">
-                    <mat-table class="mt-custom-table mt-nowhitespace" #table [dataSource]="dataSource" matSort>
+            <div class="modal-body">
+                <div class="mat-list">
+                    <mat-table #table [dataSource]="dataSource" matSort>
 
                         <ng-container matColumnDef="Employee">
                             <mat-header-cell mat-header-cell *matHeaderCellDef mat-sort-header>Employee </mat-header-cell>
@@ -259,7 +240,7 @@
                             <mat-header-cell *matHeaderCellDef mat-sort-header class="text-center"> {{BulkModel.BulkUpdateCategoryType == 'B' ? 'Salary' : 'Amount'}} </mat-header-cell>
                             <mat-cell *matCellDef="let element">
                                 <div class="input-group">
-                                    <span class="input-group-addon" *ngIf="!element?.Remove" id="basic-addon1">{{Currency}}</span>
+                                    <span class="input-group-prepend" *ngIf="!element?.Remove"><span class="input-group-text">{{Currency}}</span></span>
                                     <input type="number" min="0" *ngIf="!element?.Remove" pattern=".{0,8}" class="form-control" [(ngModel)]="element.Amount" (change)="CalculateAmntAndSum(false)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
                                 </div>
                                 <!--<input type="number" *ngIf="!element?.Remove" min="0" [(ngModel)]="element.Amount" pattern=".{0,8}" class="form-control" (change)="CalculateAmntAndSum()" oninput="validity.valid||(value='');" />-->
@@ -319,17 +300,10 @@
                                    (page)="pageEvent = $event">
                     </mat-paginator>
                 </div>
-                <div style="padding: 0 40px 0 40px;">
-                    <table class="table" style="margin-top:0px;">
-                        <thead>
-                            <tr>
-                                <td><strong>Total</strong></td>
-                                <td><strong>{{Currency}} {{BulkEmpSumAmountModel.TotalExistingAmount | number: '1.0-0'}}</strong></td>
-                                <td></td>
-                                <td><strong>{{Currency}} {{BulkEmpSumAmountModel.TotalAmount | number: '1.0-0'}}</strong></td>
-                            </tr>
-                        </thead>
-                    </table>
+                <div class="payroll-total mt-3">
+                    <b>Total</b>
+                    <div><span>Existing</span><b>{{Currency}} {{BulkEmpSumAmountModel.TotalExistingAmount | number: '1.0-0'}}</b></div>
+                    <div><span>New</span><b>{{Currency}} {{BulkEmpSumAmountModel.TotalAmount | number: '1.0-0'}}</b></div>
 
                     <!--<div class="btnArea-footer">
                         <button id="saveSchedule" type="button" class="btn btn-primary">Publish</button>

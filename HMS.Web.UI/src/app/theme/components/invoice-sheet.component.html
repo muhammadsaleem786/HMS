@@ -1,0 +1,68 @@
+<div style="width: 100%; box-sizing: border-box; background: #fff; color: #1a1a1a; font-family: Arial, Helvetica, sans-serif; font-size: 13px; line-height: 1.45;">
+    <header style="overflow: hidden; padding: 4px 0 14px; margin: 0 0 18px; border-bottom: 1px solid #222;">
+        <img [src]="info.CompanyLogo || '../assets/app/media/img/icons/doctor-logo.png'" alt="" style="float: left; max-width: 88px; height: 64px; object-fit: contain; filter: grayscale(1);">
+        <div style="float: right; max-width: 70%; text-align: right;">
+            <h2 style="margin: 0 0 2px; color: #111; font-size: 18px; font-weight: 600;">{{info.CompanyName}}</h2>
+            <div>{{info.CompanyAddress}}</div>
+            <div>{{info.CompanyPhone}}</div>
+            <div>{{info.CompanyEmail}}</div>
+        </div>
+    </header>
+
+    <div style="overflow: hidden; margin: 0 0 22px;">
+        <div style="float: left; max-width: 58%;">
+            <div style="margin: 0 0 2px; color: #666; font-size: 11px; letter-spacing: 0.06em;">{{toLabel}}</div>
+            <h2 style="margin: 0 0 2px; color: #111; font-size: 16px; font-weight: 600;">{{info.PatientName}}</h2>
+            <div>{{info.PatientAddress}}</div>
+            <div>{{info.PatientMobile}}</div>
+            <div>{{info.PatientEmail}}</div>
+            <div *ngIf="doctor"><span style="color: #666;">Doctor:</span> {{doctor}}</div>
+        </div>
+        <div style="float: right; text-align: right;">
+            <h1 style="margin: 0 0 6px; color: #111; font-size: 20px; font-weight: 600; line-height: 1.2;">{{heading}}</h1>
+            <div *ngIf="date" style="color: #444;">{{dateLabel}}: {{date | date: 'MM/dd/yyyy'}}</div>
+        </div>
+    </div>
+
+    <ng-content></ng-content>
+
+    <ng-container *ngIf="lines">
+        <table cellspacing="0" cellpadding="0" style="width: 100%; margin: 0 0 18px; border-collapse: collapse; color: #1a1a1a; font-size: 13px;">
+            <thead>
+                <tr>
+                    <th style="width: 40px; padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: left;">#</th>
+                    <th style="padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: left;">Item</th>
+                    <th style="padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: right; white-space: nowrap;">Unit Price</th>
+                    <th style="padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: right;">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let line of lines; let i = index" style="page-break-inside: avoid;">
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #e4e4e4; vertical-align: top;">{{i + 1}}</td>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #e4e4e4; vertical-align: top;">{{line[nameField]}}</td>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #e4e4e4; vertical-align: top; text-align: right;">{{line[priceField]}}</td>
+                    <td style="padding: 8px 10px; border-bottom: 1px solid #e4e4e4; vertical-align: top; text-align: right;">{{RowTotal(line)}}</td>
+                </tr>
+            </tbody>
+        </table>
+    </ng-container>
+
+    <div *ngIf="totals.length" style="overflow: hidden; page-break-inside: avoid;">
+        <div style="float: right; width: 300px; max-width: 100%; box-sizing: border-box; margin: 0 0 22px; border: 1px solid #d9d9d9;">
+            <div *ngFor="let sum of totals; let last = last" style="overflow: hidden; padding: 7px 12px;"
+                 [style.border-top]="last ? '1px solid #222' : null" [style.font-weight]="last ? 700 : null" [style.font-size]="last ? '15px' : null">
+                <span style="float: left;">{{sum.label}}</span>
+                <span style="float: right;">{{sum.value}}</span>
+            </div>
+        </div>
+    </div>
+
+    <ng-container *ngIf="lines">
+        <div style="margin: 0 0 14px; color: #111; font-size: 16px;">Thank you!</div>
+        <div style="padding: 10px 0 0; border-top: 1px solid #d9d9d9; color: #333;">
+            <strong style="display: block; color: #111;">NOTICE</strong>
+            A finance charge of 1.5% will be made on unpaid balances after 30 days.
+        </div>
+    </ng-container>
+    <footer style="width: auto; height: auto; margin: 16px 0 0; padding: 8px 0 0; border-top: 1px solid #d9d9d9; color: #666; text-align: left;">{{footer}}</footer>
+</div>

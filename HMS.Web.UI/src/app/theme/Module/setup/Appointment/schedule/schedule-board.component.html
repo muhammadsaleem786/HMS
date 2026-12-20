@@ -1,37 +1,35 @@
-<ng-container *ngIf="!detailOpen">
-    <summary-cards [cards]="cards"></summary-cards>
+<summary-cards [cards]="cards"></summary-cards>
 
-    <div class="date-bar">
-        <div class="date-side">
-            <div class="arrows">
-                <button type="button" class="square-button" aria-label="Previous day" (click)="MoveDay(-1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-left"></use></svg></button>
-                <button type="button" class="square-button" aria-label="Next day" (click)="MoveDay(1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></button>
-            </div>
-            <div>
-                <h2>{{date | date:'MMMM d, y'}}</h2>
-                <p>{{date | date:'EEEE'}} · Daily schedule</p>
-            </div>
+<div class="date-bar">
+    <div class="date-side">
+        <div class="arrows">
+            <button type="button" class="square-button" aria-label="Previous day" (click)="MoveDay(-1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-left"></use></svg></button>
+            <button type="button" class="square-button" aria-label="Next day" (click)="MoveDay(1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></button>
         </div>
-        <div class="date-side tools">
-            <button type="button" class="plain-button" (click)="Today()">Today</button>
-            <input type="date" aria-label="Appointment date" [value]="dateValue" (change)="OnDatePicked($event.target.value)">
-            <button type="button" class="square-button large" aria-label="Refresh appointments" (click)="refresh.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#refresh-cw"></use></svg></button>
+        <div>
+            <h2>{{date | date:'MMMM d, y'}}</h2>
+            <p>{{date | date:'EEEE'}} · Daily schedule</p>
         </div>
     </div>
-
-    <div class="mobile-tools">
-        <div class="switch">
-            <button type="button" class="plain-button" [class.on]="mobileView === 'calendar'" (click)="ShowMobile('calendar')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-days"></use></svg>Calendar</button>
-            <button type="button" class="plain-button" [class.on]="mobileView === 'list'" (click)="ShowMobile('list')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#list"></use></svg>Patient list</button>
-        </div>
-        <button type="button" class="plain-button outlined" [attr.aria-expanded]="filtersOpen" (click)="filtersOpen = !filtersOpen"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#sliders-horizontal"></use></svg>Filters</button>
+    <div class="date-side tools">
+        <button type="button" class="plain-button" (click)="Today()">Today</button>
+        <input type="date" aria-label="Appointment date" [value]="dateValue" (change)="OnDatePicked($event.target.value)">
+        <button type="button" class="square-button large" aria-label="Refresh appointments" (click)="refresh.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#refresh-cw"></use></svg></button>
     </div>
-</ng-container>
+</div>
+
+<div class="mobile-tools">
+    <div class="switch">
+        <button type="button" class="plain-button" [class.on]="mobileView === 'calendar'" (click)="ShowMobile('calendar')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#calendar-days"></use></svg>Calendar</button>
+        <button type="button" class="plain-button" [class.on]="mobileView === 'list'" (click)="ShowMobile('list')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#list"></use></svg>Patient list</button>
+    </div>
+    <button type="button" class="plain-button outlined" [attr.aria-expanded]="filtersOpen" (click)="filtersOpen = !filtersOpen"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#sliders-horizontal"></use></svg>Filters</button>
+</div>
 
 <div class="columns" [class.list-view]="mobileView === 'list'" [class.filters-open]="filtersOpen" [class.detail-open]="detailOpen">
     <aside>
         <section class="list-card">
-            <div class="list-head">
+            <div class="list-top">
                 <div class="list-title">
                     <h2>Patient appointments</h2>
                     <span>{{visible.length}} {{visible.length === 1 ? 'result' : 'results'}}</span>
@@ -67,7 +65,7 @@
             </div>
         </section>
 
-        <section class="filter-card" *ngIf="!detailOpen">
+        <section class="filter-card">
             <details open>
                 <summary>Appointment Status</summary>
                 <div class="options">
@@ -97,6 +95,6 @@
             <schedule-calendar [date]="date" [doctors]="calendarDoctors" [appointments]="visible"
                                (appointmentClick)="appointmentClick.emit($event)" (slotClick)="slotClick.emit($event)" (appointmentMove)="appointmentMove.emit($event)"></schedule-calendar>
         </ng-container>
-        <div class="detail" [hidden]="!detailOpen"><ng-content></ng-content></div>
+        <div [hidden]="!detailOpen"><ng-content></ng-content></div>
     </div>
 </div>

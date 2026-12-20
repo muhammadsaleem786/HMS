@@ -313,6 +313,11 @@ export class CommonService {
         var currency = this.encrypt.decryptionAES(localStorage.getItem("Currency"));
         return currency;
     }
+    /** An amount with the currency in front, or a dash while it is not known. */
+    Money(value: any): string {
+        if (value === undefined || value === null) return '—';
+        return (this.getCurrency() || GlobalVariable.Currency) + ' ' + Number(value).toLocaleString('en-US');
+    }
     getPayrollRegion(): string {
         var region = this.encrypt.decryptionAES(localStorage.getItem("PayrollRegion"));
         return region;

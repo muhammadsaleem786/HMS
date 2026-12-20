@@ -1,6 +1,6 @@
 <div class="admission">
     <page-header [heading]="model.PatientName || 'Admission'" [subtitle]="IsLoaded ? GenderName + ' · ' + model.Age + ' Y' + (model.Mobile ? ' · ' + model.Mobile : '') : ''">
-        <a class="adm-button" routerLink="/home/Admit"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg>Back</a>
+        <a class="adm-button back" routerLink="/home/Admit"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
     </page-header>
 
     <div class="adm-page" *ngIf="IsLoaded">

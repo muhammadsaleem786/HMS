@@ -3,6 +3,7 @@ import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms'
 
 import { emr_patient, emr_Appointment, emr_document, emr_vital, patientInfo, DoctorInfo, InvoiceCompanyInfo, emr_notes_favorite } from './../Appointment/AppointmentModel';
 import { emr_prescription_mf, emr_prescription_complaint, emr_prescription_diagnos, emr_prescription_investigation, emr_prescription_observation, emr_prescription_treatment, emr_medicine } from './PrescriptionModel';
+import { PRESCRIPTION_SECTIONS, PrescriptionSectionNote, ShowDoctorFavorites } from './prescription-sections';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { NgbTimeStruct } from '@ng-bootstrap/ng-bootstrap';
 import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
@@ -588,10 +589,18 @@ export class PrescriptionComponentForm implements OnInit, OnDestroy {
 
 
                 this.PrescriptionModel.Notes = m.ResultSet.Instruction;
+                ShowDoctorFavorites(this, m.ResultSet);
                 this.emr_vital_dynamicArray = [];
                 m.ResultSet.vitalList.forEach((item, index) => {
                     this.emr_vital_dynamicArray.push(item);
                 });
+                this.loader.HideLoader();
+            });
+        } else if (this.PrescriptionModel.DoctorId != null) {
+            // no patient yet: only the suggestions and stars of this doctor
+            this._PrescriptionService.PrescriptionLoad('0', this.PrescriptionModel.DoctorId.toString(), this._CommonService.GetFormatDate(new Date())).then(m => {
+                if (m.ResultSet != null)
+                    ShowDoctorFavorites(this, m.ResultSet);
                 this.loader.HideLoader();
             });
         } else {
@@ -831,16 +840,8 @@ export class PrescriptionComponentForm implements OnInit, OnDestroy {
             this.AppointmentModel.Price = 0;
         this.AppointmentModel.OutstandingBalance = this.AppointmentModel.Price - this.AppointmentModel.Discount - this.AppointmentModel.PaidAmount;
     }
-    /** Sections of the form, in order; only Vital starts open. */
-    public Sections = [
-        { key: 'vital', title: 'Vital', icon: 'heart-pulse' },
-        { key: 'history', title: 'Clinical History', icon: 'clipboard-list' },
-        { key: 'note', title: 'Clinical Note', icon: 'stethoscope' },
-        { key: 'medicines', title: 'Medicines', icon: 'pill' },
-        { key: 'plan', title: 'Plan', icon: 'list-checks' },
-        { key: 'notes', title: 'Notes For Patient', icon: 'message-square-text' },
-        { key: 'follow', title: 'Follow Up / Surgery', icon: 'calendar-clock' }
-    ];
+    /** Sections of the form; only Vital starts open. */
+    public Sections = PRESCRIPTION_SECTIONS;
     public Open: { [key: string]: boolean } = { vital: true };
     ToggleSection(key: string) {
         this.Open[key] = !this.Open[key];
@@ -854,40 +855,8 @@ export class PrescriptionComponentForm implements OnInit, OnDestroy {
             if (section) section.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }, 20);
     }
-    /** Short line under a section title; empty while the section has nothing in it. */
     SectionNote(key: string): string {
-        const model = this.PrescriptionModel;
-        const count = (n: number, one: string, many: string) => n + ' ' + (n == 1 ? one : many);
-        const lines = (text: string) => (text || '').split(/<br\s*\/?>|<\/p>|<\/li>|\n/i)
-            .filter(line => line.replace(/<[^>]*>|&nbsp;/g, '').trim() != '').length;
-        const chosen = (list: any[]) => list.filter(a => a.IsSelected).length;
-        switch (key) {
-            case 'vital':
-                return this.emr_vital_dynamicArray.slice(0, 3).map(v => v.Name + ' ' + v.Measure).join(' · ');
-            case 'history':
-                return lines(model.ClinicalNote) ? count(lines(model.ClinicalNote), 'line', 'lines') : '';
-            case 'note':
-                return [
-                    [chosen(this.emr_prescription_complaint_dynamicArray), 'complaint', 'complaints'],
-                    [chosen(this.emr_prescription_observation_dynamicArray), 'examination', 'examinations'],
-                    [chosen(this.emr_prescription_investigation_dynamicArray), 'investigation', 'investigations'],
-                    [chosen(this.emr_prescription_diagnos_dynamicArray), 'diagnosis', 'diagnoses']
-                ].filter(p => p[0] > 0).map(p => count(<number>p[0], <string>p[1], <string>p[2])).join(' · ');
-            case 'medicines':
-                const medicines = this.emr_prescription_treatment_dynamicArray.filter(a => a.MedicineName).length;
-                return medicines ? count(medicines, 'medicine', 'medicines') : '';
-            case 'plan':
-                return lines(model.PlanNote) ? count(lines(model.PlanNote), 'line', 'lines') : '';
-            case 'notes':
-                return lines(model.Notes) ? count(lines(model.Notes), 'line', 'lines') : '';
-            case 'follow':
-                const parts = [];
-                if (model.IsCreateAppointment) parts.push('Appointment');
-                if (model.Day) parts.push('in ' + model.Day + (model.Day == '1' ? ' day' : ' days'));
-                if (model.FollowUpTime) parts.push(model.FollowUpTime);
-                return parts.join(' · ');
-        }
-        return '';
+        return PrescriptionSectionNote(this, key);
     }
     FilledCount(): number {
         return this.Sections.filter(s => this.SectionNote(s.key)).length;
@@ -2349,6 +2318,10 @@ export class PrescriptionComponentForm implements OnInit, OnDestroy {
       return medicine.MedicineName;
     }
     AddFavorite(val: any, Type: any) {
+        if (!this.PrescriptionModel.DoctorId) {
+            this.toastr.Error("please select doctor.");
+            return;
+        }
         if (val != undefined && val != null) {
             this.loader.ShowLoader();
             this.FavoriteModel = new emr_notes_favorite();

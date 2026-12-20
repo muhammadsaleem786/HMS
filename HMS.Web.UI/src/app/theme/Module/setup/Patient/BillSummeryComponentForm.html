@@ -126,83 +126,11 @@
     </div>
     <div class="dialog-form hms-form">
         <div class="dialog-body">
-            <div class="modal-body Invoice_Template" id="printBill-section">
-                <div class="Invoice_template">
-                    <header class="clearfix">
-                      
-                        <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
-                            <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px;">
-                        </div>
-                        <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
-                            <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px;">
-                        </div>
-                        <div id="company">
-                            <h2 class="name">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                            <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                            <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
-                            <div><a href="mailto:company@example.com">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-                        </div>
-
-                    </header>
-                    <main>
-                        <div id="details" class="clearfix">
-                            <div id="client">
-                                <div class="to">INVOICE TO:</div>
-                                <h2 class="name">{{InvoiceCompanyInfo.PatientName}}</h2>
-                                <div class="address">{{InvoiceCompanyInfo.PatientAddress}}</div>
-                                <div class="email"><a href="mailto:john@example.com">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
-                            </div>
-                            <div id="invoice">
-                                <h1>INVOICE-{{InvoiceCompanyInfo.invoiceNo}}</h1>
-                                <div class="date">Date of Invoice: {{InvoiceCompanyInfo.BillDate |date: 'MM/dd/yyyy'}}</div>
-                                <div class="date">Due Date: 30/06/2014</div>
-                            </div>
-                        </div>
-                        <table cellspacing="0" cellpadding="0">
-                            <thead>
-                                <tr>
-                                    <th class="no">#</th>
-                                    <th class="desc">Item</th>
-                                    <th class="unit text-right">UNIT PRICE</th>
-                                    <th class="total text-right">TOTAL</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let b of InvoiceBillModel">
-                                    <td class="no">{{b.ID}}</td>
-                                    <td class="desc">{{b.ServiceName}}</td>
-                                    <td class="unit"> {{b.Price}}</td>
-                                    <td class="total"> {{b.Price}}</td>
-                                </tr>
-                            </tbody>
-                            <tfoot>
-                                <tr>
-                                    <td colspan="2"></td>
-                                    <td colspan="1">SUBTOTAL</td>
-                                    <td> {{SubTotal}}</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2"></td>
-                                    <td colspan="1">Discount</td>
-                                    <td> {{TotalDiscount}}</td>
-                                </tr>
-                                <tr>
-                                    <td colspan="2"></td>
-                                    <td colspan="1">GRAND TOTAL</td>
-                                    <td> {{Total}}</td>
-                                </tr>
-                            </tfoot>
-                        </table>
-                        <div id="thanks">Thank you!</div>
-                        <div id="notices">
-                            <div>NOTICE:</div>
-                            <div class="notice">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
-                        </div>
-                    </main>
-                    <footer>
-                        {{valueForUser.RepotFooter}}
-                    </footer>
-                </div>
+            <div class="modal-body" id="printBill-section">
+                <invoice-sheet [info]="InvoiceCompanyInfo" [heading]="'INVOICE-' + InvoiceCompanyInfo.invoiceNo" [date]="InvoiceCompanyInfo.BillDate"
+                               [lines]="InvoiceBillModel"
+                               [totals]="[{ label: 'Subtotal', value: SubTotal }, { label: 'Discount', value: TotalDiscount }, { label: 'Grand Total', value: Total }]"
+                               [footer]="valueForUser.RepotFooter"></invoice-sheet>
             </div>
         </div>
         <div class="dialog-foot">

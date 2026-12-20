@@ -223,8 +223,7 @@ export class BillingComponentList {
         this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
     }
     private SetCards(summary: any): void {
-        const currency = this._CommonService.getCurrency() || GlobalVariable.Currency;
-        const money = (value: any) => value === undefined || value === null ? '—' : currency + ' ' + Number(value).toLocaleString('en-US');
+        const money = (value: any) => this._CommonService.Money(value);
         this.Cards = [
             { label: 'Total Billed', value: money(summary.TotalBilled), icon: 'receipt-text', tone: 'primary' },
             { label: 'Net Collected', value: money(summary.NetCollected), icon: 'wallet', tone: 'success' },

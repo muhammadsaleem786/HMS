@@ -41,7 +41,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default btn -light" data-dismiss="modal" #closeModal (click)="Close()">Cancel</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal" #closeModal (click)="Close()">Cancel</button>
                     <button id="saveSchedule" type="submit" class="btn btn-primary"*ngIf="!IsEdit && ControlRights.CreateRights">Save</button>
                     <button type="button" class="btn btn-primary btnDel pull-left" *ngIf="this.model.ID && IsEdit && ControlRights.DeleteRights" (click)="Delete()">Delete</button>
                 </div>

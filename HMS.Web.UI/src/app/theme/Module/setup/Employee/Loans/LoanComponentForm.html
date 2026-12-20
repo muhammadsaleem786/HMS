@@ -71,7 +71,7 @@
                              <div class="form-group">
                                 <label>Loan Amount*</label>
                                 <div class="input-group">
-                                    <span class="input-group-addon" id="basic-addon1">{{Currency}}</span>
+                                    <span class="input-group-prepend"><span class="input-group-text">{{Currency}}</span></span>
                                     <input type="number" formControlName="LoanAmount" min="0" [(ngModel)]="model.LoanAmount" pattern=".{0,8}" class="form-control" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
                                 </div>
                                 <small *ngIf="Form1.controls.LoanAmount.hasError('required') && submitted">
@@ -124,7 +124,7 @@
                             <div class="form-group">
                                 <label>Deduction Value</label>
                                 <div class="input-group">
-                                    <span class="input-group-addon" id="basic-addon1">{{model.DeductionType == 'F' ? Currency:'%'}}</span>
+                                    <span class="input-group-prepend"><span class="input-group-text">{{model.DeductionType == 'F' ? Currency:'%'}}</span></span>
                                     <input type="number" formControlName="DeductionValue" min="0" [(ngModel)]="model.DeductionValue" pattern=".{0,8}" (change)="IsLoanValid()" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" class="form-control" />
                                 </div>
                                 <small *ngIf="Form1.controls.DeductionValue.hasError('required') && submitted">
@@ -145,7 +145,7 @@
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default btn -light" data-dismiss="modal" #closeModal (click)="Close()">Cancel</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal" #closeModal (click)="Close()">Cancel</button>
                     <button id="saveSchedule" type="submit" class="btn btn-primary">Save</button>
                 </div>
             </div>
@@ -165,7 +165,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default btn -light" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
                     <button id="saveSchedule" type="submit" class="btn btn-primary">Save</button>
                 </div>
             </div>
@@ -184,7 +184,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default btn -light" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
                     <button id="saveSchedule" type="submit" class="btn btn-primary">Save</button>
                 </div>
             </div>
@@ -203,7 +203,7 @@
 
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-default btn -light" data-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-light" data-dismiss="modal">Cancel</button>
                     <button id="saveSchedule" type="submit" class="btn btn-primary">Save</button>
                 </div>
             </div>

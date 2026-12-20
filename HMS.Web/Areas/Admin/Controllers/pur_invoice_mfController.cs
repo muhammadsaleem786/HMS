@@ -724,12 +724,29 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 objResponse = _service.Pagination(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, IgnorePaging);
+                objResponse.OtherDataModel = PurchaseFigures(CompanyID);
             }
             catch (Exception ex)
             {
                 Logger.Trace.Error(ex);
             }
             return objResponse;
+        }
+        // Figures shown at the top of the Purchase page.
+        private object PurchaseFigures(decimal CompanyID)
+        {
+            DateTime today = Request.DateTimes().Date;
+            DateTime month = today.AddDays(1 - today.Day), nextMonth = month.AddMonths(1);
+            var purchases = _service.Queryable().Where(p => p.CompanyID == CompanyID);
+            decimal total = purchases.Sum(p => p.Total) ?? 0;
+            decimal paid = purchases.SelectMany(p => p.pur_payment).Sum(a => (decimal?)a.Amount) ?? 0;
+            return new
+            {
+                Total = total,
+                Paid = paid,
+                Due = total - paid,
+                ThisMonth = purchases.Where(p => p.BillDate >= month && p.BillDate < nextMonth).Sum(p => p.Total) ?? 0
+            };
         }
 
         public ResponseInfo ExportData(int ExportType, int CurrentPageNo, int RecordPerPage, string VisibleColumnInfo, string SortName, string SortOrder, string SearchText)

@@ -1,189 +1,115 @@
-﻿<div class="margin-t-68 col-sm-12" style="margin-bottom:100px;">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8 no-padding">
-            <h3 class="page-heading mt-d-inline-block">
-                Sale Register
-                <a routerLink="/home/Sale"><i class="fa fa-arrow-circle-left"></i></a>
-            </h3>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <span class="closeICon" routerLink="/home/Sale">
-            </span>
-        </div>
+﻿<div class="hms-page">
+    <page-header heading="Sale Register" subtitle="Point of sale">
+        <a class="adm-button back" routerLink="/home/Sale"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+    </page-header>
+
+    <div class="pos-bar">
+        <a routerLink="/home/Sale" class="adm-button"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#receipt-text"></use></svg>Invoices</a>
+        <button type="button" class="adm-button" id="holdBtn" (click)="SaleOnHold()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#clock"></use></svg>Hold</button>
+        <button type="button" class="adm-button" id="SaleholdBtn" (click)="SaleHoldDelete()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#list-checks"></use></svg>Sales on hold</button>
+        <a routerLink="/home/Sale" class="adm-button"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg>Sales Return</a>
+        <button type="button" class="adm-button" (click)="Clear()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg>Clear</button>
+        <button type="button" class="adm-button" (click)="CommingSoon()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#wallet"></use></svg>Cash Managment</button>
     </div>
-    <section>
-        <div class="row pb-2 border-bottom">
-            <div class="col-md-5">
-                <header>
-                    <div class="title">
-                        <h3>Sale Register</h3>
-                    </div>
-                </header>
+
+    <form class="pos" [class.split]="CompanyObj.IsPOSCategory" [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdate(Form1.valid)">
+        <div class="page-panel padded" *ngIf="CompanyObj.IsPOSCategory">
+            <div class="search">
+                <input type="text" class="form-control" id="itemSearchBarcode" placeholder="Start scanning" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
+                <input type="text" id="itemSearch" formControlName="ItemName" [(ngModel)]="model.ItemName" class="form-control" (click)="LoadSearchableDropdown()" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" placeholder="Start typing to search" autocomplete="off">
             </div>
-            <div class="col-sm-7 text-right">
-                <span><a routerLink="/home/Sale" class="btn btn-light">Invoices</a></span>
-                <span (click)="SaleOnHold()"><a class="btn btn-light" id="holdBtn">Hold</a></span>
-                <span (click)="SaleHoldDelete()"><a class="btn btn-light" id="SaleholdBtn">Sales on hold</a></span>
-                <span><a routerLink="/home/Sale" class="btn btn-light">Sales Return</a></span>
-                <span (click)="Clear()"><a class="btn btn-light">Clear</a></span>
-                <span (click)="CommingSoon()"><a class="btn btn-light">Cash Managment</a></span>
+            <div class="categories">
+                <button type="button" *ngFor="let item of CategoryList" (click)="(IsRefund == false && model.SaleTypeID != 2) ? null:loadItem(item.ID)">{{item.Value}}</button>
             </div>
         </div>
-        <form [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdate(Form1.valid)">
-            <div class="row">
-                <div class="col-md-7 pt-3" *ngIf="CompanyObj.IsPOSCategory">
-                    <div class="row">
-                        <div class="col-md-6">
-                            <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning"[attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
-                        </div>
-                        <div class="col-md-6">
-                            <input type="text" id="itemSearch" formControlName="ItemName" [(ngModel)]="model.ItemName" class="form-control form-control-lg form-control-alternative" (click)="LoadSearchableDropdown()" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true"placeholder="Start typing to search" autocomplete="off">
-                        </div>
-                    </div>
-                    <div class="row mt-3">
-                        <div class="col-sm-4 col-lg-3 col mb-3 category_card_item"
-                             *ngFor="let item of CategoryList"
-                             (click)="(IsRefund == false && model.SaleTypeID != 2) ? null:loadItem(item.ID)">
-                            <div class="card text-center">
-                                <div class="card-body categories" style="cursor:pointer;">{{item.Value}}</div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div [ngClass]="CompanyObj.IsPOSCategory
-                    ? 'col-md-5 pt-3 card_sideBar'
-                    : 'col-12 pt-3 card_sideBar'">
-                    <div class="d-flex">
-                        <div class="col-sm-8" *ngIf="!CompanyObj.IsPOSCategory">
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <input type="text" class="form-control form-control-lg" id="itemSearchBarcode" placeholder="Start scanning" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
-                                </div>
-                                <div class="col-md-6">
-                                    <input type="text" id="itemSearch" formControlName="ItemName" [(ngModel)]="model.ItemName" class="form-control form-control-lg form-control-alternative" (click)="LoadSearchableDropdown()" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" placeholder="Start typing to search" autocomplete="off">
-                                </div>
-                            </div>
-                        </div>
 
-
-                        <div style="flex-grow:1;">
-                            <div class="input-group mb-3">
-                                <input type="text" class="form-control form-control-lg ui-autocomplete-input" id="customerSearch" [ngModelOptions]="{standalone:true}" [(ngModel)]="PatientName" (focus)="LoadPatentSearchableDropdown()" placeholder="Select customer" autocomplete="off">
-                                <span class="input-group-append" data-toggle="modal" data-target="#CustomerModal" id="newCustBtn" (click)="openNewPatient(content)">
-                                    <span class="input-group-text"> <i class="fa fa-plus"> </i>Add New</span>
-                                </span>
-                            </div>
-                        </div>
-
-                    </div>
-                   
-
-                    <div class="table-responsive carttable">
-                        <table class="table table-hover" style="table-layout: fixed; width: 100%;font-size: 11px;">
-                            <colgroup>
-                                <col style="width: 20%;">
-                                <col style="width: 15%;"> <!-- Qty column -->
-                                <col style="width: 15%;">
-                                <col style="width: 15%;">
-                                <col style="width: 15%;">
-                                <col style="width: 10%;">
-                                <col style="width: 10%;">
-                            </colgroup>
-                            <thead>
-                                <tr>
-                                    <th>Name</th>
-                                    <th>Qty</th>
-                                    <th>Price</th>
-                                    <th>Disc.Type</th>
-                                    <th>Disc.Amt</th>
-                                    <th>Amount</th>
-                                    <th></th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let dynamic of Sale_itemdynamicArray; let i = index;">
-                                    <td>
-                                        {{dynamic.ItemName}}
-                                        <label>({{dynamic.TypeValue}} {{dynamic.BatchSarialNumber}})</label>
-                                    </td>
-                                    <td style="width:30%">
-                                        <input type="text" class="form-control p-0" #quantityInput [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Quantity"(keydown.enter)="FocusItemSearch($event)" (change)="QuantityChange(i,dynamic.Quantity,dynamic.ItemID)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                    </td>
-                                    <td>
-                                        <input type="text" class="form-control p-0" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Rate" (change)="RateChange(i,dynamic.Rate)" readonly="readonly" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                    </td>
-                                    <td>
-                                        <input type="text" class="form-control text-right input-sm p-0 text-" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Discount" (change)="DiscountValue(dynamic.Discount,i)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                        <select class="form-control input-medium-select p-0" (change)="changeDiscountType($event.target.value,i)" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.DiscountType" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
-                                            <option *ngFor="let item of DiscountTypeList" [value]="item.id">
-                                                {{item.Name}}
-                                            </option>
-                                        </select>
-                                    </td>
-                                    <td>
-                                        {{dynamic.DiscountAmount}}
-                                    </td>
-                                    <td>
-                                        {{dynamic.TotalAmount}}
-                                    </td>
-                                    <td class="relative">
-                                        <a class="btn dropdown-item" (click)="RemoveRow(i)"><i class="fa fa-trash" aria-hidden="true"></i></a>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="row mx-0 pb-2">
-                        <div class="col-sm-6">
-                            <span>Subtotal</span>
-                        </div>
-                        <div class="col-sm-6">
-                            <h3 class="float-right">{{SubTotal}}</h3>
-                        </div>
-                    </div>
-                    <div class="row  mx-0 py-2 border-top">
-                        <div class="col-sm-6">
-                            <span>Discount</span>
-                        </div>
-                        <div class="col-sm-6">
-                            <div class="d-flex mb-3">
-                                <input type="text" class="form-control text-right input-sm text-" formControlName="Discount" [(ngModel)]="model.Discount" (change)="OverAllDiscountValue(model.Discount)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                <select class="form-control input-medium-select" style="width:20%; min-width:80px" (change)="changeOverAllDiscountType($event.target.value)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" formControlName="DiscountType" [(ngModel)]="model.DiscountType">
-                                    <option *ngFor="let item of DiscountTypeList" [value]=item.id>
-                                        {{item.Name}}
-                                    </option>
-                                </select>
-                            </div>
-                        </div>
-                    </div>
-                    <div class="row  mx-0 py-2 border-top">
-                        <div class="col-sm-6">
-                            <span>Tax</span>
-                        </div>
-                        <div class="col-sm-6">
-                            <h3 class="float-right">0</h3>
-                        </div>
-                    </div>
-                    <div class="col-md-12 mt-3 pay_button">
-                        <div class="d-flex" style="gap:3px">
-                            <button *ngIf="((this.model.SaleTypeID!=2 && this.model.ID==0)||this.IsRefund) && ControlRights.CreateRights" type="button" (click)="PaymentSave()" class="btn btn-lg btn-primary btn-block"><span>Pay </span> <span>{{Total}}</span></button>
-                            <button *ngIf="this.IsRefund==false && this.model.SaleTypeID!=2" type="submit" class="btn mt-0 btn-lg btn-primary btn-block"><span>Return </span> <span>{{Total}}</span></button>
-                            <div class="btn btn-lg btn-primary btn-block mt-0" (click)="PrintRxform(Form1.valid)">
-                                <span>Print And Pay </span> <span>{{Total}}</span>
-                            </div>
-                        </div>
-                    </div>
+        <div class="page-panel padded">
+            <div class="search">
+                <ng-container *ngIf="!CompanyObj.IsPOSCategory">
+                    <input type="text" class="form-control" id="itemSearchBarcode" placeholder="Start scanning" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
+                    <input type="text" id="itemSearch" formControlName="ItemName" [(ngModel)]="model.ItemName" class="form-control" (click)="LoadSearchableDropdown()" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" placeholder="Start typing to search" autocomplete="off">
+                </ng-container>
+                <div class="input-group">
+                    <input type="text" class="form-control" id="customerSearch" [ngModelOptions]="{standalone:true}" [(ngModel)]="PatientName" (focus)="LoadPatentSearchableDropdown()" placeholder="Select customer" autocomplete="off">
+                    <span class="input-group-append" data-toggle="modal" data-target="#CustomerModal" id="newCustBtn" (click)="openNewPatient(content)">
+                        <span class="input-group-text"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add New</span>
+                    </span>
                 </div>
             </div>
-        </form>
-    </section>
+
+            <div class="page-scroll lines">
+                <table class="page-lines">
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Qty</th>
+                            <th>Price</th>
+                            <th>Disc.Type</th>
+                            <th>Disc.Amt</th>
+                            <th>Amount</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let dynamic of Sale_itemdynamicArray; let i = index;">
+                            <td>
+                                {{dynamic.ItemName}}
+                                <small>({{dynamic.TypeValue}} {{dynamic.BatchSarialNumber}})</small>
+                            </td>
+                            <td><input type="text" class="form-control" #quantityInput [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Quantity" (keydown.enter)="FocusItemSearch($event)" (change)="QuantityChange(i,dynamic.Quantity,dynamic.ItemID)" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" /></td>
+                            <td><input type="text" class="form-control" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Rate" (change)="RateChange(i,dynamic.Rate)" readonly="readonly" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" /></td>
+                            <td>
+                                <div class="pair">
+                                    <input type="text" class="form-control text-right" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Discount" (change)="DiscountValue(dynamic.Discount,i)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
+                                    <select class="form-control" (change)="changeDiscountType($event.target.value,i)" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.DiscountType" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true">
+                                        <option *ngFor="let item of DiscountTypeList" [value]="item.id">
+                                            {{item.Name}}
+                                        </option>
+                                    </select>
+                                </div>
+                            </td>
+                            <td>{{dynamic.DiscountAmount}}</td>
+                            <td>{{dynamic.TotalAmount}}</td>
+                            <td><button type="button" class="page-remove" title="Remove" (click)="RemoveRow(i)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button></td>
+                        </tr>
+                        <tr *ngIf="!Sale_itemdynamicArray || Sale_itemdynamicArray.length == 0">
+                            <td colspan="7" class="page-empty">No items yet. Scan or search an item to add it.</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="page-totals">
+                <div><span>Subtotal</span><b>{{SubTotal}}</b></div>
+                <div>
+                    <span>Discount</span>
+                    <div class="pair">
+                        <input type="text" class="form-control text-right" formControlName="Discount" [(ngModel)]="model.Discount" (change)="OverAllDiscountValue(model.Discount)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
+                        <select class="form-control" (change)="changeOverAllDiscountType($event.target.value)" [attr.disabled]="((model.SaleTypeID != 2 && model.ID == 0) || IsRefund) ? null : true" formControlName="DiscountType" [(ngModel)]="model.DiscountType">
+                            <option *ngFor="let item of DiscountTypeList" [value]="item.id">
+                                {{item.Name}}
+                            </option>
+                        </select>
+                    </div>
+                </div>
+                <div><span>Tax</span><b>0</b></div>
+            </div>
+
+            <div class="pay">
+                <button *ngIf="((this.model.SaleTypeID!=2 && this.model.ID==0)||this.IsRefund) && ControlRights.CreateRights" type="button" (click)="PaymentSave()" class="btn btn-primary"><span>Pay </span> <span>{{Total}}</span></button>
+                <button *ngIf="this.IsRefund==false && this.model.SaleTypeID!=2" type="submit" class="btn btn-primary"><span>Return </span> <span>{{Total}}</span></button>
+                <button type="button" class="btn btn-light" (click)="PrintRxform(Form1.valid)">
+                    <span>Print And Pay </span> <span>{{Total}}</span>
+                </button>
+            </div>
+        </div>
+    </form>
 </div>
 
 <!--medicine popu-->
 <ng-template #MedicinePopup let-modal class="PatientModal">
     <div class="modal-header PatientModal">
         <h4 class="modal-title" id="modal-basic-title">
-            <img src="../assets/app/media/img/icons/addpatient.png" class="img-fluid icon">
             Medicine
         </h4>
         <button type="button" #closeModal class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
@@ -192,8 +118,8 @@
     </div>
     <div class="modal-body">
         <div class="row">
-            <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
-                <thead class="grid-header">
+            <table class="page-table cards">
+                <thead>
                     <tr>
                         <th></th>
                         <th>Name</th>
@@ -205,10 +131,10 @@
                 <tbody>
                     <tr *ngFor="let item of medicine_itemArray" index as i>
                         <td></td>
-                        <td>{{item.label}}</td>
-                        <td>{{item.Duration}}</td>
-                        <td>{{item.DurationValue}}</td>
-                        <td>({{item.Morning}}+{{item.AfterNoon}}+{{item.Evening}}+{{item.Night}})</td>
+                        <td data-label="Name">{{item.label}}</td>
+                        <td data-label="Duration">{{item.Duration}}</td>
+                        <td data-label="Duration Value">{{item.DurationValue}}</td>
+                        <td data-label="Dose">({{item.Morning}}+{{item.AfterNoon}}+{{item.Evening}}+{{item.Night}})</td>
                     </tr>
                 </tbody>
             </table>
@@ -222,7 +148,6 @@
 <ng-template #InvoicePopup let-modal class="PatientModal">
     <div class="modal-header PatientModal">
         <h4 class="modal-title" id="modal-basic-title">
-            <img src="../assets/app/media/img/icons/addpatient.png" class="img-fluid icon">
             Invoice
         </h4>
         <button type="button" #closeModal class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
@@ -275,7 +200,6 @@
 <ng-template #ItemCategory let-modal class="ItemCategoryModal">
     <div class="modal-header">
         <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
             Item List
         </h4>
         <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
@@ -285,56 +209,38 @@
     <div class="col pt-3 pb-3">
         <input class="form-control popup-search" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
     </div>
-    <div class="TableView">
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">
-            <div class="uk-overflow-container col-sm-12" style="max-height: 60vh; overflow: auto;">
-                <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>Item Name </th>
-                            <th>Batch Number</th>
-                            <th>Expired Date</th>
-                            <th> Stock </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of ItemCategoryList" index as i (click)="SelectBatchAndSerialItem(item.ID,item.BatchSarialNumber)">
-                            <td>
-                                {{item.Name}}
-                            </td>
-                            <td>{{item.BatchSarialNumber}}</td>
-                            <td>{{item.ExpiredWarrantyDate |date: 'dd/MM/yyyy'}}</td>
-                            <td>
-                                {{item.Stock}}
-                            </td>
-                        </tr>
-                        <tr [hidden]="!(ItemCategoryList.length == 0)" style="background:#fff;">
-                            <td [attr.colspan]="10" align="center">
-                                <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                <strong class="nodateFound">No record found</strong>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div style="float: left; margin: 24px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-            <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                    <a (click)="selectPage(page)">
-                        {{page}}
-                    </a>
-                </li>
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-            </ul>
-        </div>
+    <div class="page-scroll" style="max-height: 60vh; overflow: auto;">
+        <table class="page-table cards">
+            <thead>
+                <tr>
+                    <th>Item Name </th>
+                    <th>Batch Number</th>
+                    <th>Expired Date</th>
+                    <th> Stock </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of ItemCategoryList" index as i (click)="SelectBatchAndSerialItem(item.ID,item.BatchSarialNumber)">
+                    <td data-label="Item Name">
+                        {{item.Name}}
+                    </td>
+                    <td data-label="Batch Number">{{item.BatchSarialNumber}}</td>
+                    <td data-label="Expired Date">{{item.ExpiredWarrantyDate |date: 'dd/MM/yyyy'}}</td>
+                    <td data-label="Stock">
+                        {{item.Stock}}
+                    </td>
+                </tr>
+                <tr [hidden]="!(ItemCategoryList.length == 0)"><td class="page-empty" colspan="10">No record found</td>
+                </tr>
+            </tbody>
+        </table>
     </div>
+    <list-pager class="page-pager" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="selectPage($event)"></list-pager>
 </ng-template>
 <!-- Add New Patient Modal  content -->
 <ng-template #content let-modal class="PatientModal">
     <div class="modal-header PatientModal">
         <h4 class="modal-title" id="modal-basic-title">
-            <img src="../assets/app/media/img/icons/addpatient.png" class="img-fluid icon">
             Add New Patient
         </h4>
         <button type="button" #closeModal class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
@@ -389,7 +295,7 @@
                                     OR
                                 </div>
 
-                                <div class="col-sm-5 p-0">
+                                <div class="col-sm-5 px-sm-0">
                                     <Datetime-Component formControlName="DOB" placeholder="DD/MM/YYYY" (DateChangeValue)="onDOBChanged($event)" [(ngModel)]="Patientmodel.DOB">
                                     </Datetime-Component>
 
@@ -503,10 +409,7 @@
 
                 <div class="col-sm-5">
                     <div class="form-group img-box">
-                        <div class="col-sm-12" *ngIf="model.Image!=''">
-                            <img [src]="PatientImage" style="width: 80px;height: 80px;border-radius: 50%;display: table;" />
-                        </div>
-                        <File-Component class="UploadActnWrap" [(ngModel)]="Patientmodel.Image" (ClearModel)="ClearImageUrl()" (FileNameEvent)="getImageUrlName($event)" (IsNewFileEvents1)="IsNewImageEvent($event)" [ImageWithAddress]="true" [ngModelOptions]="{standalone:true}"></File-Component>
+                        <File-Component title="Patient photo" [(ngModel)]="Patientmodel.Image" (ClearModel)="ClearImageUrl()" (FileNameEvent)="getImageUrlName($event)" (IsNewFileEvents1)="IsNewImageEvent($event)" [ImageWithAddress]="true" [ngModelOptions]="{standalone:true}"></File-Component>
 
                     </div>
                 </div>
@@ -633,9 +536,9 @@
     </div>
 
     <!-- Actions -->
-    <div style="position: fixed; right: 20px; bottom: 20px; z-index: 9999;">
-        <button class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint style="margin-right: 8px;">Print</button>
+    <div class="modal-footer">
         <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
+        <button type="button" class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint>Print</button>
     </div>
 </ng-template>
 

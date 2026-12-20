@@ -36,7 +36,7 @@
                             <th class="num">Refund</th>
                             <th class="num">O/s Balance</th>
                             <th>Admission No</th>
-                            <th class="action">Action</th>
+                            <th class="action">Actions</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -132,89 +132,11 @@
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body" id="printBill-section" style="font-family: Arial, sans-serif; font-size: 14px; color: #555555; background: #FFFFFF;">
-        <div style="width: 100%;">
-            <header style="padding: 10px 0; margin-bottom: 20px; border-bottom: 1px solid #AAAAAA; overflow: hidden;">
-                <div style="float: left; margin-top: 8px;" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null">
-                    <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px; height: 70px;">
-                </div>
-                <div style="float: left; margin-top: 8px;" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null">
-                    <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px; height: 70px;">
-                </div>
-
-                <div style="float: right; text-align: right;">
-                    <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                    <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                    <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
-                    <div><a href="mailto:company@example.com" style="color: #0087C3; text-decoration: none;">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-                </div>
-            </header>
-
-            <main>
-                <div style="margin-bottom: 50px; overflow: hidden;">
-                    <div style="padding-left: 6px; border-left: 6px solid #0087C3; float: left;">
-                        <div style="color: #777777;">INVOICE TO:</div>
-                        <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.PatientName}}</h2>
-                        <div style="color: #777777;">Doctor Name:</div>
-                        <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.DocName}}</h2>
-
-                        <div>{{InvoiceCompanyInfo.PatientAddress}}</div>
-                        <div><a href="mailto:john@example.com" style="color: #0087C3; text-decoration: none;">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
-                    </div>
-                    <div style="float: right; text-align: right;">
-                        <h1 style="color: #0087C3; font-size: 2.4em; line-height: 1em; font-weight: normal; margin: 0 0 10px 0;">INVOICE-{{InvoiceCompanyInfo.invoiceNo}}</h1>
-                        <div style="font-size: 1.1em; color: #777777;">Date of Invoice: {{InvoiceCompanyInfo.BillDate | date: 'MM/dd/yyyy'}}</div>
-                        <!--<div style="font-size: 1.1em; color: #777777;">Due Date: 30/06/2014</div>-->
-                    </div>
-                </div>
-
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;" cellspacing="0" cellpadding="0">
-                    <thead>
-                        <tr>
-                            <th style="padding: 20px; background: #2f3479; text-align: center; color: #FFFFFF; font-size: 1.6em;">#</th>
-                            <th style="padding: 20px; background: #EEEEEE; text-align: left; border-bottom: 1px solid #FFFFFF; white-space: nowrap;">Item</th>
-                            <th style="padding: 20px; background: #DDDDDD; text-align: right; border-bottom: 1px solid #FFFFFF;">UNIT PRICE</th>
-                            <th style="padding: 20px; background: #2f3479; text-align: right; color: #FFFFFF; border-bottom: 1px solid #FFFFFF;">TOTAL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let b of InvoiceBillModel">
-                            <td style="padding: 20px; background: #2f3479; text-align: center; color: #FFFFFF; font-size: 1.6em;">{{b.ID}}</td>
-                            <td style="padding: 20px; background: #EEEEEE; text-align: left; border-bottom: 1px solid #FFFFFF;">{{b.ServiceName}}</td>
-                            <td style="padding: 20px; background: #DDDDDD; text-align: right; border-bottom: 1px solid #FFFFFF; font-size: 1.2em;">{{b.Price}}</td>
-                            <td style="padding: 20px; background: #2f3479; text-align: right; color: #FFFFFF; border-bottom: 1px solid #FFFFFF; font-size: 1.2em;">{{b.Price}}</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA;"></td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">SUBTOTAL</td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">{{SubTotal}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA;"></td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">Discount</td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">{{TotalDiscount}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #2f3479;"></td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #2f3479; color: #2f3479; font-size: 1.4em;">GRAND TOTAL</td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #2f3479; color: #2f3479; font-size: 1.4em;">{{Total}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-
-                <div style="font-size: 2em; margin-bottom: 50px;">Thank you!</div>
-                <div style="padding-left: 6px; border-left: 6px solid #0087C3;">
-                    <div>NOTICE:</div>
-                    <div style="font-size: 1.2em;">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
-                </div>
-            </main>
-
-            <footer style="color: #777777; width: 100%; height: 30px; border-top: 1px solid #AAAAAA; padding: 8px 0; text-align: left;">
-                {{valueForUser.RepotFooter}}
-            </footer>
-        </div>
+    <div class="modal-body" id="printBill-section">
+        <invoice-sheet [info]="InvoiceCompanyInfo" [heading]="'INVOICE-' + InvoiceCompanyInfo.invoiceNo" [date]="InvoiceCompanyInfo.BillDate" [doctor]="InvoiceCompanyInfo.DocName"
+                       [lines]="InvoiceBillModel"
+                       [totals]="[{ label: 'Subtotal', value: SubTotal }, { label: 'Discount', value: TotalDiscount }, { label: 'Grand Total', value: Total }]"
+                       [footer]="valueForUser.RepotFooter"></invoice-sheet>
     </div>
 
 
@@ -315,109 +237,37 @@
 <!-- ==============Start of   Advance Paymetn Receipt -->
 <ng-template #PaymentModal let-modal>
     <div class="modal-header">
-        <!--<h4 class="modal-title"> <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Payment</h4>-->
+        <h4 class="modal-title"> <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Advance Receipt</h4>
         <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body Invoice_Template simple_format" id="printPayment-section" style="font-family: Arial, sans-serif; padding: 20px; font-size: 14px; color: #000;">
-        <header style="display: flex; justify-content: space-between; align-items: flex-start; border-bottom: 2px solid #000; padding-bottom: 10px; margin-bottom: 20px;">
-            <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
-                <img [src]="InvoiceCompanyInfo.CompanyLogo" style="max-width: 100px; border-radius: 5px;">
-            </div>
-            <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
-                <img src="../assets/app/media/img/icons/doctor-logo.png" style="max-width: 100px; border-radius: 5px;">
-            </div>
-            <div id="company" style="text-align: right;">
-                <h2 style="margin: 0; font-size: 20px;">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                <div>Phone: {{InvoiceCompanyInfo.CompanyPhone}}</div>
-                <div><a href="mailto:company@example.com" style="color: #000;">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-            </div>
-        </header>
-
-        <main>
-            <div style="text-align: center; margin-bottom: 20px;">
-                <h3 style="margin: 5px 0;">Patient Management System</h3>
-                <h5 style="margin: 5px 0;">Advance Receipt</h5>
-            </div>
-
-            <div style="width: 100%; margin-bottom: 15px;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        <td style="padding: 5px 0;">
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>Date:</strong>
-                                <span>{{InvoiceCompanyInfo.BillDate | date: 'MM/dd/yyyy'}}</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>Patient Name:</strong>
-                                <span>{{InvoiceCompanyInfo.PatientName}}</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>MR#:</strong>
-                                <span>{{InvoiceCompanyInfo.MRNo}}</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>Admission Date:</strong>
-                                <span>{{InvoiceCompanyInfo.AdmissionDate | date: 'MM/dd/yyyy'}}</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;" *ngIf="InvoiceCompanyInfo.Room != null && InvoiceCompanyInfo.Ward != null">
-                                <strong>Room / Ward #:</strong>
-                                <span>{{InvoiceCompanyInfo.Room}} / {{InvoiceCompanyInfo.Ward}}</span>
-                            </div>
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>Doctor Name:</strong>
-                                <span>{{InvoiceCompanyInfo.DoctorName}}</span>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="width: 100%; margin-bottom: 15px;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        <td style="padding: 5px 0;">
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>Receipt No:</strong>
-                                <span>{{InvoiceCompanyInfo.invoiceNo}}</span>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="width: 100%; margin-bottom: 15px;">
-                <table style="width: 100%; border-collapse: collapse;">
-                    <tr>
-                        <td style="padding: 5px 0;">
-                            <div style="display: flex; justify-content: space-between;">
-                                <strong>Amount:</strong>
-                                <span>Rs. {{InvoiceCompanyInfo.Amount}}</span>
-                            </div>
-                        </td>
-                    </tr>
-                </table>
-            </div>
-
-            <div style="width: 100%; display: flex; justify-content: flex-end; margin-top: 40px;">
-                <div style="width: 50%;">
-                    <p style="margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center;">
-                        Prepared By:
-                        <span style="border-bottom: 2px dashed #ccc; flex-grow: 1; margin-left: 10px;"></span>
-                    </p>
-                    <p style="margin: 0; display: flex; justify-content: space-between; align-items: center;">
-                        Collection By:
-                        <span style="border-bottom: 2px dashed #ccc; flex-grow: 1; margin-left: 10px;"></span>
-                    </p>
-                </div>
-            </div>
-        </main>
-
-        <footer style="border-top: 1px solid #000; margin-top: 30px; padding-top: 10px; text-align: center;">
-            {{valueForUser.RepotFooter}}
-        </footer>
+    <div class="modal-body" id="printPayment-section">
+        <invoice-sheet [info]="InvoiceCompanyInfo" heading="Advance Receipt" dateLabel="Date" [date]="InvoiceCompanyInfo.BillDate" toLabel="PATIENT NAME"
+                       [totals]="[{ label: 'Amount', value: 'Rs. ' + InvoiceCompanyInfo.Amount }]" [footer]="valueForUser.RepotFooter">
+            <table cellspacing="0" cellpadding="0" style="width: 100%; margin: 0 0 18px; border-collapse: collapse; color: #1a1a1a; font-size: 13px;">
+                <tr>
+                    <td style="width: 40%; padding: 4px 0; color: #666;">MR#</td>
+                    <td style="padding: 4px 0;">{{InvoiceCompanyInfo.MRNo}}</td>
+                </tr>
+                <tr>
+                    <td style="width: 40%; padding: 4px 0; color: #666;">Admission Date</td>
+                    <td style="padding: 4px 0;">{{InvoiceCompanyInfo.AdmissionDate | date: 'MM/dd/yyyy'}}</td>
+                </tr>
+                <tr *ngIf="InvoiceCompanyInfo.Room != null && InvoiceCompanyInfo.Ward != null">
+                    <td style="width: 40%; padding: 4px 0; color: #666;">Room / Ward #</td>
+                    <td style="padding: 4px 0;">{{InvoiceCompanyInfo.Room}} / {{InvoiceCompanyInfo.Ward}}</td>
+                </tr>
+                <tr>
+                    <td style="width: 40%; padding: 4px 0; color: #666;">Doctor Name</td>
+                    <td style="padding: 4px 0;">{{InvoiceCompanyInfo.DoctorName}}</td>
+                </tr>
+                <tr>
+                    <td style="width: 40%; padding: 4px 0; color: #666;">Receipt No</td>
+                    <td style="padding: 4px 0;">{{InvoiceCompanyInfo.invoiceNo}}</td>
+                </tr>
+            </table>
+        </invoice-sheet>
     </div>
 
     <div class="modal-footer">
@@ -428,408 +278,116 @@
 <!-- ==============================================     Start of Detail Invocie  -->
 <ng-template #DetailInvocie let-modal>
     <div class="modal-header">
-        <!--<h4 class="modal-title"> <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Payment</h4>-->
+        <h4 class="modal-title"> <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Provisional Bill</h4>
         <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body Invoice_Template simple_format" id="printPayment-section">
-        <header class="clearfix">
-            <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
-                <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px;">
-            </div>
-            <div id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
-                <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px;">
-            </div>
-
-            <div id="company">
-                <h2 class="name">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                <div>Phnoe: {{InvoiceCompanyInfo.CompanyPhone}}</div>
-                <div><a href="mailto:company@example.com">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-            </div>
-
-        </header>
-        <main>
-            <div id="details" class="clearfix">
-                <div id="client">
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Bill #
-                        </strong>{{InvoiceCompanyInfo.invoiceNo}}
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Mr #
-                        </strong>{{InvoiceCompanyInfo.MRNo}}
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Patient Name
-                        </strong>
-                        {{InvoiceCompanyInfo.PatientName}}
-                    </p>
-
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Father/ Husband
-                        </strong>
-                        {{InvoiceCompanyInfo.Father_Husband}}
-                    </p>
-
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Address
-                        </strong>
-                        {{InvoiceCompanyInfo.PatientAddress}}
-                    </p>
-
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Phone
-                        </strong>
-                        {{InvoiceCompanyInfo.PatientMobile}}
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Consultant Name
-                        </strong>
-                        {{InvoiceCompanyInfo.DoctorName}}
-                    </p>
-                </div>
-                <div id="invoice">
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Date of Admission
-                        </strong>
-                        1{{InvoiceCompanyInfo.AdmissionDate|date: 'MM/dd/yyyy'}}
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Days Stayed
-                        </strong>4
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Date of Discharge
-                        </strong>{{InvoiceCompanyInfo.DischargeDate|date: 'MM/dd/yyyy'}}
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Room/Ward/#
-                        </strong>
-                        {{InvoiceCompanyInfo.Room}}/{{InvoiceCompanyInfo.Ward}}
-                    </p>
-                    <p class="margin-b-0">
-                        <strong class="invoice_lbl">
-                            Company/Reference
-                        </strong> {{InvoiceCompanyInfo.CompanyName}}
-                    </p>
-                </div>
-            </div>
-            <table class="table table-border" cellspacing="0" cellpadding="0">
-                <caption>Provisional Bill</caption>
+    <div class="modal-body" id="printPayment-section">
+        <invoice-sheet [info]="InvoiceCompanyInfo" [heading]="'BILL-' + InvoiceCompanyInfo.invoiceNo" toLabel="PATIENT NAME"
+                       [totals]="[{ label: 'Total Bill', value: TotalBill }, { label: 'Total Advance', value: AdvanceAmount }, { label: 'Balance Due', value: TotalBill - AdvanceAmount }]"
+                       [footer]="valueForUser.RepotFooter">
+            <table cellspacing="0" cellpadding="0" style="width: 100%; margin: 0 0 18px; border-collapse: collapse; color: #1a1a1a; font-size: 13px;">
+                <tr>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Mr #</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.MRNo}}</td>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Date of Admission</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.AdmissionDate | date: 'MM/dd/yyyy'}}</td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Father / Husband</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.Father_Husband}}</td>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Days Stayed</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">4</td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Consultant Name</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.DoctorName}}</td>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Date of Discharge</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.DischargeDate | date: 'MM/dd/yyyy'}}</td>
+                </tr>
+                <tr>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Room / Ward #</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.Room}} / {{InvoiceCompanyInfo.Ward}}</td>
+                    <td style="width: 18%; padding: 4px 8px 4px 0; color: #666; vertical-align: top;">Company / Reference</td>
+                    <td style="width: 32%; padding: 4px 8px 4px 0; vertical-align: top;">{{InvoiceCompanyInfo.CompanyName}}</td>
+                </tr>
+            </table>
+            <h2 style="margin: 0 0 4px; color: #111; font-size: 14px; font-weight: 600;">Provisional Bill</h2>
+            <table cellspacing="0" cellpadding="0" style="width: 100%; margin: 0 0 18px; border-collapse: collapse; color: #1a1a1a; font-size: 13px;">
                 <thead>
                     <tr>
-                        <th colspan="3">
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <strong>Service Name</strong>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <strong>
-                                        No of Times
-                                    </strong>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <strong>
-                                        Total Amount
-                                    </strong>
-                                </div>
-                            </div>
-                        </th>
+                        <th style="padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: left;">Service Name</th>
+                        <th style="padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: right;">No of Times</th>
+                        <th style="padding: 8px 10px; border-bottom: 1px solid #222; font-weight: 600; text-align: right;">Total Amount</th>
                     </tr>
                 </thead>
                 <tbody *ngFor="let d of AdmitData">
                     <tr>
-                        <td colspan="3">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <p>
-                                        <strong>General charges</strong>
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        Annual PE
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.AnnualPE}}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        General
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.General}}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        Medical
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.Medical}}
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
+                        <td colspan="3" style="padding: 10px 10px 4px; font-weight: 600;">General charges</td>
                     </tr>
                     <tr>
-                        <td colspan="3">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <p>
-                                        <strong> ICU charges </strong>
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        ICU charges
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.ICUCharges}}
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">Annual PE</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.AnnualPE}}</td>
                     </tr>
-
                     <tr>
-                        <td colspan="3">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <p>
-                                        <strong>  Private charges  </strong>
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        Exam room
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.ExamRoom}}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        Private Ward
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.PrivateWard}}
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        RIP
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.RIP}}
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">General</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.General}}</td>
                     </tr>
-
                     <tr>
-                        <td colspan="3">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <strong>
-                                        Other All charges
-                                    </strong>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    Other All charges
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.OtherAllCharges}}
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">Medical</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.Medical}}</td>
                     </tr>
-
-                </tbody>
-                <tbody>
-                    <tr *ngFor="let d of InvoiceBillModel" style="border-bottom:0px;">
-                        <td colspan="3" style="padding: 5px 7px">
-                            <div class="row">
-                                <div class="col-sm-12">
-                                    <p>
-                                        <strong class="margin-left-20"> Dr.{{d.Name}}</strong>
-                                    </p>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-sm-6">
-                                    <p>
-                                        Visit Fee
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.TotalVisit}}
-                                    </p>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <p>
-                                        {{d.Amount}}
-                                    </p>
-                                </div>
-                            </div>
-                        </td>
+                    <tr>
+                        <td colspan="3" style="padding: 10px 10px 4px; font-weight: 600;">ICU charges</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">ICU charges</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.ICUCharges}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="padding: 10px 10px 4px; font-weight: 600;">Private charges</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">Exam room</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.ExamRoom}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">Private Ward</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.PrivateWard}}</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">RIP</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.RIP}}</td>
+                    </tr>
+                    <tr>
+                        <td colspan="3" style="padding: 10px 10px 4px; font-weight: 600;">Other All charges</td>
+                    </tr>
+                    <tr>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">Other All charges</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;"></td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.OtherAllCharges}}</td>
                     </tr>
                 </tbody>
-                <tfoot>
-                    <tr style="border-top:1px solid #000;">
-                        <td colspan="3">
-                            <div class="row">
-
-                                <div class="col-sm-6">
-
-
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <strong>
-                                        Total Bill
-                                    </strong>
-                                </div>
-                                <div class="col-sm-3 text-right">
-                                    <strong>
-                                        {{TotalBill}}
-                                    </strong>
-                                </div>
-                            </div>
-                        </td>
-
+                <tbody *ngFor="let d of InvoiceBillModel">
+                    <tr>
+                        <td colspan="3" style="padding: 10px 10px 4px; font-weight: 600;">Dr. {{d.Name}}</td>
                     </tr>
-                </tfoot>
+                    <tr>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4;">Visit Fee</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.TotalVisit}}</td>
+                        <td style="padding: 6px 10px; border-bottom: 1px solid #e4e4e4; text-align: right;">{{d.Amount}}</td>
+                    </tr>
+                </tbody>
             </table>
-            <div class="row">
-                <div class="col-sm-6">
-                    <table class="table margin-t-30">
-                        <caption> Bill Summary</caption>
-                        <tbody>
-                            <tr>
-                                <td>
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <strong>Total Bill </strong>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <strong>{{TotalBill}}</strong>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <strong>Total Advance</strong>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <strong>{{AdvanceAmount}}</strong>
-                                        </div>
-                                    </div>
-                                    <div class="row">
-                                        <div class="col-sm-6">
-                                            <strong> Balance Due</strong>
-                                        </div>
-                                        <div class="col-sm-6">
-                                            <strong>{{TotalBill-AdvanceAmount}}</strong>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-        </main>
-        <footer>
-            {{valueForUser.RepotFooter}}
-        </footer>
+        </invoice-sheet>
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-light" (click)="modal.dismiss('Cross click')">Close</button>
@@ -843,80 +401,11 @@
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="modal-body" id="printBill-section" style="font-family: Arial, sans-serif; font-size: 14px; color: #555555; background: #FFFFFF;">
-        <div style="width: 100%;">
-            <header style="padding: 10px 0; margin-bottom: 20px; border-bottom: 1px solid #AAAAAA; overflow: hidden;">
-                <div style="float: left; margin-top: 8px;" id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo != '' && InvoiceCompanyInfo.CompanyLogo != null ">
-                    <img [src]="InvoiceCompanyInfo.CompanyLogo" class="img-fluid radius" style="max-width: 100px; height: 70px;">
-                </div>
-                <div style="float: left; margin-top: 8px;" id="logo" *ngIf="InvoiceCompanyInfo.CompanyLogo =='' || InvoiceCompanyInfo.CompanyLogo == null ">
-                    <img src="../assets/app/media/img/icons/doctor-logo.png" class="img-fluid radius" style="max-width: 100px; height: 70px;">
-                </div>
-
-                <div style="float: right; text-align: right;">
-                    <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.CompanyName}}</h2>
-                    <div>{{InvoiceCompanyInfo.CompanyAddress}}</div>
-                    <div>{{InvoiceCompanyInfo.CompanyPhone}}</div>
-                    <div><a href="mailto:company@example.com" style="color: #0087C3; text-decoration: none;">{{InvoiceCompanyInfo.CompanyEmail}}</a></div>
-                </div>
-
-            </header>
-            <main>
-                <div style="margin-bottom: 50px; overflow: hidden;">
-                    <div style="padding-left: 6px; border-left: 6px solid #0087C3; float: left;">
-                        <div style="color: #777777;">Patient Name:</div>
-                        <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.PatientName}}</h2>
-                        <div style="color: #777777;">Doctor Name:</div>
-                        <h2 style="font-size: 1.4em; font-weight: normal; margin: 0;">{{InvoiceCompanyInfo.DoctorName}}</h2>
-
-                        <div>{{InvoiceCompanyInfo.PatientAddress}}</div>
-                        <div><a href="mailto:john@example.com" style="color: #0087C3; text-decoration: none;">{{InvoiceCompanyInfo.PatientEmail}}</a></div>
-                    </div>
-                    <div style="float: right; text-align: right;">
-                        <h1 style="color: #0087C3; font-size: 2.4em; line-height: 1em; font-weight: normal; margin: 0 0 10px 0;">Payment-{{InvoiceCompanyInfo.invoiceNo}}</h1>
-                        <div style="font-size: 1.1em; color: #777777;">Date of Payment: {{InvoiceCompanyInfo.BillDate |date: 'MM/dd/yyyy'}}</div>
-                    </div>
-                </div>
-                <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;" cellspacing="0" cellpadding="0">
-                    <thead>
-                        <tr>
-                            <th style="padding: 20px; background: #2f3479; text-align: center; color: #FFFFFF; font-size: 1.6em;">#</th>
-                            <th style="padding: 20px; background: #EEEEEE; text-align: left; border-bottom: 1px solid #FFFFFF; white-space: nowrap;">Item</th>
-                            <th style="padding: 20px; background: #DDDDDD; text-align: right; border-bottom: 1px solid #FFFFFF;">UNIT PRICE</th>
-                            <th style="padding: 20px; background: #2f3479; text-align: right; color: #FFFFFF; border-bottom: 1px solid #FFFFFF;">TOTAL</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let b of PaymentRptData">
-                            <td style="padding: 20px; background: #2f3479; text-align: center; color: #FFFFFF; font-size: 1.6em;">{{b.ID}}</td>
-                            <td style="padding: 20px; background: #EEEEEE; text-align: left; border-bottom: 1px solid #FFFFFF;">{{b.Remarks}}</td>
-                            <td style="padding: 20px; background: #DDDDDD; text-align: right; border-bottom: 1px solid #FFFFFF; font-size: 1.2em;"> {{b.Amount}}</td>
-                            <td style="padding: 20px; background: #2f3479; text-align: right; color: #FFFFFF; border-bottom: 1px solid #FFFFFF; font-size: 1.2em;"> {{b.Amount}}</td>
-                        </tr>
-                    </tbody>
-                    <tfoot>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA;"></td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">SUBTOTAL</td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;"> {{SubTotal}}</td>
-                        </tr>
-                        <tr>
-                            <td colspan="2" style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA;"></td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;">GRAND TOTAL</td>
-                            <td style="padding: 10px 20px; background: #FFFFFF; border-top: 1px solid #AAAAAA; font-size: 1.2em;"> {{Total}}</td>
-                        </tr>
-                    </tfoot>
-                </table>
-                <div style="font-size: 2em; margin-bottom: 50px;">Thank you!</div>
-                <div style="padding-left: 6px; border-left: 6px solid #0087C3;">
-                    <div>NOTICE:</div>
-                    <div style="font-size: 1.2em;">A finance charge of 1.5% will be made on unpaid balances after 30 days.</div>
-                </div>
-            </main>
-            <footer style="color: #777777; width: 100%; height: 30px; border-top: 1px solid #AAAAAA; padding: 8px 0; text-align: left;">
-                {{valueForUser.RepotFooter}}
-            </footer>
-        </div>
+    <div class="modal-body" id="printBill-section">
+        <invoice-sheet [info]="InvoiceCompanyInfo" [heading]="'PAYMENT-' + InvoiceCompanyInfo.invoiceNo" dateLabel="Date of Payment" [date]="InvoiceCompanyInfo.BillDate" toLabel="PATIENT NAME" [doctor]="InvoiceCompanyInfo.DoctorName"
+                       [lines]="PaymentRptData" nameField="Remarks" priceField="Amount"
+                       [totals]="[{ label: 'Subtotal', value: SubTotal }, { label: 'Grand Total', value: Total }]"
+                       [footer]="valueForUser.RepotFooter"></invoice-sheet>
     </div>
 
     <div class="modal-footer">

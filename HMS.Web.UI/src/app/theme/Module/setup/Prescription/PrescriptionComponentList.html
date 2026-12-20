@@ -24,7 +24,7 @@
                         <th>Patient Name</th>
                         <th>VC Obtained</th>
                         <th>Amount <span class="sub">charged / due</span></th>
-                        <th class="action">Action</th>
+                        <th class="action">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -80,71 +80,15 @@
 
 
 <!-- ============================   Rx Print  Modal ========= -->
-<ng-template #PrintRx let-modal class="RxPrintModal TemplateTwo">
-    <style>
-        .clr_danger {
-            color: #d9534f !important;
-        }
-
-        .border-bottom-print {
-            border-bottom: 2px solid #5e72e4 !important;
-        }
-
-        .border-top-print {
-            border-top: 2px solid #5e72e4 !important;
-        }
-
-        .border-left-print {
-            border-left: 1px solid #5e72e4 !important;
-        }
-
-        @media print {
-            @page {
-                size: A4;
-                margin: 10mm;
-            }
-
-            body {
-                -webkit-print-color-adjust: exact;
-                print-color-adjust: exact;
-            }
-
-            #print-RxPrintModal {
-                height: auto !important;
-                min-height: auto !important;
-                page-break-before: auto;
-                page-break-after: avoid;
-                break-inside: avoid;
-                font-family: Arial, sans-serif !important;
-            }
-
-                #print-RxPrintModal > div[style*="border-top:2px solid #5e72e4"] {
-                    height: auto !important;
-                }
-
-                #print-RxPrintModal table,
-                #print-RxPrintModal thead,
-                #print-RxPrintModal tbody,
-                #print-RxPrintModal tr,
-                #print-RxPrintModal td,
-                #print-RxPrintModal th,
-                #print-RxPrintModal .left-sidebar,
-                #print-RxPrintModal .right-main {
-                    page-break-inside: avoid;
-                    break-inside: avoid;
-                }
-
-            .btn.btn-primary[ngxprint],
-            .btn.btn-light,
-            [printSectionId="print-RxPrintModal"],
-            div[style*="position:fixed"][style*="bottom:20px"] {
-                display: none !important;
-            }
-        }
-    </style>
+<ng-template #PrintRx let-modal>
+    <div class="modal-header">
+        <h4 class="modal-title">Print Prescription</h4>
+        <button type="button" class="close" aria-label="Close" (click)="modal.close('Close click')"><span aria-hidden="true">&times;</span></button>
+    </div>
+    <div class="rx-scroll">
     <!-- ================= MAIN CONTAINER ================= -->
 
-    <div id="print-RxPrintModal"
+    <div id="print-RxPrintModal" class="rx-paper"
          style="width:210mm;
          min-height:297mm;
          margin:0 auto;
@@ -165,7 +109,7 @@
             align-items:center;
             border-bottom:2px solid #000;
             padding:12px 15px;
-            gap:10px;" class="border-bottom-print">
+            gap:10px;" class="rx-line">
 
             <!-- LEFT HEADER -->
 
@@ -258,7 +202,7 @@
                 border-bottom:2px solid #000;
                 padding:8px 0;
                 font-size:12px;
-            " class="border-bottom-print">
+            " class="rx-line">
 
                 <div style="min-width:190px;">
                     <strong>P/Name:</strong>
@@ -296,49 +240,49 @@
 
             <!-- ================= CONTENT AREA ================= -->
 
-            <div class="border-top-print" style="display:flex; border-top:2px solid #000; padding-top:10px; font-family: Arial, Helvetica, sans-serif;">
+            <div class="rx-line" style="display:flex; border-top:2px solid #000; padding-top:10px; font-family: Arial, Helvetica, sans-serif;">
 
 
                 <!-- ================= LEFT SIDEBAR ================= -->
 
                 <div style="width:28%; padding-right:10px; font-size:13px; color:#000;">
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="PatientRXmodel.safeClinicalNote!= null">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Clinical History:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Clinical History:</strong>
                         <div [innerHTML]="PatientRXmodel.safeClinicalNote" style="color:#000;"></div>
                     </div>
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="emr_prescription_complaint_dynamicArray.length > 0">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Complaint:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Complaint:</strong>
                         <div *ngFor="let d of emr_prescription_complaint_dynamicArray" style="color:#000;">{{d.Complaint}}</div>
                     </div>
 
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="PatientVitalList.length > 0">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Vitals:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Vitals:</strong>
                         <div *ngFor="let d of PatientVitalList" style="color:#000;">{{d.Name}} {{d.Measure}} {{d.Unit}}</div>
                     </div>
 
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="emr_prescription_observation_dynamicArray.length > 0">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Examination:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Examination:</strong>
                         <div *ngFor="let d of emr_prescription_observation_dynamicArray" style="color:#000;">{{d.Observation}}</div>
                     </div>
 
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="emr_prescription_investigation_dynamicArray.length > 0">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Investigation:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Investigation:</strong>
                         <div *ngFor="let d of emr_prescription_investigation_dynamicArray" style="color:#000;">{{d.Investigation}}</div>
                     </div>
 
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="emr_prescription_diagnos_dynamicArray.length > 0">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Diagnosis:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Diagnosis:</strong>
                         <div *ngFor="let d of emr_prescription_diagnos_dynamicArray" style="color:#000;">{{d.Diagnos}}</div>
                     </div>
                     <div style="margin-bottom:12px; min-height:80px;" *ngIf="PatientRXmodel.safePlanNote!= null">
-                        <strong style="font-size:18px; color: #000;" class="clr_danger">Plan:</strong>
+                        <strong style="font-size:18px; color: #000;" class="rx-title">Plan:</strong>
                         <div [innerHTML]="PatientRXmodel.safePlanNote" style="color:#000;"></div>
                     </div>
                 </div>
 
                 <!-- ================= RIGHT CONTENT ================= -->
 
-                <div style="width:72%; border-left:1px solid #000; padding-left:12px;" class="border-left-print">
+                <div style="width:72%; border-left:1px solid #000; padding-left:12px;" class="rx-line">
                     <img src="../assets/app/media/img/icons/Rx.png"
                          style="max-width:55px; max-height:55px; object-fit:contain; ">
 
@@ -461,11 +405,11 @@
                             </tr>
                         </tbody>
                     </table>
-                    <h3 style="margin:24px 0 6px; font-size:15px; color:#000;" class="text-primary">VC Obtained</h3>
+                    <h3 style="margin:24px 0 6px; font-size:15px; color:#000;" class="rx-title">VC Obtained</h3>
                     <div>
                         {{PatientRXmodel.IsVCObtained ? 'Yes' : 'No'}}
                     </div>
-                    <h3 style="margin:24px 0 6px; font-size:15px; color:#000;" class="text-primary">Instructions</h3>
+                    <h3 style="margin:24px 0 6px; font-size:15px; color:#000;" class="rx-title">Instructions</h3>
                     <div style="font-size:12px; margin:0; line-height:normal;">
                         <p *ngIf="DoctorInfo.TemplateId==2" style="direction: rtl; text-align: right;">
                             {{ PatientRXmodel.Notes }}
@@ -517,7 +461,7 @@
                 text-align:center;
                 font-size:13px;
                 color:#000;
-            " class="border-top-print">
+            " class="rx-line">
                 {{DoctorInfo.Footer}}
             </div>
 
@@ -525,12 +469,10 @@
 
     </div>
 
-    <!-- ================= BUTTONS ================= -->
-
-    <div style="position:fixed; right:20px; bottom:20px; font-family: Arial, sans-serif;">
-        <button class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint>Print</button>
-        <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
     </div>
-
+    <div class="modal-footer">
+        <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
+        <button type="button" class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint>Print</button>
+    </div>
 </ng-template>
 

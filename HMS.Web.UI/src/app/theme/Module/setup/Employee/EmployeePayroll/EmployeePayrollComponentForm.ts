@@ -5,7 +5,6 @@ import { ValidationVariables } from '../../../../../AngularConfig/global';
 import { PayrollService } from './EmployeePayrollService';
 import { RunPayrollModel, SalaryModel } from './EmployeePayrollModel';
 import { IMultiSelectOption, IMultiSelectSettings, IMultiSelectTexts } from 'angular-2-dropdown-multiselect';
-import '../../../../../AngularElement/multiselect-dropdown.css';
 import { CommonToastrService } from '../../../../../CommonService/CommonToastrService';
 import { CommonService } from '../../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../../CommonService/encryption.service';

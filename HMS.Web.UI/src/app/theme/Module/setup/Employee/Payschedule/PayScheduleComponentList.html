@@ -1,10 +1,11 @@
-﻿<div class="margin-t-68">
-    <div class="clearfix backBtnMain">
-        <div class="backBtn">
-            <a routerLink="/home/setup"><i class="fa fa-2x fa-arrow-circle-left" style="color: #4e607a;"></i></a>
-        </div>
+﻿<div class="hms-page">
+    <page-header heading="Pay Schedule" subtitle="When salaries are paid">
+        <a class="adm-button back" routerLink="/home/setup"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+    </page-header>
+
+    <div class="page-panel">
+        <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="PayScheduleList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (ExportEvent)="ExportData($event)"></app-pagination>
     </div>
-    <app-pagination [PModel]="PModel" [PConfig]="PConfig" [PData]="PayScheduleList" (pageChange)="GetList()" (AddOrEditEvent)="AddRecord($event)" (ViewEvent)="View($event)" (GoBackEvent)="GoBack($event)" (ExportEvent)="ExportData($event)"></app-pagination>
 </div>
 
 <app-payschedule [hidden]="IsList" [id]="Id" (pageClose)="Close($event)"></app-payschedule>

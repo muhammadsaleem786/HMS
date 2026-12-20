@@ -99,6 +99,7 @@ p, h3, ul {
 // Tables
 
 .table-box {
+    position: relative; // keeps the hidden column names inside the scroll area
     overflow-x: auto;
 
     &.framed {

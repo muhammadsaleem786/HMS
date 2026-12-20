@@ -493,6 +493,22 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             }
             return objResponse;
         }
+        // Figures shown at the top of the Expense page. Status 61 is paid, as in the list's "Due" filter.
+        private object ExpenseFigures(decimal CompanyID)
+        {
+            DateTime today = Request.DateTimes().Date;
+            DateTime month = today.AddDays(1 - today.Day), nextMonth = month.AddMonths(1);
+            var expenses = _service.Queryable().Where(e => e.CompanyId == CompanyID);
+            decimal total = expenses.Sum(e => (decimal?)e.Amount) ?? 0;
+            decimal paid = expenses.Where(e => e.PaymentStatusId == 61).Sum(e => (decimal?)e.Amount) ?? 0;
+            return new
+            {
+                Total = total,
+                Paid = paid,
+                Due = total - paid,
+                ThisMonth = expenses.Where(e => e.Date >= month && e.Date < nextMonth).Sum(e => (decimal?)e.Amount) ?? 0
+            };
+        }
         [HttpGet]
         [ActionName("PaginationWithParm")]
         public PaginationResult PaginationWithParm(int CurrentPageNo, int RecordPerPage, string VisibleColumnInfo, string SortName, string SortOrder, string SearchText, string FilterID, bool IgnorePaging = false)
@@ -502,6 +518,7 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 objResult = _service.PaginationWithParm(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, FilterID, IgnorePaging);
+                objResult.OtherData2Model = ExpenseFigures(CompanyID);
                 var categoryList = _sys_drop_down_valueService.Queryable().Where(e => (e.CompanyID == null || e.CompanyID == CompanyID) && e.DropDownID == 18).Select(z => new
                 {
                     z.ID,

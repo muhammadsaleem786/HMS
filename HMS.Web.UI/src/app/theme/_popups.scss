@@ -1,21 +1,8 @@
 // The look of the new dialogs for the popups that still have Bootstrap markup (.modal-header, .modal-body, .modal-footer).
 // Dialogs written for the new design have .hms-dialog, see _forms.scss. Nothing here applies to them or to print layouts.
-@import './tokens';
+@import './fields';
 
 $popup-sm: '(min-width: 640px)';
-
-@mixin popup-control {
-    min-height: 44px;
-    padding: 4px 12px;
-    border: 1px solid $border;
-    border-radius: 16px;
-    background-color: $card;
-    box-shadow: $shadow-sm;
-    color: $foreground;
-    font-family: $font-sans;
-    font-size: 14px;
-    line-height: 20px;
-}
 
 // Bootstrap's own rules and the older ones in styles.scss are at most this specific
 .modal:not(.hms-dialog) .modal-dialog {
@@ -121,203 +108,7 @@ $popup-sm: '(min-width: 640px)';
         &:last-child, &.p-0:last-child .bg-light:last-child { border-radius: 0 0 24px 24px; }
         &.bg-secondary { background: $card !important; }
 
-        label {
-            margin-bottom: 6px;
-            padding-top: 0;
-            color: $foreground;
-            font-family: $font-sans;
-            font-size: 12px;
-            font-weight: 500;
-            line-height: 16px;
-        }
-
-        .form-group { margin-bottom: 16px; }
-
-        // "Label | field" rows become a label above its field
-        .row > .col-4.text-right, .row > .col-sm-4.text-right {
-            flex: 0 0 100%;
-            max-width: 100%;
-            text-align: left !important;
-
-            + .col-8, + .col-sm-8 {
-                flex: 0 0 100%;
-                max-width: 100%;
-            }
-
-            label { margin-top: 0 !important; }
-            &:empty { display: none; }
-        }
-
-        .form-control:not([type=checkbox]):not([type=radio]) {
-            @include popup-control;
-            height: 44px;
-
-            &::placeholder { color: $muted-foreground; }
-
-            &:focus {
-                border-color: $border;
-                outline: none;
-                box-shadow: 0 0 0 1px $primary, $shadow-sm;
-            }
-
-            &[readonly], &:disabled { background-color: rgba($muted, .6); }
-        }
-
-        textarea.form-control:not([type=checkbox]) {
-            height: auto;
-            min-height: 80px;
-            padding: 8px 12px;
-        }
-
-        // A field with a title or unit attached to it
-        .input-group {
-            flex-wrap: nowrap;
-
-            > .form-control:not(:last-child) {
-                border-top-right-radius: 0;
-                border-bottom-right-radius: 0;
-            }
-
-            > .form-control:not(:first-child) {
-                border-top-left-radius: 0;
-                border-bottom-left-radius: 0;
-            }
-        }
-
-        .input-group-text {
-            padding: 0 12px;
-            border: 1px solid $border;
-            background: $card;
-            color: $muted-foreground;
-        }
-
-        .input-group-text .icon-search { // the icon font has no such icon
-            width: 16px;
-            height: 16px;
-            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") center / 16px no-repeat;
-        }
-
-        .input-group-prepend .input-group-text { border-radius: 16px 0 0 16px; }
-        .input-group-append .input-group-text { border-radius: 0 16px 16px 0; }
-
-        .mydp {
-            border: 1px solid $border;
-            border-radius: 16px;
-            box-shadow: $shadow-sm;
-
-            .selectiongroup { border-radius: 16px; }
-
-            .selection {
-                height: 42px !important;
-                padding-left: 12px;
-                border: 0;
-                border-radius: 16px;
-                color: $foreground;
-                font-family: $font-sans;
-                font-size: 14px !important;
-            }
-
-            .btnpicker, .btnclear { height: 42px !important; }
-            .selbtngroup { height: 42px; }
-
-            .btnpicker {
-                border-radius: 0 16px 16px 0;
-                background: transparent;
-            }
-        }
-
-        ss-multiselect-dropdown {
-            display: block;
-            margin-bottom: 12px;
-        }
-
-        ss-multiselect-dropdown .dropdown-toggle {
-            @include popup-control;
-            width: 100%;
-            text-align: left;
-        }
-
-        .text-danger, small.text-danger {
-            color: $danger-foreground !important;
-        }
-
-        small.text-danger {
-            font-size: 11px;
-            line-height: 16px;
-        }
-
-        input[type=checkbox], input[type=radio] {
-            margin-right: 6px;
-            accent-color: $primary;
-        }
-
-        table:not(.table-condensed) {
-            thead th {
-                border-top: 0;
-                border-bottom: 1px solid rgba($border, .6);
-                background: rgba($muted, .4);
-                color: $muted-foreground;
-                font-family: $font-sans;
-                font-size: 11px;
-                font-weight: 600;
-                letter-spacing: .025em;
-                text-transform: uppercase;
-            }
-
-            tbody td {
-                border-color: rgba($border, .5);
-                font-family: $font-sans;
-                font-size: 14px;
-            }
-        }
-
-        .nav-tabs {
-            margin-bottom: 16px;
-            border-bottom: 1px solid $border;
-
-            .nav-link {
-                padding: 10px 4px;
-                margin-right: 20px;
-                border: 0;
-                border-bottom: 2px solid transparent;
-                background: transparent;
-                color: $muted-foreground;
-                font-family: $font-sans;
-                font-size: 14px;
-                font-weight: 500;
-
-                &.active {
-                    border-color: $primary;
-                    color: $primary;
-                }
-            }
-        }
-
-        .upload-wrapper {
-            padding: 0;
-            border: 0;
-            background: transparent;
-
-            .upload-box {
-                width: 100%;
-                border: 1px dashed rgba($primary, .3);
-                border-radius: 24px;
-                background: linear-gradient(115deg, $card, $accent);
-            }
-
-            .upload-icon i { color: $primary; }
-
-            .upload-title {
-                color: $foreground;
-                font-size: 14px;
-                font-weight: 600;
-            }
-
-            .upload-file-name {
-                color: $muted-foreground;
-                font-size: 12px;
-            }
-        }
+        @include bootstrap-fields;
     }
 
     // Buttons
@@ -347,41 +138,7 @@ $popup-sm: '(min-width: 640px)';
     }
 
     .modal-footer, .modal-body {
-        .btn:not(.btn-link):not(.dropdown-toggle) {
-            min-height: 36px;
-            border-radius: 16px !important;
-            font-family: $font-sans;
-            font-size: 14px;
-            font-weight: 500;
-            line-height: 20px;
-            text-transform: none;
-        }
-
-        .btn-primary, .btn-danger, .btn-red, .btn-success, .btn-info {
-            &:not(.btn-link):not(.dropdown-toggle) {
-                border: 0;
-                background: $primary;
-                box-shadow: $shadow-sm;
-                color: $primary-foreground;
-
-                &:hover { background: rgba($primary, .9); }
-                &:focus { box-shadow: 0 0 0 1px $primary; }
-            }
-        }
-
-        .btn-light, .btn-secondary, .btn-default {
-            &:not(.btn-link):not(.dropdown-toggle) {
-                border: 1px solid $border;
-                background: $card;
-                box-shadow: $shadow-sm;
-                color: $foreground;
-
-                &:hover {
-                    background: $accent;
-                    color: $accent-foreground;
-                }
-            }
-        }
+        @include bootstrap-buttons;
     }
 
     .modal-footer .btn:not(.btn-link):not(.dropdown-toggle) {
@@ -449,4 +206,35 @@ $popup-sm: '(min-width: 640px)';
         background: $card;
         color: $foreground;
     }
+}
+
+// Answer of the clinical assistant
+.ai-text {
+    margin: 0;
+    padding: 16px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: rgba($muted, .4);
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 14px;
+    line-height: 24px;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+// Prescription to print. The print window gets only the HTML, so these colours show on the screen and the paper stays black.
+.rx-scroll {
+    max-height: calc(100vh - 210px);
+    overflow: auto;
+    background: $muted;
+}
+
+.rx-paper {
+    .rx-title { color: $primary !important; }
+    .rx-line { border-color: $primary !important; }
+
+    thead tr { background: rgba($primary, .08) !important; }
+
+    th { color: $primary; }
 }

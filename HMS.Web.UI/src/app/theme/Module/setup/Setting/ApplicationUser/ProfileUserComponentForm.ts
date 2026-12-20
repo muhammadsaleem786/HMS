@@ -29,6 +29,7 @@ export class ProfileUserComponentForm implements OnInit {
     public DisplayMember: string;
     public Form1: FormGroup; // our model driven form
     public submitted: boolean; // keep track on whether form is submitted
+    public tab: 'info' | 'subscription' = 'info';
     @Output() pageClose: EventEmitter<number> = new EventEmitter<number>();
     @Input() ScreenName: string;
     @Input() id: number;

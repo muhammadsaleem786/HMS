@@ -84,9 +84,7 @@ namespace HMS.Repository.Repositories.Admin
     {
         s.ID,
         ShiftStart = s.ShiftStartTime.AddHours(5),
-        ShiftEnd = s.ShiftEndTime.HasValue
-            ? s.ShiftEndTime.Value.AddHours(5).ToString()
-            : null,
+        ShiftEnd = s.ShiftEndTime.HasValue ? s.ShiftEndTime.Value.AddHours(5) : (DateTime?)null,
         s.StartingCash,
         s.TransactionsCount,
         s.TotalCollection,
@@ -221,9 +219,7 @@ namespace HMS.Repository.Repositories.Admin
       {
           s.ID,
           ShiftStart = s.ShiftStartTime.AddHours(5),
-          ShiftEnd = s.ShiftEndTime.HasValue
-              ? s.ShiftEndTime.Value.AddHours(5).ToString()
-              : null,
+          ShiftEnd = s.ShiftEndTime.HasValue ? s.ShiftEndTime.Value.AddHours(5) : (DateTime?)null,
           s.StartingCash,
           s.TransactionsCount,
           s.TotalCollection,

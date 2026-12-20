@@ -222,13 +222,14 @@ $form-lg: '(min-width: 1024px)';
     }
 
     .photo-title {
+        margin: 0;
         font-size: 14px;
         font-weight: 600;
         line-height: 20px;
     }
 
     .photo-note {
-        margin-top: 4px;
+        margin: 4px 0 0;
         color: $muted-foreground;
         font-size: 12px;
         line-height: 16px;
@@ -243,15 +244,28 @@ $form-lg: '(min-width: 1024px)';
     }
 
     .browse {
+        @include primary-button;
         height: 40px;
         margin: 0;
     }
 
     .outline-button {
+        @include outline-button;
+        width: auto;
         height: 40px;
+        padding: 0 16px;
+        border-radius: 16px;
+        font-family: $font-sans;
+        font-weight: 500;
         background: $card;
         font-size: 14px;
     }
+}
+
+// The same box for the other files: logos, items, attachments
+file-component, .img-box {
+    display: block;
+    height: 100%;
 }
 
 // Dialogs

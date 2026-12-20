@@ -1,4 +1,4 @@
-import { Component, Input, OnDestroy, OnInit, TemplateRef } from '@angular/core';
+import { Component, EventEmitter, Input, OnDestroy, OnInit, Output, TemplateRef } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModal, NgbModalRef } from '@ng-bootstrap/ng-bootstrap';
 import { PaginationModel } from '../../../../CommonComponent/PaginationComponentConfig';
@@ -25,6 +25,8 @@ const SCHEDULED = 25;
 })
 export class AppointSummeryComponentList implements OnInit, OnDestroy {
     @Input() patient: any;
+    /** An appointment was added or deleted. */
+    @Output() changed = new EventEmitter<void>();
     public PModel = new PaginationModel();
     public FutureAppList: any[] = [];
     public PreviousAppList: any[] = [];
@@ -128,6 +130,7 @@ export class AppointSummeryComponentList implements OnInit, OnDestroy {
         this.loader.ShowLoader();
         this._AppointmentService.DeleteAppoint(id).then(m => {
             if (m.ErrorMessage) this.toastr.Error('Error', m.ErrorMessage);
+            else this.changed.emit();
             this.LoadList();
         });
     }
@@ -211,6 +214,7 @@ export class AppointSummeryComponentList implements OnInit, OnDestroy {
             if (print) PrintCoupon();
             this.dialog.close();
             this.LoadList();
+            this.changed.emit();
         });
     }
 

@@ -451,6 +451,20 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             }
             return objResponse;
         }
+        // Figures shown at the top of the Income page.
+        private object IncomeFigures(decimal CompanyID)
+        {
+            DateTime today = Request.DateTimes().Date, tomorrow = today.AddDays(1);
+            DateTime month = today.AddDays(1 - today.Day), nextMonth = month.AddMonths(1);
+            var incomes = _service.Queryable().Where(i => i.CompanyId == CompanyID);
+            return new
+            {
+                TotalReceived = incomes.Sum(i => i.ReceivedAmount) ?? 0,
+                Due = incomes.Sum(i => (decimal?)i.DueAmount) ?? 0,
+                ThisMonth = incomes.Where(i => i.Date >= month && i.Date < nextMonth).Sum(i => i.ReceivedAmount) ?? 0,
+                Today = incomes.Where(i => i.Date >= today && i.Date < tomorrow).Sum(i => i.ReceivedAmount) ?? 0
+            };
+        }
         [HttpGet]
         [ActionName("PaginationWithParm")]
         public PaginationResult PaginationWithParm(int CurrentPageNo, int RecordPerPage, string VisibleColumnInfo, string SortName, string SortOrder, string SearchText, string FilterID, bool IgnorePaging = false)
@@ -460,6 +474,7 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             {
                 decimal CompanyID = Request.CompanyID();
                 objResult = _service.PaginationWithParm(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, FilterID, IgnorePaging);
+                objResult.OtherData2Model = IncomeFigures(CompanyID);
                 var categoryList = _sys_drop_down_valueService.Queryable().Where(e => (e.CompanyID == null || e.CompanyID == CompanyID) && e.DropDownID == 20).Select(z => new
                 {
                     z.ID,

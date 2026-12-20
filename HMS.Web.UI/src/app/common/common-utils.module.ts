@@ -12,6 +12,10 @@ import { DialogboxComponent } from '../CommonComponent/DialogboxComponent/Dialog
 import { ViewerComponent } from '../CommonComponent/ReportViewer/ViewerComponent';
 import { FileUploadComponent } from '../CommonComponent/FileUploadComponent/FileUploadComponent';
 import { PaginationComponent } from '../CommonComponent/PaginationComponent';
+import { PageHeaderComponent } from '../theme/components/page-header.component';
+import { ListPagerComponent } from '../theme/components/list-pager.component';
+import { InvoiceSheetComponent } from '../theme/components/invoice-sheet.component';
+import { SummaryCardsComponent } from '../theme/components/summary-cards.component';
 import { PhoneMaskDirective } from '../CommonComponent/PhoneMaskDirective';
 import { MatStepperModule } from '@angular/material';
 import { MatInputModule, MatAutocompleteModule } from '@angular/material';
@@ -54,6 +58,10 @@ import { FilterPipe } from '../angularfilter/filter.pipe'
         FileUploadComponent,
         ViewerComponent,
         PaginationComponent,
+        PageHeaderComponent,
+        ListPagerComponent,
+        InvoiceSheetComponent,
+        SummaryCardsComponent,
         PhoneMaskDirective,
         DatetimePickerComponent,
         DialogboxComponent,
@@ -82,6 +90,10 @@ import { FilterPipe } from '../angularfilter/filter.pipe'
         FileUploadComponent,
         ViewerComponent,
         PaginationComponent,
+        PageHeaderComponent,
+        ListPagerComponent,
+        InvoiceSheetComponent,
+        SummaryCardsComponent,
         PhoneMaskDirective,
         DatetimePickerComponent,
         DialogboxComponent,

@@ -1,113 +1,85 @@
-﻿<div class="tab-pane" id="Vitals">
-    <div class="row">
-        <div class="col">
-            <div class="tab-pane active" id="Vitals">
-                <div class="text-right mb-2" *ngIf="VitalRights.CreateRights">
-                    <button class="btn btn-danger btn-sm" (click)="OpenVitalModal(VitalModal)"><i class="icon icon-pulse"></i> Add Vitals </button>
-                </div>
-                <div class="TableView">
-                    <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                        <div class="uk-overflow-container col-sm-12 p-0">
-                            <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                                <thead class="grid-header">
-                                    <tr>
-                                        <th>
-                                            Taken By
-                                        </th>
-                                        <th>
-                                            Date
-                                        </th>
-                                        <th>
-                                            Temperature
-                                        </th>
-                                        <th>
-                                            Weight
-                                        </th>
-                                        <th>
-                                            Height
-                                        </th>
-                                        <th>
-                                            BP
-                                        </th>
-                                        <th>
-                                            SPO2
-                                        </th>
-                                        <th>
-                                            Heart Rate
-                                        </th>
-                                        <th>
-                                            Respiratory Rate
-                                        </th>
-                                        <th>
-                                            Delete
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let item of VitalList">
-                                        <td>{{item.TakenBy}}</td>
-                                        <td>
-                                            {{item.DateRecorded |date: 'MM/dd/yyyy'}}
-                                        </td>
-                                        <td>
-                                            {{item.Temperature}}
-                                        </td>
-                                        <td>
-                                            {{item.Weight}}
-                                        </td>
-                                        <td>
-                                            {{item.Height }}
-                                        </td>
-                                        <td>
-                                            {{item.BP}}
-                                        </td>
-                                        <td>
-                                            {{item.SPO2}}
-                                        </td>
-                                        <td>
-                                            {{item.HeartRate}}
-                                        </td>
-                                        <td>
-                                            {{item.RespiratoryRate}}
-                                        </td>
-                                        <td>
-                                            <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="VitalRights.DeleteRights">
-                                                <i class="icon icon-trash2 text-danger"></i>
-                                            </button>
+﻿<div class="tab-pane active" id="Vitals">
+    <div class="list-head">
+        <span></span>
+        <button type="button" class="adm-button primary small" *ngIf="VitalRights.CreateRights" (click)="OpenVitalModal(VitalModal)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Vitals</button>
+    </div>
+    <div class="page-scroll lines">
+        <table class="page-table cards">
+            <thead>
+                <tr>
+                    <th>
+                        Taken By
+                    </th>
+                    <th>
+                        Date
+                    </th>
+                    <th>
+                        Temperature
+                    </th>
+                    <th>
+                        Weight
+                    </th>
+                    <th>
+                        Height
+                    </th>
+                    <th>
+                        BP
+                    </th>
+                    <th>
+                        SPO2
+                    </th>
+                    <th>
+                        Heart Rate
+                    </th>
+                    <th>
+                        Respiratory Rate
+                    </th>
+                    <th>
+                        Delete
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of VitalList">
+                    <td data-label="Taken By">{{item.TakenBy}}</td>
+                    <td data-label="Date">
+                        {{item.DateRecorded |date: 'MM/dd/yyyy'}}
+                    </td>
+                    <td data-label="Temperature">
+                        {{item.Temperature}}
+                    </td>
+                    <td data-label="Weight">
+                        {{item.Weight}}
+                    </td>
+                    <td data-label="Height">
+                        {{item.Height }}
+                    </td>
+                    <td data-label="BP">
+                        {{item.BP}}
+                    </td>
+                    <td data-label="SPO2">
+                        {{item.SPO2}}
+                    </td>
+                    <td data-label="Heart Rate">
+                        {{item.HeartRate}}
+                    </td>
+                    <td data-label="Respiratory Rate">
+                        {{item.RespiratoryRate}}
+                    </td>
+                    <td data-label="Delete">
+                        <button type="button" class="adm-button square small danger" title="Delete" *ngIf="VitalRights.DeleteRights" (click)="Delete(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
 
-                                        </td>
-                                    </tr>
-                                    <tr [hidden]="!(VitalList.length == 0)" style="background:#fff;">
-                                        <td [attr.colspan]="10" align="center">
-                                            <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                            <strong class="nodateFound">No record found</strong>
-                                        </td>
-                                    </tr>
-                                </tbody>
+                    </td>
+                </tr>
+                <tr [hidden]="!(VitalList.length == 0)">
+                    <td colspan="10" class="page-empty">No record found</td>
+                </tr>
+            </tbody>
 
-
-                            </table>
-                        </div>
-                        <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                        <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                            <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                                <a (click)="selectPage(page)">
-                                    {{page}}
-                                </a>
-                            </li>
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                        </ul>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
+        </table>
+        <list-pager class="page-pager" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="selectPage($event)"></list-pager>
     </div>
 </div>
-
 <ng-template #VitalModal let-modal>
     <div class="modal-header">
         <h4 class="modal-title">

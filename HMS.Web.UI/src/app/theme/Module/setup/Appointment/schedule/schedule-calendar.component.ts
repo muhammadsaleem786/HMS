@@ -15,9 +15,17 @@ const EVENT_MARGIN = 8;
 const SNAP_MINUTES = 15;
 const FIRST_VISIBLE_HOUR = 8;
 
+const DAY_MINUTES = 24 * 60;
+const WORKING_DAYS = ['WDSunday', 'WDMonday', 'WDTuesday', 'WDWednesday', 'WDThursday', 'WDFriday', 'WDSaturday'];
+
 const toPixels = (minutes: number) => minutes / 30 * SLOT_HEIGHT;
 const pad = (value: number) => (value < 10 ? '0' : '') + value;
 const toTime = (minutes: number) => pad(Math.floor(minutes / 60)) + ':' + pad(minutes % 60) + ':00';
+/** Minutes since midnight of HH:mm:ss; NaN when there is no time. */
+const toMinutes = (time: string) => {
+    const parts = (time || '').split(':');
+    return time ? Number(parts[0]) * 60 + Number(parts[1]) : NaN;
+};
 
 /** One day, with a column for every doctor. */
 @Component({
@@ -69,11 +77,17 @@ export class ScheduleCalendarComponent implements OnChanges, OnInit, AfterViewIn
         this.minWidth = Math.max(560, 70 + doctors.length * 190);
         this.columns = doctors.map((doctor, index) => ({
             doctor: doctor,
+            closed: this.closedTimes(doctor),
             tone: index % 2 ? 'teal' : 'primary',
             initials: this.commonService.GetInitials(doctor.Name),
             events: this.layOut((this.appointments || []).filter(a => a.DoctorId == doctor.ID))
         }));
         this.setNow();
+    }
+
+    /** The doctor is away for the whole slot. */
+    IsClosed(column: any, minutes: number): boolean {
+        return column.closed.some(c => c.from <= minutes && c.to >= minutes + 30);
     }
 
     OnSlotClick(event: MouseEvent, minutes: number, doctor: any): void {
@@ -115,6 +129,16 @@ export class ScheduleCalendarComponent implements OnChanges, OnInit, AfterViewIn
         const now = new Date();
         const isToday = this.date && new Date(this.date).toDateString() === now.toDateString();
         this.nowTop = isToday ? toPixels(now.getHours() * 60 + now.getMinutes()) : null;
+    }
+
+    /** The parts of the day outside the doctor's working hours; all of it on a day off or without hours. */
+    private closedTimes(doctor: any): any[] {
+        const start = toMinutes(doctor.StartTime);
+        const end = toMinutes(doctor.EndTime);
+        const isWorking = this.date && doctor[WORKING_DAYS[new Date(this.date).getDay()]] && start < end;
+        const times = isWorking ? [{ from: 0, to: start }, { from: end, to: DAY_MINUTES }] : [{ from: 0, to: DAY_MINUTES }];
+        return times.filter(t => t.to > t.from)
+            .map(t => ({ from: t.from, to: t.to, top: toPixels(t.from), height: toPixels(t.to - t.from) }));
     }
 
     /** Appointments that would cover each other are placed side by side. */

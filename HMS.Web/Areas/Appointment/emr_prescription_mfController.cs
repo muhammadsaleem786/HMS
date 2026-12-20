@@ -1098,14 +1098,15 @@ Model?.emr_prescription_treatment
             var favoriteLookup = favorites.GroupBy(a => a.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var complaints = await _emr_complaintService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Complaint
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = complaints
         .Select(i => new
@@ -1117,7 +1118,7 @@ Model?.emr_prescription_treatment
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
             return result;
@@ -1151,14 +1152,15 @@ Model?.emr_prescription_treatment
             var favoriteLookup = favorites.GroupBy(a => a.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var observations = await _emr_observationService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Observation
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = observations
         .Select(i => new
@@ -1170,7 +1172,7 @@ Model?.emr_prescription_treatment
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
 
@@ -1204,14 +1206,15 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
             var favoriteLookup = favorites.GroupBy(a => a.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var investigations = await _emr_investigationService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Investigation
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = investigations
         .Select(i => new
@@ -1223,7 +1226,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
 
@@ -1256,14 +1259,15 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
             var favoriteLookup = favorites.GroupBy(a => a.ReferenceId)
         .ToDictionary(f => f.Key, f => f.First().ID);
             var diagnosis = await _emr_diagnosService.Queryable()
-        .Where(i => i.CompanyID == companyId && priorityIds.Contains(i.ID))
+        .Where(i => i.CompanyID == companyId)
         .Select(i => new
         {
             i.ID,
             i.Diagnos
         })
-        .OrderBy(i => i.ID)
-        .Take(10)
+        .OrderByDescending(i => priorityIds.Contains(i.ID)) // used and starred ones are always among the 10
+        .ThenBy(i => i.ID)
+        .Take(Math.Max(10, priorityIds.Count))
         .ToListAsync();
             var result = diagnosis
         .Select(i => new
@@ -1275,7 +1279,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                 ? (decimal?)favId
                 : null
         })
-        .OrderByDescending(x => x.Isfavorite)
+        .OrderBy(x => x.id)
         .Cast<object>()
         .ToList();
             return result;
@@ -1867,117 +1871,10 @@ result?.emr_prescription_treatment
                     })
                     .ToList();
                 var doctorId = Convert.ToInt64(doctorData.Tables[0].Rows[0]["ID"]);
-                var prescriptionComplaints = new List<emr_prescription_complaint>();
-
-                var complaints = await _emr_complaintService.Queryable().Where(a => a.CompanyID == companyId).Take(10).ToListAsync();
-                var favorites = await _emr_notes_favoriteService.Queryable()
-      .Where(ft => ft.ReferenceType == "C"
-                && ft.DoctorId == doctorId
-                && ft.CompanyId == companyId)
-      .ToListAsync();
-                var complaintList = complaints
-    .Select(cmp =>
-    {
-        var pc = prescriptionComplaints.FirstOrDefault(x => x.ComplaintId == cmp.ID);
-        var fav = favorites.FirstOrDefault(x => x.ReferenceId == cmp.ID);
-
-        return new
-        {
-            id = cmp.ID,
-            Complaint = pc?.Complaint ?? cmp.Complaint,
-            favoriteId = fav?.ID,
-            Isfavorite = fav != null ? 1 : 0
-        };
-    })
-    .Distinct()
-    .Take(10)
-    .ToList();
-
-                var prescriptionObservations = new List<emr_prescription_observation>();
-                var observations = await _emr_observationService.Queryable().Where(a => a.CompanyID == companyId)
-     .Take(10)
-     .ToListAsync();
-                var favoritesObser = await _emr_notes_favoriteService.Queryable()
-.Where(ft => ft.ReferenceType == "O"
-&& ft.DoctorId == doctorId
-&& ft.CompanyId == companyId)
-.ToListAsync();
-
-
-                var observationList = observations
-    .Select(ob =>
-    {
-        var po = prescriptionObservations.FirstOrDefault(x => x.ObservationId == ob.ID);
-        var fav = favoritesObser.FirstOrDefault(x => x.ReferenceId == ob.ID);
-
-        return new
-        {
-            id = ob.ID,
-            Observation = po?.Observation ?? ob.Observation,
-            favoriteId = fav?.ID,
-            Isfavorite = fav != null ? 1 : 0
-        };
-    })
-    .Distinct()
-    .Take(10)
-    .ToList();
-                var prescriptionInvestigations = new List<emr_prescription_investigation>();
-                // 1. Base investigations
-                var investigations = await _emr_investigationService.Queryable().Where(a => a.CompanyID == companyId)
-                    .Take(10)
-                    .ToListAsync();
-                // 3. Favorites
-                var investigationFavorites = await _emr_notes_favoriteService.Queryable()
-                    .Where(ft => ft.ReferenceType == "I"
-                              && ft.DoctorId == doctorId
-                              && ft.CompanyId == companyId)
-                    .ToListAsync();
-                // 4. Merge
-                var investigationList = investigations
-                    .Select(inv =>
-                    {
-                        var pi = prescriptionInvestigations.FirstOrDefault(x => x.InvestigationId == inv.ID);
-                        var fav = investigationFavorites.FirstOrDefault(x => x.ReferenceId == inv.ID);
-                        return new
-                        {
-                            id = inv.ID,
-                            Investigation = pi?.Investigation ?? inv.Investigation,
-                            favoriteId = fav?.ID,
-                            Isfavorite = fav != null ? 1 : 0
-                        };
-                    })
-                    .Distinct()
-                    .Take(10)
-                    .ToList();
-                // 1. Base diagnoses
-                var diagnoses = await _emr_diagnosService.Queryable().Where(a => a.CompanyID == companyId)
-                    .Take(10)
-                    .ToListAsync();
-                // 2. Prescription diagnoses
-                var prescriptionDiagnoses = new List<emr_prescription_diagnos>();
-                // 3. Favorites
-                var diagnosisFavorites = await _emr_notes_favoriteService.Queryable()
-                    .Where(ft => ft.ReferenceType == "D"
-                              && ft.DoctorId == doctorId
-                              && ft.CompanyId == companyId)
-                    .ToListAsync();
-                // 4. Merge
-                var diagnosisList = diagnoses
-                    .Select(dia =>
-                    {
-                        var pd = prescriptionDiagnoses.FirstOrDefault(x => x.DiagnosId == dia.ID);
-                        var fav = diagnosisFavorites.FirstOrDefault(x => x.ReferenceId == dia.ID);
-                        return new
-                        {
-                            id = dia.ID,
-                            Diagnos = pd?.Diagnos ?? dia.Diagnos,
-                            favoriteId = fav?.ID,
-                            Isfavorite = fav != null ? 1 : 0
-                        };
-                    })
-                    .Distinct()
-                    .Take(10)
-                    .ToList();
+                var complaintList = await GetTopComplaintsAsync(companyId, doctorId, 0, null);
+                var observationList = await GetTopObservationsAsync(companyId, doctorId, 0, null);
+                var investigationList = await GetTopInvestigationsAsync(companyId, doctorId, 0, null);
+                var diagnosisList = await GetTopDiagnosisAsync(companyId, doctorId, 0, null);
 
 
 
@@ -2098,142 +1995,10 @@ result?.emr_prescription_treatment
                 var userObj = _adm_userService.Queryable().Where(a => a.ID == doctorId).FirstOrDefault();
                 var result = _service.Queryable().Where(e => DbFunctions.TruncateTime(e.AppointmentDate) == DbFunctions.TruncateTime(date) && e.PatientId == patientid && e.CompanyID == companyId && e.DoctorId == doctorId).Include(a => a.emr_prescription_treatment_template).Include(a => a.emr_prescription_complaint).Include(a => a.emr_prescription_diagnos).Include(a => a.emr_prescription_investigation).Include(a => a.emr_prescription_observation).Include(a => a.emr_prescription_treatment).FirstOrDefault();
 
-                var prescriptionComplaints = new List<emr_prescription_complaint>();
-
-                var complaints = await _emr_complaintService.Queryable().Where(a => a.CompanyID == companyId).Take(10).ToListAsync();
-                if (result != null)
-                {
-                    prescriptionComplaints = await _emr_prescription_complaintService.Queryable()
-   .Where(pc => pc.PrescriptionId == result.ID && pc.CompanyID == companyId)
-   .ToListAsync();
-                }
-                var favorites = await _emr_notes_favoriteService.Queryable()
-                    .Where(ft => ft.ReferenceType == "C"
-                              && ft.DoctorId == doctorId
-                              && ft.CompanyId == companyId)
-                    .ToListAsync();
-                var complaintList = complaints
-    .Select(cmp =>
-    {
-        var pc = prescriptionComplaints.FirstOrDefault(x => x.ComplaintId == cmp.ID);
-        var fav = favorites.FirstOrDefault(x => x.ReferenceId == cmp.ID);
-
-        return new
-        {
-            id = cmp.ID,
-            Complaint = pc?.Complaint ?? cmp.Complaint,
-            favoriteId = fav?.ID,
-            Isfavorite = fav != null ? 1 : 0
-        };
-    })
-    .Distinct()
-    .Take(10)
-    .ToList();
-
-                var prescriptionObservations = new List<emr_prescription_observation>();
-                var observations = await _emr_observationService.Queryable().Where(a => a.CompanyID == companyId)
-     .Take(10)
-     .ToListAsync();
-                if (result != null)
-                {
-                    prescriptionObservations = await _emr_prescription_observationService.Queryable()
-       .Where(po => po.CompanyID == companyId && po.PrescriptionId == result.ID)
-       .ToListAsync();
-                }
-                var favoritesObser = await _emr_notes_favoriteService.Queryable()
-    .Where(ft => ft.ReferenceType == "O"
-              && ft.DoctorId == doctorId
-              && ft.CompanyId == companyId)
-    .ToListAsync();
-
-
-                var observationList = observations
-    .Select(ob =>
-    {
-        var po = prescriptionObservations.FirstOrDefault(x => x.ObservationId == ob.ID);
-        var fav = favoritesObser.FirstOrDefault(x => x.ReferenceId == ob.ID);
-
-        return new
-        {
-            id = ob.ID,
-            Observation = po?.Observation ?? ob.Observation,
-            favoriteId = fav?.ID,
-            Isfavorite = fav != null ? 1 : 0
-        };
-    })
-    .Distinct()
-    .Take(10)
-    .ToList();
-                var prescriptionInvestigations = new List<emr_prescription_investigation>();
-                // 1. Base investigations
-                var investigations = await _emr_investigationService.Queryable().Where(a => a.CompanyID == companyId)
-                    .Take(10)
-                    .ToListAsync();
-                // 2. Prescription investigations
-                if (result != null)
-                {
-                    prescriptionInvestigations = await _emr_prescription_investigationService.Queryable()
-                   .Where(pi => pi.CompanyID == companyId && pi.PrescriptionId == result.ID)
-                   .ToListAsync();
-                }
-                // 3. Favorites
-                var investigationFavorites = await _emr_notes_favoriteService.Queryable()
-                    .Where(ft => ft.ReferenceType == "I"
-                              && ft.DoctorId == doctorId
-                              && ft.CompanyId == companyId)
-                    .ToListAsync();
-                // 4. Merge
-                var investigationList = investigations
-                    .Select(inv =>
-                    {
-                        var pi = prescriptionInvestigations.FirstOrDefault(x => x.InvestigationId == inv.ID);
-                        var fav = investigationFavorites.FirstOrDefault(x => x.ReferenceId == inv.ID);
-                        return new
-                        {
-                            id = inv.ID,
-                            Investigation = pi?.Investigation ?? inv.Investigation,
-                            favoriteId = fav?.ID,
-                            Isfavorite = fav != null ? 1 : 0
-                        };
-                    })
-                    .Distinct()
-                    .Take(10)
-                    .ToList();
-                // 1. Base diagnoses
-                var diagnoses = await _emr_diagnosService.Queryable().Where(a => a.CompanyID == companyId)
-                    .Take(10)
-                    .ToListAsync();
-                // 2. Prescription diagnoses
-                var prescriptionDiagnoses = new List<emr_prescription_diagnos>();
-                if (result != null)
-                {
-                    prescriptionDiagnoses = await _emr_prescription_diagnosService.Queryable()
-                    .Where(pd => pd.CompanyID == companyId && pd.PrescriptionId == result.ID)
-                    .ToListAsync();
-                }
-                // 3. Favorites
-                var diagnosisFavorites = await _emr_notes_favoriteService.Queryable()
-                    .Where(ft => ft.ReferenceType == "D"
-                              && ft.DoctorId == doctorId
-                              && ft.CompanyId == companyId)
-                    .ToListAsync();
-                // 4. Merge
-                var diagnosisList = diagnoses
-                    .Select(dia =>
-                    {
-                        var pd = prescriptionDiagnoses.FirstOrDefault(x => x.DiagnosId == dia.ID);
-                        var fav = diagnosisFavorites.FirstOrDefault(x => x.ReferenceId == dia.ID);
-                        return new
-                        {
-                            id = dia.ID,
-                            Diagnos = pd?.Diagnos ?? dia.Diagnos,
-                            favoriteId = fav?.ID,
-                            Isfavorite = fav != null ? 1 : 0
-                        };
-                    })
-                    .Distinct()
-                    .Take(10)
-                    .ToList();
+                var complaintList = await GetTopComplaintsAsync(companyId, doctorId, patientid, result?.emr_prescription_complaint);
+                var observationList = await GetTopObservationsAsync(companyId, doctorId, patientid, result?.emr_prescription_observation);
+                var investigationList = await GetTopInvestigationsAsync(companyId, doctorId, patientid, result?.emr_prescription_investigation);
+                var diagnosisList = await GetTopDiagnosisAsync(companyId, doctorId, patientid, result?.emr_prescription_diagnos);
                 var isBackDatedAppointment = await _adm_companyService.Queryable()
     .Where(x => x.ID == companyId)
     .Select(x => x.IsBackDatedAppointment)

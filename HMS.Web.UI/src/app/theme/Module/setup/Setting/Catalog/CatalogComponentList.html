@@ -1,325 +1,70 @@
-﻿<style>
-    .modal-header {
-        padding: 1rem 1.5rem;
-    }
+﻿<div class="hms-page">
+    <page-header heading="Catalog" subtitle="Laboratory tests, parameters & reference ranges">
+        <a class="adm-button back" routerLink="/home/setup"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+        <button class="adm-button primary" type="button" (click)="AddCatalog()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add New Catalog</button>
+    </page-header>
 
-    .modal-body {
-        padding: 1.5rem;
-    }
-
-    .modal-footer {
-        padding: 1rem 1.5rem;
-        justify-content: flex-end;
-    }
-
-    .form-control {
-        height: 42px;
-        border-radius: 4px;
-    }
-
-    label {
-        font-weight: 500;
-        margin-bottom: 6px;
-    }
-
-    .close {
-        font-size: 28px;
-        outline: none;
-    }
-
-    .catalog-card {
-        border: none;
-        border-radius: 14px;
-        box-shadow: 0 3px 12px rgba(0,0,0,.08);
-        transition: .25s;
-        overflow: hidden;
-        margin-bottom: 20px;
-    }
-
-        .catalog-card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 10px 24px rgba(0,0,0,.12);
-        }
-
-    .catalog-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 18px;
-    }
-
-    .catalog-title {
-        font-size: 22px;
-        font-weight: 600;
-        margin-bottom: 5px;
-    }
-
-    .price {
-        color: #18a957;
-        font-size: 28px;
-        font-weight: 700;
-    }
-
-    .catalog-info {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 15px;
-        margin-bottom: 18px;
-        font-size: 14px;
-    }
-
-    .badge-category {
-        background: #e7f7ef;
-        color: #1f9d58;
-        padding: 7px 12px;
-        border-radius: 20px;
-        font-weight: 600;
-    }
-
-    .parameter-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 0;
-        border-top: 1px solid #eee;
-        border-bottom: 1px solid #eee;
-        cursor: pointer;
-        font-weight: 600;
-        color: #1976d2;
-    }
-
-    .parameter-table {
-        margin-top: 10px;
-    }
-
-        .parameter-table th {
-            border-top: none;
-            font-weight: 600;
-            background: #f8f9fa;
-        }
-
-        .parameter-table td {
-            vertical-align: middle;
-        }
-
-    .catalog-footer {
-        display: flex;
-        justify-content: space-between;
-        margin-top: 15px;
-        padding-top: 15px;
-        border-top: 1px solid #eee;
-    }
-
-    .btn-group-toggle .btn {
-        border-radius: 25px !important;
-        margin-right: 10px;
-        border: 1px solid #ddd;
-        background: white;
-        color: #666;
-        font-weight: 500;
-        transition: .2s;
-    }
-
-        .btn-group-toggle .btn.active {
-            background: #0d6efd;
-            color: white;
-            border-color: #0d6efd;
-        }
-
-    .search-panel {
-        background: white;
-        padding: 18px;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,.06);
-        margin-bottom: 20px;
-    }
-</style>
-<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Catalog
-                    </h3>
-                    <p class="text-muted mt-3 mb-0">
-                        Browse available laboratory tests with detailed parameters and reference ranges.
-                    </p>
-                </div>
-            </div>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-2" routerLink="/home/setup">Back</a>
-            <button class="btn btn-primary btn-sm"
-                    type="button" (click)="AddCatalog()">
-                + Add New Catalog
-            </button>
-        </div>
+    <div class="page-filters">
+        <label class="adm-search">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+            <input type="text" placeholder="Search tests by name, code, or parameter..." [(ngModel)]="testCatalogSearch" (keyup)="onCatalogueSearchChange()" />
+        </label>
     </div>
-    <div>
-        <div class="Cardview search_onTop search_large_left px-2">
-            <div class="d-flex justify-content-between align-items-center mb-3">
 
-                <div class="flex-grow-1 mt-4">
-                    <div class="input-group input-group-md">
-                        <input type="text"
-                               class="form-control"
-                               placeholder="Search tests by name, code, or parameter..."
-                               [(ngModel)]="testCatalogSearch"
-                               (keyup)="onCatalogueSearchChange()" />
-                    </div>
+    <div class="page-tabs">
+        <ul class="nav nav-tabs">
+            <li class="nav-item" *ngFor="let tab of testCatalogTabs">
+                <button type="button" class="nav-link" [class.active]="tab === selectedCatalogTab" (click)="onChangeCatalogTab(tab)">{{ tab.Value }}</button>
+            </li>
+        </ul>
+    </div>
+
+    <div class="page-cards">
+        <div class="page-card" *ngFor="let test of filteredCatalogList">
+            <div class="head">
+                <div>
+                    <h2>{{test.name}}</h2>
+                    <small>Test ID : {{test.ID}}</small>
                 </div>
-            </div>
-            <div class="btn-group btn-group-toggle d-flex mb-3 catalog-list" data-toggle="buttons">
-                <label class="btn btn-light flex-fill"
-                       *ngFor="let tab of testCatalogTabs"
-                       [class.active]="tab === selectedCatalogTab"
-                       (click)="onChangeCatalogTab(tab)">
-                    {{ tab.Value }}
-                </label>
+                <b>PKR {{test.price}}</b>
             </div>
 
-            <div class="row customscroll" style="max-height: 420px; overflow-y: auto;">
-                <div class="col-md-6 mb-3" *ngFor="let test of filteredCatalogList">
-                    <div class="card catalog-card">
+            <dl>
+                <div><dt>Category</dt><dd>{{test.category}}</dd></div>
+                <div><dt>Sample</dt><dd>{{test.sample}}</dd></div>
+                <div><dt>TAT</dt><dd>{{test.tat}}</dd></div>
+            </dl>
 
-                        <div class="card-body">
+            <button type="button" class="more" [class.open]="expandedCatalogCode==test.ID" (click)="toggleCatalogParameters(test)">
+                Parameters ({{ (test.catalogParameter || []).length || test.parameterCount }})
+                <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg>
+            </button>
 
-                            <!-- Header -->
-                            <div class="catalog-header">
-
-                                <div>
-
-                                    <h5 class="catalog-title">
-                                        {{test.name}}
-                                    </h5>
-
-                                    <small class="text-muted">
-                                        Test ID : {{test.ID}}
-                                    </small>
-
-                                </div>
-
-                                <div class="price">
-                                    PKR {{test.price}}
-                                </div>
-
-                            </div>
-
-                            <!-- Details -->
-
-                            <div class="catalog-info">
-
-                                <span>
-                                    <strong>Category:</strong>
-                                    <span class="badge badge-category">{{test.category}}</span>
-                                </span>
-
-                                <span>
-                                    <strong>Sample:</strong>
-                                    {{test.sample}}
-                                </span>
-
-                                <span>
-                                    <strong>TAT:</strong>
-                                    {{test.tat}}
-                                </span>
-
-                            </div>
-
-                            <!-- Parameter Header -->
-
-                            <div class="parameter-header"
-                                 (click)="toggleCatalogParameters(test)">
-
-                                <span>
-
-                                    Parameters
-                                    ({{ (test.catalogParameter || []).length || test.parameterCount }})
-
-                                </span>
-
-                                <i class="fa"
-                                   [ngClass]="expandedCatalogCode==test.ID ?
-               'fa-chevron-up':'fa-chevron-down'">
-                                </i>
-
-                            </div>
-
-                            <!-- Parameters -->
-
-                            <div *ngIf="expandedCatalogCode==test.ID">
-
-                                <table class="table table-sm parameter-table">
-
-                                    <thead>
-
-                                        <tr>
-
-                                            <th>Parameter</th>
-                                            <th>Unit</th>
-                                            <th>Range</th>
-
-                                        </tr>
-
-                                    </thead>
-
-                                    <tbody>
-
-                                        <tr *ngFor="let p of test.catalogParameter">
-
-                                            <td (click)="UpdateParameter(p.Id)">
-                                                {{p.name}}
-                                            </td>
-
-                                            <td>
-                                                {{p.unit || '-'}}
-                                            </td>
-
-                                            <td>
-                                                {{p.range}}
-                                            </td>
-
-                                        </tr>
-
-                                    </tbody>
-
-                                </table>
-
-                            </div>
-
-                            <!-- Footer -->
-
-                            <div class="catalog-footer">
-
-                                <button class="btn btn-outline-primary btn-sm"
-                                        (click)="UpdateCatalog(test)">
-
-                                    <i class="fa fa-edit"></i>
-
-                                    Edit
-
-                                </button>
-
-                                <button class="btn btn-primary btn-sm"
-                                        (click)="AddParameterDialog(test)">
-
-                                    + Add Parameter
-
-                                </button>
-
-                            </div>
-
-                        </div>
-
-                    </div>
-                </div>
-                <div class="col-12" *ngIf="filteredCatalogList.length === 0">
-                    <p class="text-center text-muted mb-0">No tests found.</p>
-                </div>
+            <div class="page-scroll" *ngIf="expandedCatalogCode==test.ID">
+                <table class="page-table">
+                    <thead>
+                        <tr>
+                            <th>Parameter</th>
+                            <th>Unit</th>
+                            <th>Range</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let p of test.catalogParameter">
+                            <td><button type="button" class="link" (click)="UpdateParameter(p.Id)">{{p.name}}</button></td>
+                            <td>{{p.unit || '-'}}</td>
+                            <td>{{p.range}}</td>
+                        </tr>
+                    </tbody>
+                </table>
             </div>
 
+            <div class="buttons">
+                <button type="button" class="adm-button small" (click)="UpdateCatalog(test)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#pencil"></use></svg>Edit</button>
+                <button type="button" class="adm-button small primary" (click)="AddParameterDialog(test)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Parameter</button>
+            </div>
         </div>
+        <p class="page-empty" *ngIf="filteredCatalogList.length === 0">No tests found.</p>
     </div>
 </div>
 
@@ -429,23 +174,14 @@
 
             <div class="form-group">
 
-                <div class="custom-control custom-checkbox">
-
-                    <input class="custom-control-input"
+                <label class="d-flex align-items-center mb-0">
+                    <input class="mr-2"
                            type="checkbox"
                            id="IsItem"
                            formControlName="IsItem"
                            [(ngModel)]="Catalogmodel.IsItem"
-                           (change)="toggleDiv($event)">
-
-                    <label class="custom-control-label"
-                           for="IsItem">
-
-                        Is Consumable
-
-                    </label>
-
-                </div>
+                           (change)="toggleDiv($event)">Is Consumable
+                </label>
 
             </div>
 
@@ -523,7 +259,7 @@
 
                     </div>
 
-                    <button class="btn btn-outline-primary mt-3"
+                    <button class="btn btn-secondary mt-3"
                             type="button"
                             (click)="Add()">
 

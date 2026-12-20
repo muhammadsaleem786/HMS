@@ -17,6 +17,7 @@ import { EncryptionService } from '../../../../../CommonService/encryption.servi
 import { PaymentModel } from '../Payment/PaymentModel';
 import { PaymentService } from '../Payment/PaymentService';
 import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
+import { SummaryCard } from '../../../../components/summary-cards.component';
 @Component({
     moduleId: module.id,
     templateUrl: 'InvoiceComponentList.html',
@@ -32,6 +33,7 @@ export class InvoiceComponentList {
     public Keywords: any[] = [];
     public PayrollRegion: string;
     public InvoiveList: any[] = [];
+    public Cards: SummaryCard[] = [];
     previousPage: number = 1;
     nextPage: number = 1;
     totalPages: number = 0;
@@ -67,7 +69,17 @@ export class InvoiceComponentList {
         this.PaymentControlRights = this._CommonService.ScreenRights("64");
         this.valueForUser = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('currentUser')));
     }
+    private SetCards(summary: any): void {
+        const money = (value: any) => this._CommonService.Money(value);
+        this.Cards = [
+            { label: 'Total Purchases', value: money(summary.Total), icon: 'shopping-cart', tone: 'primary' },
+            { label: 'Paid', value: money(summary.Paid), icon: 'wallet', tone: 'success' },
+            { label: 'Due Balance', value: money(summary.Due), icon: 'hand-coins', tone: 'warning' },
+            { label: 'This Month', value: money(summary.ThisMonth), icon: 'calendar-days', tone: 'info' }
+        ];
+    }
     ngOnInit() {
+        this.SetCards({});
         this.PModel.SortName = "";
         this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
         this.selectPage(this.PModel.CurrentPage);
@@ -139,6 +151,7 @@ export class InvoiceComponentList {
             .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText, this.PModel.VisibleFilter).then(m => {
                 this.PModel.TotalRecord = m.TotalRecord;
                 this.InvoiveList = m.DataList;
+                if (m.OtherDataModel) this.SetCards(m.OtherDataModel);
                 this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
                 this.loader.HideLoader();
             });

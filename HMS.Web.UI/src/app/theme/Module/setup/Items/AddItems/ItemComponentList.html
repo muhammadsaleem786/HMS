@@ -1,142 +1,89 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Items
-                    </h3>
-                </div>
-                <div class="col">
-                    <input class="form-control" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="RefreshList('')" maxlength="30" aria-describedby="basic-addon1" />
-                </div>
-                <div class="col pl-0">
-                    <div class="form-group">
-                        <select [(ngModel)]="selectedValue" (change)="Refresh()" class="form-control">
-                            <option *ngFor="let item of CategoryList" [value]="item.ID">
-                                {{item.Value}}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col pl-0">
-                    <div class="form-group">
-                        <select [(ngModel)]="selectedVandorValue" (change)="Refresh()" class="form-control">
-                            <option *ngFor="let item of VendorList" [value]="item.ID">
-                                {{item.Name}}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-                <div class="col pl-0">
-                    <div class="form-group">
-                        <select [(ngModel)]="selectedBrandValue" (change)="Refresh()" class="form-control">
-                            <option *ngFor="let item of BrandList" [value]="item.ID">
-                                {{item.Value}}
-                            </option>
-                        </select>
-                    </div>
-                </div>
+﻿<div class="hms-page">
+    <page-header heading="Items" subtitle="Pharmacy & store items">
+        <div class="dropdown">
+            <button type="button" class="adm-button primary" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">Actions<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-down"></use></svg></button>
+            <div class="dropdown-menu dropdown-menu-right">
+                <a class="dropdown-item" *ngIf="ImportControlRights.CreateRights" routerLink="/home/ImportItem">Import Item</a>
+                <a class="dropdown-item" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">New Item</a>
+                <a class="dropdown-item" *ngIf="RestockControlRights.ViewRights" routerLink="/home/Restock">Restock Item</a>
+                <a class="dropdown-item" *ngIf="ExpireControlRights.ViewRights" routerLink="/home/Expire">Near to Expire</a>
             </div>
         </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <div class="btn-group">
-                <button type="button" class="btn btn-danger btn-md dropdown-toggle" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
-                    Actions
-                </button>
-                <div class="dropdown-menu dropdown-menu-right">
-                    <a class="dropdown-item" *ngIf="ImportControlRights.CreateRights" routerLink="/home/ImportItem">Import Item</a>
-                    <a class="dropdown-item" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">New Item</a>
-                    <a class="dropdown-item" *ngIf="RestockControlRights.ViewRights" routerLink="/home/Restock">Restock Item</a>
-                    <a class="dropdown-item" *ngIf="ExpireControlRights.ViewRights" routerLink="/home/Expire">Near to Expire</a>
-                </div>
-            </div>
+    </page-header>
 
-        </div>
+    <div class="page-filters">
+        <label class="adm-search"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg><input aria-label="Search" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="RefreshList('')" maxlength="30"></label>
+        <select aria-label="Filter" [(ngModel)]="selectedValue" (change)="Refresh()" class="form-control"><option *ngFor="let item of CategoryList" [value]="item.ID">{{item.Value}}</option></select>
+        <select aria-label="Filter" [(ngModel)]="selectedVandorValue" (change)="Refresh()" class="form-control"><option *ngFor="let item of VendorList" [value]="item.ID">{{item.Name}}</option></select>
+        <select aria-label="Filter" [(ngModel)]="selectedBrandValue" (change)="Refresh()" class="form-control"><option *ngFor="let item of BrandList" [value]="item.ID">{{item.Value}}</option></select>
     </div>
-    <div class="Cardview px-3 pb-3">
-        <div class="TableView">
-            <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">
-                <div class="uk-overflow-container col-sm-12 p-0">
-                    <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
-                        <thead class="grid-header">
-                            <tr>
-                                <th>Name </th>
-                                <th> Group </th>
-                                <th>Code</th>
-                                <th>Rate</th>
-                                <th>Usage Unit</th>
-                                <th>Stock</th>
-                                <th>Status</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let item of ItemList" index as i>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Name}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Group}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Code}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.CostPrice}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Unit}}
-                                </td>
-                                <td (click)="OpenStockModel(item.ID,StockModel)">
-                                    {{item.Stock}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.Status}}
-                                </td>
-                                <td>
-                                    <div class="btn-group">
-                                        <button type="button" class="btn btn-light">
-                                            <i class="icon icon-printer"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-light dropdown-toggle dropdown-toggle-split" data-toggle="dropdown">
-                                            <span class="caret"></span>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-right">
-                                            <a class="dropdown-item cursor-pointer"*ngIf="HistoryControlRights.CreateRights" (click)="OpenHistoryModal(HistoryModel,item.ID)">
-                                                History
-                                            </a>
-                                            <a class="dropdown-item cursor-pointer"*ngIf="AdjustmentControlRights.CreateRights" (click)="OpenIncreaseModal(IncreaseItemModel,item.ID)">
-                                                Increase Stock
-                                            </a>
-                                            <a class="dropdown-item cursor-pointer"*ngIf="AdjustmentControlRights.CreateRights" (click)="OpenDecreaseModal(DecreaseItemModel,item.ID)">
-                                                Decrease Stock
-                                            </a>
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr [hidden]="!(ItemList.length == 0)" style="background:#fff;">
-                                <td [attr.colspan]="10" align="center">
-                                    <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                    <strong class="nodateFound">No record found</strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-                <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                    <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                    <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                        <a (click)="selectPage(page)">
-                            {{page}}
-                        </a>
-                    </li>
-                    <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                </ul>
-            </div>
+
+    <div class="page-panel">
+        <div class="page-scroll menus">
+            <table class="page-table cards">
+                <thead>
+                    <tr>
+                        <th>Name </th>
+                        <th> Group </th>
+                        <th>Code</th>
+                        <th>Rate</th>
+                        <th>Usage Unit</th>
+                        <th>Stock</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of ItemList" index as i>
+                        <td data-label="Name" (click)="AddRecord(item.ID)">
+                            {{item.Name}}
+                        </td>
+                        <td data-label="Group" (click)="AddRecord(item.ID)">
+                            {{item.Group}}
+                        </td>
+                        <td data-label="Code" (click)="AddRecord(item.ID)">
+                            {{item.Code}}
+                        </td>
+                        <td data-label="Rate" (click)="AddRecord(item.ID)">
+                            {{item.CostPrice}}
+                        </td>
+                        <td data-label="Usage Unit" (click)="AddRecord(item.ID)">
+                            {{item.Unit}}
+                        </td>
+                        <td data-label="Stock" (click)="OpenStockModel(item.ID,StockModel)">
+                            {{item.Stock}}
+                        </td>
+                        <td data-label="Status" (click)="AddRecord(item.ID)">
+                            {{item.Status}}
+                        </td>
+                        <td>
+                            <div class="btn-group">
+                                <button type="button" class="btn btn-light">
+                                    <i class="icon icon-printer"></i>
+                                </button>
+                                <button type="button" class="btn btn-light dropdown-toggle dropdown-toggle-split" data-toggle="dropdown">
+                                    <span class="caret"></span>
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <a class="dropdown-item cursor-pointer"*ngIf="HistoryControlRights.CreateRights" (click)="OpenHistoryModal(HistoryModel,item.ID)">
+                                        History
+                                    </a>
+                                    <a class="dropdown-item cursor-pointer"*ngIf="AdjustmentControlRights.CreateRights" (click)="OpenIncreaseModal(IncreaseItemModel,item.ID)">
+                                        Increase Stock
+                                    </a>
+                                    <a class="dropdown-item cursor-pointer"*ngIf="AdjustmentControlRights.CreateRights" (click)="OpenDecreaseModal(DecreaseItemModel,item.ID)">
+                                        Decrease Stock
+                                    </a>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr [hidden]="!(ItemList.length == 0)"><td class="page-empty" colspan="10">No record found</td>
+                    </tr>
+                </tbody>
+            </table>
         </div>
+        <list-pager class="page-pager" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="selectPage($event)"></list-pager>
     </div>
 </div>
 <ng-template #StockModel let-modal>
@@ -149,55 +96,51 @@
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="TableView">
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-            <div class="uk-overflow-container col-sm-12 p-0">
-                <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>
-                                Name
-                            </th>
-                            <th>
-                                Rate
-                            </th>
-                            <th>
-                                Usage Unit
-                            </th>
-                            <th>
-                                Batch Number
-                            </th>
-                            <th>
-                                Expire Date
-                            </th>
-                            <th>
-                                Stock
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of ItemStockList">
-                            <td>{{item.Name}}</td>
-                            <td>
-                                {{item.CostPrice}}
-                            </td>
-                            <td>
-                                {{item.Unit}}
-                            </td>
-                            <td>
-                                {{item.BatchSarialNumber}}
-                            </td>
-                            <td>
-                                {{item.ExpiredWarrantyDate|date: 'dd/MM/yyyy' }}
-                            </td>
-                            <td>
-                                {{item.Stock }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="page-scroll">
+        <table class="page-table">
+            <thead>
+                <tr>
+                    <th>
+                        Name
+                    </th>
+                    <th>
+                        Rate
+                    </th>
+                    <th>
+                        Usage Unit
+                    </th>
+                    <th>
+                        Batch Number
+                    </th>
+                    <th>
+                        Expire Date
+                    </th>
+                    <th>
+                        Stock
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of ItemStockList">
+                    <td>{{item.Name}}</td>
+                    <td>
+                        {{item.CostPrice}}
+                    </td>
+                    <td>
+                        {{item.Unit}}
+                    </td>
+                    <td>
+                        {{item.BatchSarialNumber}}
+                    </td>
+                    <td>
+                        {{item.ExpiredWarrantyDate|date: 'dd/MM/yyyy' }}
+                    </td>
+                    <td>
+                        {{item.Stock }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 </ng-template>
@@ -211,61 +154,57 @@
             <span aria-hidden="true">&times;</span>
         </button>
     </div>
-    <div class="TableView">
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-            <div class="uk-overflow-container col-sm-12 p-0">
-                <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>
-                                Name
-                            </th>
-                            <th>
-                                Type
-                            </th>
-                            <th>
-                                Description
-                            </th>
-                            <th>
-                                Quantity
-                            </th>
-                            <th>Created Date</th>
-                            <th>
-                                Created By
-                            </th>
-                            <th>Modified Date</th>
-                            <th>
-                                Modified By
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of HistoryList">
-                            <td>{{item.itemName}}</td>
-                            <td>
-                                {{item.Type}}
-                            </td>
-                            <td>
-                                {{item.Description}}
-                            </td>
-                            <td>
-                                {{item.Quantity}}
-                            </td>
-                            <td>
-                                {{item.CreatedDate | date: 'dd/MM/yyyy' }}
-                            </td>
-                            <td>
-                                {{item.CreatedBy }}
-                            </td>
-                            <td>{{item.ModifiedDate | date: 'dd/MM/yyyy' }}</td>
-                            <td>
-                                {{item.ModifiedBy }}
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-        </div>
+    <div class="page-scroll">
+        <table class="page-table">
+            <thead>
+                <tr>
+                    <th>
+                        Name
+                    </th>
+                    <th>
+                        Type
+                    </th>
+                    <th>
+                        Description
+                    </th>
+                    <th>
+                        Quantity
+                    </th>
+                    <th>Created Date</th>
+                    <th>
+                        Created By
+                    </th>
+                    <th>Modified Date</th>
+                    <th>
+                        Modified By
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of HistoryList">
+                    <td>{{item.itemName}}</td>
+                    <td>
+                        {{item.Type}}
+                    </td>
+                    <td>
+                        {{item.Description}}
+                    </td>
+                    <td>
+                        {{item.Quantity}}
+                    </td>
+                    <td>
+                        {{item.CreatedDate | date: 'dd/MM/yyyy' }}
+                    </td>
+                    <td>
+                        {{item.CreatedBy }}
+                    </td>
+                    <td>{{item.ModifiedDate | date: 'dd/MM/yyyy' }}</td>
+                    <td>
+                        {{item.ModifiedBy }}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
 
 </ng-template>

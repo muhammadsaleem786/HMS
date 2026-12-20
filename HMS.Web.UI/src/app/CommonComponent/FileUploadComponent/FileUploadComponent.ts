@@ -30,6 +30,10 @@ export class FileUploadComponent implements ControlValueAccessor {
   @ViewChild('fileInput') fileInput!: ElementRef<HTMLInputElement>;
 
   @Input() ImageWithAddress: boolean = false;
+  /** Name of the file in the form, such as "Company logo". */
+  @Input() title: string = 'Image';
+  /** Address of the saved picture. */
+  @Input() url: string;
 
   @Output() ClearModel = new EventEmitter<void>();
   @Output() FileNameEvent = new EventEmitter<string>();
@@ -46,6 +50,15 @@ export class FileUploadComponent implements ControlValueAccessor {
   percentage: number = 0;
   max: number = 100;
   size: number = 0;
+  /** The picture that was just chosen. */
+  private preview: string = '';
+  /** A picture that could not be loaded, such as a PDF. */
+  brokenUrl: string = '';
+
+  get Picture(): string {
+    const picture = this.showbar ? this.preview || this.url : '';
+    return picture === this.brokenUrl ? '' : picture;
+  }
 
   constructor(
     private http: FileService,
@@ -139,15 +152,25 @@ fileChangeEvent(event: any): void {
   }
 
   this.showbar = true;
-  this.imagedata = 'File size is ' + this.size + ' MB';
+  this.imagedata = file.name;
 
   // ✅ IMPORTANT: store safe copy
   this.selectedFiles = [file];
+  this.showPreview(file);
 
   // ❌ DO NOT clear input here
   // ❌ DO NOT touch fileInput yet
 
   this.startUpload();
+}
+private showPreview(file: File): void {
+  this.preview = '';
+  this.brokenUrl = '';
+  if (!/^image\//.test(file.type)) return;
+
+  const reader = new FileReader();
+  reader.onload = () => this.preview = reader.result as string;
+  reader.readAsDataURL(file);
 }
 private startUpload(): void {
 
@@ -181,21 +204,6 @@ private startUpload(): void {
     self.percentage = value;
   }
 
-  // ---------------- OPEN FILE ----------------
-
-  triggerFileBrowse(event?: Event): void {
-
-  if (event) {
-    event.stopPropagation();
-  }
-
-  setTimeout(() => {
-    if (this.fileInput) {
-      this.fileInput.nativeElement.click();
-    }
-  }, 0);
-}
-
   // ---------------- CLEAR ----------------
 
   clearValue(): void {
@@ -209,6 +217,7 @@ private startUpload(): void {
   private resetUI(): void {
     this.showbar = false;
     this.imagedata = '';
+    this.preview = '';
     this.percentage = 0;
     this.size = 0;
     this.clearInput();

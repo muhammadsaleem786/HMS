@@ -1,127 +1,84 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Integration
-                    </h3>
-                </div>
-            </div>
-        </div>
+﻿<div class="hms-page">
+    <page-header heading="Integration" subtitle="SMS, email & other services">
+        <a class="adm-button back" routerLink="/home/setup"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+    </page-header>
 
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-1" routerLink="/home/setup">Back</a>
+    <div class="page-cards">
+        <div class="page-card">
+            <div class="brand">
+                <img src="../../../../../assets/app/media/img/telenor-logo.png" alt="" />
+                <h2>Integration with Telenor</h2>
+            </div>
+            <p>Integration with Telenor enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.</p>
+            <dl class="lines">
+                <div><dt>User Name</dt><dd>{{ SMSModel.UserName }}</dd></div>
+                <div><dt>Password</dt><dd>{{ '*'.repeat(SMSModel.Password?.length || 0) }}</dd></div>
+                <div><dt>Masking</dt><dd>{{ SMSModel.Masking }}</dd></div>
+            </dl>
+            <div class="buttons" *ngIf="SMSModel.ID == 0">
+                <button type="button" class="adm-button small primary" (click)="openSMSModel(adSMS)">Add</button>
+            </div>
+            <div class="buttons" *ngIf="SMSModel.IsActive==false && SMSModel.ID!=0">
+                <button type="button" class="adm-button small primary" *ngIf="ControlRights.EditRights" (click)="SmsActivate()">Activate</button>
+            </div>
+            <div class="buttons" *ngIf="SMSModel.IsActive==true">
+                <button type="button" class="adm-button small" *ngIf="ControlRights.EditRights" (click)="SmsDectivate()">Deactivate</button>
+                <button type="button" class="adm-button small primary" (click)="openSMSModel(adSMS)">Update</button>
+            </div>
         </div>
-    </div>
-    <div class="Cardview p-4">
-        <div class="row">
-            <div class="col-md-6 mb-4">
-                <div class=" bg-secondary p-4 h-100 border-radius">
-                    <div class="d-flex align-items-center mb-3">
-                        <img src="../../../../../assets/app/media/img/telenor-logo.png" alt="HMS" style="height: 40px;" class="me-3" />
-                        <div>
-                            <h3 class="mb-1">Integration with Telenor</h3>
-                            <p class="text-muted small mb-1">
-                                Integration with Telenor enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.
-                            </p>
-                        </div>
-                    </div>
-                    <ul class="list-unstyled mb-4" style="height:100px;">
-                        <li><strong>User Name:</strong> {{ SMSModel.UserName }}</li>
-                        <li>
-                            <strong>Password:</strong> {{ '*'.repeat(SMSModel.Password?.length || 0) }}
-                        </li>
-                        <li><strong>Masking:</strong> {{ SMSModel.Masking }}</li>
-                    </ul>
-                    <div *ngIf="SMSModel.ID == 0">
-                        <button class="btn btn-primary" (click)="openSMSModel(adSMS)">Add</button>
-                    </div>
-                    <div *ngIf="SMSModel.IsActive==false && SMSModel.ID!=0">
-                        <button class="btn btn-primary" *ngIf="ControlRights.EditRights" (click)="SmsActivate()">Activate</button>
-                    </div>
-                    <div *ngIf="SMSModel.IsActive==true">
-                        <button class="btn btn-primary" *ngIf="ControlRights.EditRights" (click)="SmsDectivate()">Deactivate</button>
-                        <button class="btn btn-primary ml-2" (click)="openSMSModel(adSMS)">Update</button>
-                    </div>
-                </div>
+        <div class="page-card">
+            <div class="brand">
+                <img src="../../../../../assets/app/media/img/whatsapp.png" alt="" />
+                <h2>Integration with WhatsApp</h2>
             </div>
-            <div class="col-md-6 mb-4">
-                <div class=" bg-secondary p-4 h-100 border-radius">
-                    <div class="d-flex align-items-center mb-3">
-                        <img src="../../../../../assets/app/media/img/whatsapp.png" alt="HMS" style="height: 40px;" class="me-3" />
-                        <div>
-                            <h3 class="mb-1">Integration with WhatsApp</h3>
-                            <p class="text-muted small mb-1">
-                                Integration with WhatsApp enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.
-                            </p>
-                        </div>
-                    </div>
-                    <ul class="list-unstyled mb-4" style="height:100px;">
-                        <li><strong>Phone No:</strong> {{ WhatAppModel.UserName }}</li>
-                        <li>
-                            <strong>Access Token:</strong>  {{ '*'.repeat(WhatAppModel.Password?.length || 0) }}
-                        </li>
-                    </ul>
-                    <div *ngIf="WhatAppModel.ID==0">
-                        <button class="btn btn-primary" (click)="openWhatAppModel(adWhatApp)">Add</button>
-                    </div>
-                    <div *ngIf="WhatAppModel.IsActive==false && WhatAppModel.ID!=0">
-                        <button class="btn btn-primary" *ngIf="ControlRights.EditRights" (click)="WhatsAppActivate()">Activate</button>
-                    </div>
-                    <div *ngIf="WhatAppModel.IsActive==true">
-                        <button class="btn btn-primary" *ngIf="ControlRights.EditRights" (click)="WhatsAppDectivate()">Deactivate</button>
-                        <button class="btn btn-primary ml-2" (click)="openWhatAppModel(adWhatApp)">Update</button>
-                    </div>
-                </div>
+            <p>Integration with WhatsApp enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.</p>
+            <dl class="lines">
+                <div><dt>Phone No</dt><dd>{{ WhatAppModel.UserName }}</dd></div>
+                <div><dt>Access Token</dt><dd>{{ '*'.repeat(WhatAppModel.Password?.length || 0) }}</dd></div>
+            </dl>
+            <div class="buttons" *ngIf="WhatAppModel.ID==0">
+                <button type="button" class="adm-button small primary" (click)="openWhatAppModel(adWhatApp)">Add</button>
             </div>
-            <div class="col-md-6 mb-4">
-                <div class=" bg-secondary p-4 h-100 border-radius">
-                    <div class="d-flex align-items-center mb-3">
-                        <img src="../../../../../assets/app/media/img/gmail_logo.png" alt="HMS" style="height: 40px;" class="me-3" />
-                        <div>
-                            <h3 class="mb-1">Integration with Email</h3>
-                            <p class="text-muted small mb-1">
-                                Integration with Gmail enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.
-                            </p>
-                        </div>
-                    </div>
-                    <ul class="list-unstyled mb-4" style="height:100px;">
-                        <li><strong>Email From:</strong> {{ EmailModel.EmailFrom }}</li>
-                        <li><strong>User Name:</strong> {{ EmailModel.UserName }}</li>
-                        <li>
-                            <strong>Password:</strong>  {{ '*'.repeat(EmailModel.Password?.length || 0) }}
-                        </li>
-                        <li><strong>SMTP:</strong> {{ EmailModel.SMTP }}</li>
-                        <li><strong>Port No:</strong> {{ EmailModel.PortNo }}</li>
-                    </ul>
-                    <div *ngIf="EmailModel.ID==0">
-                        <button class="btn btn-primary" (click)="openEmailModel(adEmail)">Add</button>
-                    </div>
-                    <div *ngIf="EmailModel.IsActive==false && EmailModel.ID!=0">
-                        <button class="btn btn-primary" *ngIf="ControlRights.EditRights" (click)="EmailActivate()">Activate</button>
-                    </div>
-                    <div *ngIf="EmailModel.IsActive==true">
-                        <button class="btn btn-primary" *ngIf="ControlRights.EditRights" (click)="EmailDectivate()">Deactivate</button>
-                        <button class="btn btn-primary ml-2" (click)="openEmailModel(adEmail)">Update</button>
-                    </div>
-                </div>
+            <div class="buttons" *ngIf="WhatAppModel.IsActive==false && WhatAppModel.ID!=0">
+                <button type="button" class="adm-button small primary" *ngIf="ControlRights.EditRights" (click)="WhatsAppActivate()">Activate</button>
             </div>
-            <div class="col-md-6 mb-4">
-                <div class=" bg-secondary p-4 h-100 border-radius">
-                    <div class="d-flex align-items-center mb-3">
-                        <img src="../../../../../assets/app/media/img/zkt.png" alt="HMS" style="height: 40px;" class="me-3" />
-                        <div>
-                            <h3 class="mb-1">Integration with ZKT</h3>
-                            <p class="text-muted small mb-1">
-                                Integration with Gmail enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.
-                            </p>
-                        </div>
-                    </div>
-                    <div>
-                        <button class="btn btn-primary" routerLink="/home/zktlist">Activate</button>
-                    </div>
-                </div>
+            <div class="buttons" *ngIf="WhatAppModel.IsActive==true">
+                <button type="button" class="adm-button small" *ngIf="ControlRights.EditRights" (click)="WhatsAppDectivate()">Deactivate</button>
+                <button type="button" class="adm-button small primary" (click)="openWhatAppModel(adWhatApp)">Update</button>
+            </div>
+        </div>
+        <div class="page-card">
+            <div class="brand">
+                <img src="../../../../../assets/app/media/img/gmail_logo.png" alt="" />
+                <h2>Integration with Email</h2>
+            </div>
+            <p>Integration with Gmail enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.</p>
+            <dl class="lines">
+                <div><dt>Email From</dt><dd>{{ EmailModel.EmailFrom }}</dd></div>
+                <div><dt>User Name</dt><dd>{{ EmailModel.UserName }}</dd></div>
+                <div><dt>Password</dt><dd>{{ '*'.repeat(EmailModel.Password?.length || 0) }}</dd></div>
+                <div><dt>SMTP</dt><dd>{{ EmailModel.SMTP }}</dd></div>
+                <div><dt>Port No</dt><dd>{{ EmailModel.PortNo }}</dd></div>
+            </dl>
+            <div class="buttons" *ngIf="EmailModel.ID==0">
+                <button type="button" class="adm-button small primary" (click)="openEmailModel(adEmail)">Add</button>
+            </div>
+            <div class="buttons" *ngIf="EmailModel.IsActive==false && EmailModel.ID!=0">
+                <button type="button" class="adm-button small primary" *ngIf="ControlRights.EditRights" (click)="EmailActivate()">Activate</button>
+            </div>
+            <div class="buttons" *ngIf="EmailModel.IsActive==true">
+                <button type="button" class="adm-button small" *ngIf="ControlRights.EditRights" (click)="EmailDectivate()">Deactivate</button>
+                <button type="button" class="adm-button small primary" (click)="openEmailModel(adEmail)">Update</button>
+            </div>
+        </div>
+        <div class="page-card">
+            <div class="brand">
+                <img src="../../../../../assets/app/media/img/zkt.png" alt="" />
+                <h2>Integration with ZKT</h2>
+            </div>
+            <p>Integration with Gmail enhances EasyHMS by enabling seamless communication between hospital systems and patients. It supports automated messaging for appointment reminders and improving patient engagement, operational efficiency, and overall service delivery.</p>
+            <div class="buttons">
+                <button type="button" class="adm-button small primary" routerLink="/home/zktlist">Activate</button>
             </div>
         </div>
     </div>

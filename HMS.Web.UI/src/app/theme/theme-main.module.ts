@@ -6,7 +6,6 @@ import { SelectMenuComponent } from './Module/Dashboard/components/select-menu.c
 import { IncomeChartComponent } from './Module/Dashboard/components/income-chart.component';
 import { PatientChartComponent } from './Module/Dashboard/components/patient-chart.component';
 
-import { PageHeaderComponent } from './components/page-header.component';
 import { ToneBoxComponent } from './components/tone-box.component';
 import { FoldBoxComponent } from './components/fold-box.component';
 import { DialogHeadComponent } from './components/dialog-head.component';
@@ -19,8 +18,6 @@ import { PatientPhotoComponent } from './Module/setup/Patient/patient-photo.comp
 import { PatientPersonalComponent } from './Module/setup/Patient/patient-personal.component';
 import { PatientHealthComponent } from './Module/setup/Patient/patient-health.component';
 import { PatientHistoryComponent } from './Module/setup/Patient/patient-history.component';
-import { ListPagerComponent } from './components/list-pager.component';
-import { SummaryCardsComponent } from './components/summary-cards.component';
 import { ScheduleBoardComponent } from './Module/setup/Appointment/schedule/schedule-board.component';
 import { ScheduleCalendarComponent } from './Module/setup/Appointment/schedule/schedule-calendar.component';
 import { LabDashboardComponent } from './Module/setup/Lab/LabDashboardComponent';
@@ -47,10 +44,6 @@ import { AppointSummeryComponentList } from '../theme/Module/setup/Patient/Appoi
 import { DocumentSummeryComponentList } from '../theme/Module/setup/Patient/DocumentSummeryComponentList';
 //appointment module
 import { AppointmentComponentList } from '../theme/Module/setup/Appointment/AppointmentComponentList';
-import { VitalPresComponentList } from '../theme/Module/setup/Appointment/VitalPresComponentList';
-import { BillComponentForm } from '../theme/Module/setup/Appointment/BillComponentForm';
-import { AppointComponentList } from '../theme/Module/setup/Appointment/AppointComponentList';
-import { DocumentComponentList } from '../theme/Module/setup/Appointment/DocumentComponentList';
 //end
 //admission module
 import { AdmitComponentList } from '../theme/Module/setup/Admission/AdmitComponentList';
@@ -94,19 +87,12 @@ const routes: Routes = [
     { path: 'Billing/savebill:id', component: BillingComponentForm, canActivate: [AuthGuard] },
     { path: 'Billing/savebill', component: BillingComponentForm, canActivate: [AuthGuard] },
     
-    {
-        path: 'Appoint', component: AppointmentComponentList, canActivate: [AuthGuard],
-        children: [
-            { path: 'VitalPres:id', component: VitalPresComponentList, canActivate: [AuthGuard] },
-            { path: 'VitalPres', component: VitalPresComponentList, canActivate: [AuthGuard] },
-            { path: 'BillPres:id', component: BillComponentForm, canActivate: [AuthGuard] },
-            { path: 'BillPres', component: BillComponentForm, canActivate: [AuthGuard] },
-            { path: 'AppointPres:id', component: AppointComponentList, canActivate: [AuthGuard] },
-            { path: 'AppointPres', component: AppointComponentList, canActivate: [AuthGuard] },
-            { path: 'DocPres:id', component: DocumentComponentList, canActivate: [AuthGuard] },
-            { path: 'DocPres', component: DocumentComponentList, canActivate: [AuthGuard] },
-        ]
-    },
+    { path: 'Appoint', component: AppointmentComponentList, canActivate: [AuthGuard] },
+    // addresses of the former tab pages
+    { path: 'Appoint/VitalPres', redirectTo: 'Appoint' },
+    { path: 'Appoint/BillPres', redirectTo: 'Appoint' },
+    { path: 'Appoint/AppointPres', redirectTo: 'Appoint' },
+    { path: 'Appoint/DocPres', redirectTo: 'Appoint' },
     //admission module
     { path: 'Admit', component: AdmitComponentList, canActivate: [AuthGuard] },
     { path: 'Admit/saveAdmit:id', component: AdmitComponentForm, canActivate: [AuthGuard] },
@@ -142,12 +128,12 @@ const routes: Routes = [
         DocumentSummeryComponentList,
         ChangepasswordComponent,
         SetupDashboardComponent,       
-        PageHeaderComponent, SummaryCardsComponent, DateInputComponent, TimeInputComponent, ToneBoxComponent, FoldBoxComponent, DialogHeadComponent, AppointmentDialogComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent, ListPagerComponent,
+        DateInputComponent, TimeInputComponent, ToneBoxComponent, FoldBoxComponent, DialogHeadComponent, AppointmentDialogComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent,
         DashboardForm, SelectMenuComponent, IncomeChartComponent, PatientChartComponent,
         PatientComponentList, PatientComponentForm, 
         PrescriptionComponentList, PrescriptionComponentForm, BillingComponentForm, BillingComponentList,
         //appointment module
-        AppointmentComponentList, ScheduleBoardComponent, ScheduleCalendarComponent, VitalPresComponentList, BillComponentForm, AppointComponentList, DocumentComponentList,
+        AppointmentComponentList, ScheduleBoardComponent, ScheduleCalendarComponent,
         //end
         LabDashboardComponent, NewLabTestComponent, LabResultsComponent, LabPrintsComponent, TestPickerComponent, NewPatientDialogComponent,
         //admission module

@@ -1,248 +1,58 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">        
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Reports
-                    </h3>
-                </div>               
-            </div>            
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">          
-        </div>
-    </div>    
-    <div class="Cardview search_onTop px-2 pt-0 Report_Wrap">
+﻿<div class="hms-page">
+    <page-header heading="Reports" subtitle="Financial, patient, doctor & inventory reports"></page-header>
+
+    <div class="page-tabs">
 
 
         <ngb-tabset [destroyOnHide]="false">
             <ngb-tab title="Financial Reports"
                      *ngIf="Rights.indexOf(1) > -1 || Rights.indexOf(38) > -1 || Rights.indexOf(27) > -1|| Rights.indexOf(28) > -1|| Rights.indexOf(29) > -1|| Rights.indexOf(130) > -1">
                 <ng-template ngbTabContent>
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="row">
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(1)>-1">
-                                    <a class="report_block" routerLink="/home/PaymentSummaryRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Payment Summary Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(38)>-1">
-                                    <a class="report_block" routerLink="/home/ClinicRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Clinic wise Payment Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(27)>-1">
-                                    <a class="report_block" routerLink="/home/CashFlowRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Cash Flow Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(28)>-1">
-                                    <a class="report_block" routerLink="/home/OutstandingIncomeRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-
-                                            Outstanding Income Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(29)>-1">
-                                    <a class="report_block" routerLink="/home/TreatmentwiseRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Treatment wise Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(130)>-1">
-                                    <a class="report_block" routerLink="/home/ProlossRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Profit and Loss Report
-                                        </span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </ng-template>
+                <div class="report-links">
+                    <a *ngIf="Rights.indexOf(1)>-1" routerLink="/home/PaymentSummaryRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Payment Summary Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(38)>-1" routerLink="/home/ClinicRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Clinic wise Payment Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(27)>-1" routerLink="/home/CashFlowRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Cash Flow Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(28)>-1" routerLink="/home/OutstandingIncomeRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Outstanding Income Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(29)>-1" routerLink="/home/TreatmentwiseRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Treatment wise Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(130)>-1" routerLink="/home/ProlossRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Profit and Loss Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                </div>
+            </ng-template>
             </ngb-tab>
             <ngb-tab title="Patient Reports"*ngIf="Rights.indexOf(17) > -1 || Rights.indexOf(71) > -1 || Rights.indexOf(16) > -1|| Rights.indexOf(30) > -1|| Rights.indexOf(31) > -1|| Rights.indexOf(15) > -1|| Rights.indexOf(32) > -1|| Rights.indexOf(33) > -1">
                 <ng-template ngbTabContent>
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="row">
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(17)>-1">
-                                    <a class="report_block" routerLink="/home/PatientRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">Patient Details Report</span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(71)>-1">
-                                    <a class="report_block" routerLink="/home/ProRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">Procedure Report</span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(16)>-1">
-                                    <a class="report_block" routerLink="/home/FeeRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">Fee Report</span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(30)>-1">
-                                    <a class="report_block" routerLink="/home/OutstandingRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Outstanding Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(31)>-1">
-                                    <a class="report_block" routerLink="/home/PaymentRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Payment Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(15)>-1">
-                                    <a class="report_block" routerLink="/home/AppRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">Appointment Report</span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(32)>-1">
-                                    <a class="report_block" routerLink="/home/BirthdayRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Birthday Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(33)>-1">
-                                    <a class="report_block" routerLink="/home/FollowupRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Follow-up Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <!--<div class="col-sm-3" *ngIf="Rights.indexOf(34)>-1">
-        <a class="report_block" routerLink="/home/DetailedPatientRpt">
-            <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-            <span class="title">
-                Detailed Patient wise Fees Report
-            </span>
-        </a>
-    </div>-->
-
-                            </div>
-                        </div>
-                    </div>
-                </ng-template>
+                <div class="report-links">
+                    <a *ngIf="Rights.indexOf(17)>-1" routerLink="/home/PatientRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Patient Details Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(71)>-1" routerLink="/home/ProRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Procedure Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(16)>-1" routerLink="/home/FeeRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Fee Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(30)>-1" routerLink="/home/OutstandingRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Outstanding Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(31)>-1" routerLink="/home/PaymentRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Payment Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(15)>-1" routerLink="/home/AppRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Appointment Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(32)>-1" routerLink="/home/BirthdayRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Birthday Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(33)>-1" routerLink="/home/FollowupRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Follow-up Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(34)>-1" routerLink="/home/DetailedPatientRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Detailed Patient wise Fees Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                </div>
+            </ng-template>
             </ngb-tab>
             <ngb-tab title="Doctor Reports"*ngIf="Rights.indexOf(125) > -1 || Rights.indexOf(35) > -1 || Rights.indexOf(36) > -1|| Rights.indexOf(37) > -1|| Rights.indexOf(121) > -1">
                 <ng-template ngbTabContent>
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="row">
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(125)>-1">
-                                    <a class="report_block" routerLink="/home/DocExpenseRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Date Wise Expense Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(35)>-1">
-                                    <a class="report_block" routerLink="/home/DoctorswiseRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Date Wise Payment
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(36)>-1">
-                                    <a class="report_block" routerLink="/home/DocPaymentRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Patient Wise Payment
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(37)>-1">
-                                    <a class="report_block" routerLink="/home/DocSummaryRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Payment Summary Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(121)>-1">
-                                    <a class="report_block" routerLink="/home/UserShareRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Doctor Share Report
-                                        </span>
-                                    </a>
-                                </div>
-
-                            </div>
-                        </div>
-                    </div>
-                </ng-template>
+                <div class="report-links">
+                    <a *ngIf="Rights.indexOf(125)>-1" routerLink="/home/DocExpenseRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Date Wise Expense Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(35)>-1" routerLink="/home/DoctorswiseRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Date Wise Payment<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(36)>-1" routerLink="/home/DocPaymentRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Patient Wise Payment<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(37)>-1" routerLink="/home/DocSummaryRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Payment Summary Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(121)>-1" routerLink="/home/UserShareRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Doctor Share Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                </div>
+            </ng-template>
             </ngb-tab>
             <ngb-tab title="Inventory Reports" *ngIf="Rights.indexOf(127) > -1 || Rights.indexOf(128) > -1 || Rights.indexOf(129) > -1">
                 <ng-template ngbTabContent>
-                    <div class="row">
-                        <div class="col-sm-12">
-                            <div class="row">
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(127)>-1">
-                                    <a class="report_block" routerLink="/home/CurrentRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Current Stock
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(128)>-1">
-                                    <a class="report_block" routerLink="/home/SaleRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Sale By Patient
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(129)>-1">
-                                    <a class="report_block" routerLink="/home/PurRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Purchase Report
-                                        </span>
-                                    </a>
-                                </div>
-                                <div class="col-sm-3" *ngIf="Rights.indexOf(131)>-1">
-                                    <a class="report_block" routerLink="/home/MoveRpt">
-                                        <img src="../assets/app/media/img/icons/Report.png" class="img-fluid icon">
-                                        <span class="title">
-                                            Article Movement Report
-                                        </span>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </ng-template>
+                <div class="report-links">
+                    <a *ngIf="Rights.indexOf(127)>-1" routerLink="/home/CurrentRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Current Stock<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(128)>-1" routerLink="/home/SaleRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Sale By Patient<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(129)>-1" routerLink="/home/PurRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Purchase Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                    <a *ngIf="Rights.indexOf(131)>-1" routerLink="/home/MoveRpt"><span><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg></span>Article Movement Report<svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></a>
+                </div>
+            </ng-template>
             </ngb-tab>
         </ngb-tabset>
 

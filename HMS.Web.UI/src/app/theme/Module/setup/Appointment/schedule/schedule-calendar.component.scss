@@ -9,6 +9,11 @@ $lg: '(min-width: 1024px)';
 
 p { margin: 0; }
 
+// Outside the doctor's working hours
+@mixin closed-time {
+    background: repeating-linear-gradient(135deg, rgba($muted-foreground, .16) 0, rgba($muted-foreground, .16) 1px, transparent 1px, transparent 8px), rgba($border, .55);
+}
+
 .calendar {
     min-width: 0;
     overflow: hidden;
@@ -81,7 +86,7 @@ p { margin: 0; }
     gap: 12px;
     min-width: 0;
     min-height: 70px;
-    padding: 16px;
+    padding: 12px;
     border-left: 1px solid $border;
 
     > div { min-width: 0; }
@@ -90,10 +95,10 @@ p { margin: 0; }
 .avatar { @include square-avatar; }
 
 .doctor-name {
-    @include truncate;
+    overflow-wrap: break-word; // long names take a second line
     font-size: 14px;
     font-weight: 600;
-    line-height: 20px;
+    line-height: 18px;
 }
 
 .doctor-title {
@@ -148,6 +153,20 @@ p { margin: 0; }
     &:hover { background: rgba($accent, .4); }
     &:focus-visible { background: $accent; }
     &:hover svg, &:focus-visible svg { opacity: 1; }
+
+    &.closed {
+        cursor: not-allowed;
+
+        svg { display: none; }
+    }
+}
+
+.closed-time {
+    @include closed-time;
+    position: absolute;
+    right: 0;
+    left: 0;
+    pointer-events: none;
 }
 
 .event {
@@ -252,6 +271,7 @@ p { margin: 0; }
 
 .legend-items {
     display: flex;
+    flex-wrap: wrap;
     gap: 12px;
 
     span {
@@ -266,6 +286,15 @@ p { margin: 0; }
         border-radius: 50%;
     }
 
+    .box {
+        width: 14px;
+        height: 10px;
+        border: 1px solid $border;
+        border-radius: 3px;
+        background: $card;
+    }
+
+    .closed-box { @include closed-time; }
     .scheduled { background: $primary; }
     .arrival { background: $success-foreground; }
     .missed { background: $danger-foreground; }

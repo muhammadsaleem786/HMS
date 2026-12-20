@@ -7,6 +7,7 @@ import { CommonService } from '../../../../CommonService/CommonService';
 import { EncryptionService } from '../../../../CommonService/encryption.service';
 import { LoaderService } from '../../../../CommonService/LoaderService';
 import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
+import { SummaryCard } from '../../../components/summary-cards.component';
 @Component({
     moduleId: module.id,
     templateUrl: 'ExpenseComponentList.html',
@@ -18,6 +19,7 @@ export class ExpenseComponentList {
     public PModel = new PaginationModel();
     public PConfig = new PaginationConfig();
     public ExpenseList: any[] = [];
+    public Cards: SummaryCard[] = [];
     public IsList: boolean = true;
     public ID: number = 10;
     public Rights: any;
@@ -35,7 +37,17 @@ export class ExpenseComponentList {
         this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
         this.ControlRights = this._CommonService.ScreenRights("14");
     }
+    private SetCards(summary: any): void {
+        const money = (value: any) => this._CommonService.Money(value);
+        this.Cards = [
+            { label: 'Total Expenses', value: money(summary.Total), icon: 'receipt-text', tone: 'primary' },
+            { label: 'Paid', value: money(summary.Paid), icon: 'wallet', tone: 'success' },
+            { label: 'Due', value: money(summary.Due), icon: 'hand-coins', tone: 'warning' },
+            { label: 'This Month', value: money(summary.ThisMonth), icon: 'calendar-days', tone: 'info' }
+        ];
+    }
     ngOnInit() {
+        this.SetCards({});
         this.PModel.SortName = "";
         this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);
         this.selectPage(this.PModel.CurrentPage);
@@ -48,7 +60,7 @@ export class ExpenseComponentList {
         if (this.PModel.SearchText == '')
             this.loader.ShowLoader();
         this.Id = "0";
-        let selectValue = localStorage.getItem('selectedExpValue');
+        let selectValue = localStorage.getItem('selectedExpValue') || 'A';
         if (selectValue != "null" && selectValue != "") {
             this.selectedValue = selectValue;
             if (selectValue == "D") {
@@ -67,6 +79,7 @@ export class ExpenseComponentList {
             .GetList(this.PModel.CurrentPage, this.PModel.RecordPerPage, this.PModel.VisibleColumnInfo, this.PModel.SortName, this.PModel.SortOrder, this.PModel.SearchText, this.PModel.FilterID, this.PModel.VisibleFilter).then(m => {
                 this.PModel.TotalRecord = m.TotalRecord;
                 this.ExpenseList = m.DataList;
+                if (m.OtherData2Model) this.SetCards(m.OtherData2Model);
                 this.CategoryList = m.OtherDataModel;
                 this.CategoryList.push({ "ID": "A", "Value": "All" }, { "ID": "D", "Value": "Due" })
                 this.getPages(this.PModel.TotalRecord, this.PModel.RecordPerPage);

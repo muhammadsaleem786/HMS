@@ -1,18 +1,9 @@
-﻿<div class="col-sm-12 AddRoleWraper">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8 no-padding">
-            <h3 class="page-heading mt-d-inline-block" *ngIf="IsEdit">
-                Update Vendor
-            </h3>
-            <h3 class="page-heading mt-d-inline-block" *ngIf="IsEdit==false">
-                Add New Vendor
-            </h3>
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
-            <a class="btn btn-light mr-1" routerLink="/home/Vendor">Back</a>
-        </div>
-    </div>
-    <div class="row Cardview padding-20 m-0">
+﻿<div class="hms-page">
+    <page-header [heading]="IsEdit ? 'Update Vendor' : 'Add New Vendor'" subtitle="Vendor & contact details">
+        <a class="adm-button back" routerLink="/home/Vendor"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-left"></use></svg><span>Back</span></a>
+    </page-header>
+
+    <div class="page-panel padded">
 
 
         <div class="col-sm-12">
@@ -21,7 +12,7 @@
                     <div class="col-sm-6">
                         <div class="row">
                             <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> First Name*</label>
+                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> First Name</label>
                             </div>
                             <div class="col-8">
                                 <div class="form-group small-input">
@@ -36,7 +27,7 @@
                     <div class="col-sm-6">
                         <div class="row">
                             <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Last Name*</label>
+                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Last Name</label>
                             </div>
                             <div class="col-8">
                                 <div class="form-group small-input">
@@ -65,7 +56,7 @@
                     <div class="col-sm-6">
                         <div class="row">
                             <div class="col-4 text-right">
-                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Vendor Phone*</label>
+                                <label class="form-control-label mt-2 pl-0 required" for="input-username"> Vendor Phone</label>
                             </div>
                             <div class="col-8">
                                 <div class="form-group small-input">
@@ -179,7 +170,7 @@
                         </div>
                     </div>
                 </div>
-                <div class="modal-footer">
+                <div class="page-foot">
                     <button type="submit" class="btn btn-primary" *ngIf="!IsEdit && ControlRights.CreateRights">Save</button>
                     <button type="submit" class="btn btn-primary" *ngIf="IsEdit && ControlRights.EditRights">Update</button>
                     <button type="button" class="btn btn-red btnDel pull-left" *ngIf="IsEdit && ControlRights.DeleteRights" (click)="Delete()">Delete</button>

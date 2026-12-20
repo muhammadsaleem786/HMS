@@ -25,7 +25,7 @@
                     <div class="field">
                         <label for="PatientSearchByName">Patient search</label>
                         <div class="with-button">
-                            <input type="text" id="PatientSearchByName" placeholder="Search by mobile, name or MR number" autocomplete="off"
+                            <input type="text" id="PatientSearchByName" placeholder="Search by mobile number" autocomplete="off"
                                    formControlName="PatientName" [(ngModel)]="model.PatientName" (click)="patientSearch.emit()" (focusout)="patientLeft.emit()">
                             <button type="button" class="square-button" *ngIf="canAddPatient" aria-label="Add new patient" title="Add new patient" (click)="addPatient.emit()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-plus"></use></svg></button>
                         </div>

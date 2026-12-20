@@ -7,7 +7,7 @@
     <div class="menu-area">
         <p class="menu-label">Menu</p>
         <ul class="menu" [hidden]="!DashboardMenu.IsShowMenus() || _AsidebarService.MenuId() !== 1">
-            <li *ngFor="let item of menuItems" routerLinkActive="active">
+            <li *ngFor="let item of menuItems" [class.active]="IsActive(item)">
                 <a [routerLink]="item.link" [title]="item.label">
                     <svg aria-hidden="true"><use [attr.xlink:href]="iconUrl + item.icon"></use></svg>
                     <span>{{item.label}}</span>

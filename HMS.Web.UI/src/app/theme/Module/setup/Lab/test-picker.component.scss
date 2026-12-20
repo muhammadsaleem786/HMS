@@ -1,0 +1,89 @@
+@import '../../../tokens';
+
+:host {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.test-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 8px;
+    max-height: 256px;
+    padding: 8px;
+    overflow-y: auto;
+    border: 1px solid rgba($border, .5);
+    border-radius: 20px;
+
+    label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin: 0;
+        padding: 12px;
+        border: 1px solid rgba($border, .5);
+        border-radius: 16px;
+        background: $card;
+        color: $foreground;
+        font-size: 14px;
+        font-weight: 400;
+        line-height: 20px;
+        cursor: pointer;
+
+        &.checked {
+            border-color: rgba($primary, .4);
+            background: rgba($accent, .5);
+        }
+    }
+
+    input {
+        flex-shrink: 0;
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: $primary;
+    }
+
+    i { font-style: normal; }
+
+    small {
+        display: block;
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    svg {
+        @include icon(16px);
+        color: $primary;
+    }
+}
+
+.test {
+    flex: 1;
+    min-width: 0;
+}
+
+.name {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+
+.price {
+    flex-shrink: 0;
+    text-align: right;
+
+    b {
+        display: block;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+    }
+
+    small { font-size: 11px; line-height: 16.5px; }
+}

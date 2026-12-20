@@ -36,9 +36,12 @@ namespace HMS.Web.API.Areas.Admission.Controllers
         private readonly Iemr_patientService _emr_patientService;
         private readonly Iadm_companyService _adm_companyService;
         private readonly Iadm_userService _adm_userService;
+        private readonly Iipd_procedure_mfService _ipd_procedure_mfService;
+        private readonly Iipd_paymentService _ipd_paymentService;
 
         public ipd_admissionController(IUnitOfWorkAsync unitOfWorkAsync, Iemr_service_mfService emr_service_mfService, Iemr_patient_billService emr_patient_billService, Iipd_admissionService service, Iemr_appointment_mfService emr_appointment_mfService,
-           Iadm_userService adm_userService, Isys_drop_down_valueService sys_drop_down_valueService, Iemr_patientService emr_patientService, Iadm_companyService adm_companyService)
+           Iadm_userService adm_userService, Isys_drop_down_valueService sys_drop_down_valueService, Iemr_patientService emr_patientService, Iadm_companyService adm_companyService,
+           Iipd_procedure_mfService ipd_procedure_mfService, Iipd_paymentService ipd_paymentService)
         {
             _unitOfWorkAsync = unitOfWorkAsync;
             _service = service;
@@ -49,6 +52,8 @@ namespace HMS.Web.API.Areas.Admission.Controllers
             _emr_patientService = emr_patientService;
             _adm_companyService = adm_companyService;
             _adm_userService = adm_userService;
+            _ipd_procedure_mfService = ipd_procedure_mfService;
+            _ipd_paymentService = ipd_paymentService;
         }
         [HttpPost]
         [HttpGet]
@@ -539,8 +544,14 @@ namespace HMS.Web.API.Areas.Admission.Controllers
                 var BedList = bedList;
 
 
+                // Beds of the other patients who are still admitted
+                var occupiedBeds = _service.Queryable()
+                    .Where(a => a.CompanyId == companyId && a.DischargeDate == null && a.ID != ID && a.BedId != null)
+                    .Select(a => a.BedId).Distinct().ToList();
+
                 objResponse.ResultSet = new
                 {
+                    OccupiedBedIds = occupiedBeds,
                     RoomList = RoomList,
                     WardList = WardList,
                     BedList = BedList,
@@ -602,7 +613,7 @@ namespace HMS.Web.API.Areas.Admission.Controllers
         [HttpPut]
         [HttpGet]
         [ActionName("DischargePatient")]
-        public async Task<ResponseInfo> DischargePatient(string Id)
+        public async Task<ResponseInfo> DischargePatient(string Id, DateTime? DischargeDate = null)
         {
             var objResponse = new ResponseInfo();
             try
@@ -618,8 +629,15 @@ namespace HMS.Web.API.Areas.Admission.Controllers
                 var findIPD = _service.Queryable().Where(a => a.ID == ID && a.CompanyId == CompanyID).FirstOrDefault();
                 if (findIPD != null)
                 {
-                    findIPD.DischargeDate = DateTime.Now;
-                    findIPD.DischargeTime = DateTime.Now.TimeOfDay;
+                    DateTime now = DateTime.Now;
+                    if (DischargeDate != null && (DischargeDate.Value.Date < findIPD.AdmissionDate.Date || DischargeDate.Value.Date > now.Date))
+                    {
+                        objResponse.IsSuccess = false;
+                        objResponse.ErrorMessage = "Discharge date must be between the admission date and today.";
+                        return objResponse;
+                    }
+                    findIPD.DischargeDate = DischargeDate == null ? now : DischargeDate.Value.Date + now.TimeOfDay;
+                    findIPD.DischargeTime = now.TimeOfDay;
                     _service.Update(findIPD);
                 }
                 try
@@ -663,7 +681,7 @@ namespace HMS.Web.API.Areas.Admission.Controllers
                     z.Value,
                 }).ToList();
                 objResult.OtherDataModel = categoryList;
-
+                objResult.OtherData2Model = AdmissionFigures(CompanyID);
             }
             catch (Exception ex)
             {
@@ -672,5 +690,25 @@ namespace HMS.Web.API.Areas.Admission.Controllers
             return objResult;
         }
 
+        /// <summary>The figures above the admission list: they cover all admissions, not only the page shown.</summary>
+        private object AdmissionFigures(decimal CompanyID)
+        {
+            var admissions = _service.Queryable().Where(a => a.CompanyId == CompanyID);
+            var admitted = admissions.Where(a => a.DischargeDate == null);
+            var cost = _ipd_procedure_mfService.Queryable().Where(p => p.CompanyId == CompanyID)
+                .GroupBy(p => p.AdmissionId)
+                .Select(g => new { g.Key, Amount = g.Sum(p => p.Price - p.Discount) }).ToList();
+            var paid = _ipd_paymentService.Queryable().Where(p => p.CompanyId == CompanyID)
+                .GroupBy(p => p.AdmissionId)
+                .Select(g => new { g.Key, Amount = g.Sum(p => p.Amount) }).ToDictionary(g => g.Key, g => g.Amount);
+            return new
+            {
+                Admitted = admitted.Count(),
+                OccupiedBeds = admitted.Count(a => a.BedId != null || a.RoomId != null),
+                Discharged = admissions.Count(a => a.DischargeDate != null),
+                // What each admission still owes; one that paid in advance does not lower the debt of another
+                Outstanding = cost.Sum(c => Math.Max(0, c.Amount - (paid.ContainsKey(c.Key) ? paid[c.Key] : 0)))
+            };
+        }
     }
 }

@@ -130,6 +130,7 @@ namespace HMS.Repository.Repositories.Lab
             string departmentId = "";
             string statusId = "";
             string sampleTypeId = "";
+            string card = "";
             if (!string.IsNullOrWhiteSpace(FilterID))
             {
                 var filters = FilterID.Split(',');
@@ -137,6 +138,7 @@ namespace HMS.Repository.Repositories.Lab
                 departmentId = filters.Length > 0 ? filters[0] : "";
                 statusId = filters.Length > 1 ? filters[1] : "";
                 sampleTypeId = filters.Length > 2 ? filters[2] : "";
+                card = filters.Length > 3 ? filters[3] : "";
             }
             var objResult = new PaginationResult();
             try
@@ -181,18 +183,17 @@ namespace HMS.Repository.Repositories.Lab
                     filteredData = filteredData.Where(x =>
                         x.emr_investigation.SampleId == sampleId);
                 }
-                var baseQuery = repository.Queryable().Where(x => x.CompanyId == CompanyID);
-                var dashboardCounts = baseQuery
-                       .GroupBy(x => 1)
-                       .Select(g => new
-                       {
-                           PendingTests = g.Count(x => x.StatusId == 1),
-                           InProgressTests = g.Count(x => x.StatusId == 2),
-                           CompletedToday = g.Count(x => x.StatusId == 4 && x.ModifiedDate.HasValue && DbFunctions.TruncateTime(x.ModifiedDate.Value) == DbFunctions.TruncateTime(DateTime.Now)),
-                           UrgentTests = g.Count(x => x.PriorityId == 2)
-                       }).FirstOrDefault();
+                if (!string.IsNullOrEmpty(card))
+                    filteredData = filteredData.Where(CardFilter(card));
 
-                objResult.OtherDataModel = dashboardCounts;
+                var baseQuery = repository.Queryable().Where(x => x.CompanyId == CompanyID);
+                objResult.OtherDataModel = new
+                {
+                    PendingTests = baseQuery.Count(CardFilter("Pending")),
+                    InProgressTests = baseQuery.Count(CardFilter("InProgress")),
+                    CompletedToday = baseQuery.Count(CardFilter("CompletedToday")),
+                    UrgentTests = baseQuery.Count(CardFilter("Urgent"))
+                };
 
                 if (string.IsNullOrEmpty(PFilter.OrderBy))
                     PFilter.OrderBy = "ID";
@@ -207,7 +208,9 @@ namespace HMS.Repository.Repositories.Lab
                                                                   OrderBySampleName ? c.SerialNo : "0"
                                                              );
 
-                if (PFilter.IsOrderAsc)
+                if (!OrderByName && !OrderByPatientName && !OrderBySampleName)
+                    filteredData = filteredData.OrderByDescending(c => c.ID); // the newest first, on all pages
+                else if (PFilter.IsOrderAsc)
                     filteredData = filteredData.OrderBy(orderingFunction);
                 else
                     filteredData = filteredData.OrderByDescending(orderingFunction);
@@ -264,6 +267,21 @@ namespace HMS.Repository.Repositories.Lab
                 throw ex;
             }
             return objResult;
+        }
+
+        /// <summary>The tests of a summary card of the lab page; "Open" are the ones that are not completed.</summary>
+        private static Expression<Func<lab_patient_test, bool>> CardFilter(string card)
+        {
+            DateTime today = DateTime.Today, tomorrow = today.AddDays(1);
+            switch (card)
+            {
+                case "Pending": return x => x.StatusId == 1;
+                case "InProgress": return x => x.StatusId == 3;
+                case "CompletedToday": return x => x.StatusId == 4 && x.ModifiedDate >= today && x.ModifiedDate < tomorrow;
+                case "Urgent": return x => x.PriorityId == 2;
+                case "Open": return x => x.StatusId != 4;
+                default: return x => true;
+            }
         }
 
     }

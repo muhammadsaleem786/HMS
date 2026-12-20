@@ -1,0 +1,447 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$md: '(min-width: 768px)';
+$lg: '(min-width: 1024px)';
+$xl: '(min-width: 1280px)';
+
+@mixin small-select {
+    width: 100%;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $card;
+    color: $foreground;
+    font-family: $font-sans;
+    cursor: pointer;
+
+    &:focus {
+        outline: none;
+        box-shadow: 0 0 0 2px $primary;
+    }
+}
+
+.soft {
+    color: $muted-foreground;
+    font-size: 12px;
+    font-weight: 400;
+    line-height: 16px;
+}
+
+// New Test and Enter Results
+
+.shortcuts {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @media #{$xl} { max-width: 768px; }
+
+    button {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+        padding: 12px;
+        border: 1px solid rgba($border, .5);
+        border-radius: 20px;
+        background: $card;
+        box-shadow: $shadow-card;
+        color: $foreground;
+        font-family: $font-sans;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color .15s $ease, background-color .15s $ease;
+
+        @media #{$sm} {
+            gap: 16px;
+            padding: 16px;
+        }
+
+        &:hover {
+            border-color: rgba($primary, .4);
+            background: rgba($accent, .3);
+        }
+
+        &:focus { outline: none; }
+        &:focus-visible { box-shadow: 0 0 0 2px $primary; }
+    }
+
+    .tile {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 20px;
+        background: $accent;
+        color: $primary;
+
+        @media #{$sm} {
+            width: 48px;
+            height: 48px;
+        }
+
+        svg { @include icon(20px, 1.6); }
+    }
+
+    .text { min-width: 0; }
+
+    b {
+        display: block;
+        font-family: $font-display;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 24px;
+
+        @media #{$sm} {
+            font-size: 18px;
+            line-height: 28px;
+        }
+    }
+
+    .text span {
+        @include truncate;
+        display: block;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+
+        @media #{$sm} {
+            font-size: 14px;
+            line-height: 20px;
+        }
+    }
+}
+
+// Figures that also filter the list
+
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @media #{$xl} { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    button {
+        display: block;
+        min-width: 0;
+        padding: 16px;
+        border: 1px solid rgba($border, .4);
+        border-radius: 20px;
+        box-shadow: $shadow-card;
+        color: $foreground;
+        font-family: $font-sans;
+        text-align: left;
+        cursor: pointer;
+        transition: border-color .15s $ease;
+
+        @media #{$sm} { padding: 20px; }
+
+        &:hover { border-color: rgba($primary, .4); }
+        &:focus { outline: none; }
+
+        &.chosen, &:focus-visible {
+            border-color: $primary;
+            box-shadow: 0 0 0 1px $primary;
+        }
+    }
+
+    @each $name, $colors in $tones {
+        .tone-#{$name} { background: linear-gradient(115deg, $card, nth($colors, 1)); }
+    }
+
+    .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+    }
+
+    .label {
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 16.5px;
+        text-transform: uppercase;
+
+        @media #{$sm} {
+            font-size: 12px;
+            line-height: 16px;
+        }
+    }
+
+    .value {
+        display: block;
+        margin-top: 12px;
+        font-family: $font-display;
+        font-size: 30px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 36px;
+    }
+}
+
+// List
+
+.cases {
+    min-width: 0;
+    overflow: hidden;
+    border: 1px solid rgba($border, .5);
+    border-radius: 24px;
+    background: $card;
+    box-shadow: $shadow-card;
+
+    > header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+        padding: 16px;
+
+        @media #{$sm} { padding: 20px; }
+    }
+
+    .heading { margin-right: auto; }
+
+    h2 {
+        font-family: $font-display;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 24px;
+    }
+
+    .count {
+        display: inline-block;
+        margin-left: 4px;
+        padding: 2px 8px;
+        border-radius: 999px;
+        background: $accent;
+        color: $accent-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .heading .adm-note { margin-top: 4px; }
+
+    .adm-search {
+        width: 100%;
+
+        input { background: $background; }
+        @media #{$lg} { width: 288px; }
+    }
+}
+
+.filters {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    width: 100%;
+
+    @media #{$sm} { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media #{$lg} { width: auto; }
+
+    select {
+        @include small-select;
+        height: 40px;
+        padding: 0 12px;
+        font-size: 14px;
+
+        @media #{$lg} { width: 160px; }
+    }
+}
+
+.table-scroll {
+    display: none;
+    overflow-x: auto;
+    border-top: 1px solid $border;
+
+    @media #{$md} { display: block; }
+}
+
+table {
+    width: 100%;
+    min-width: 1080px;
+    border-collapse: separate; // keeps the borders of the fixed column
+    border-spacing: 0;
+
+    th, td {
+        padding: 12px;
+        border: 0;
+        text-align: left;
+        vertical-align: middle;
+
+        &:first-child { padding-left: 16px; }
+        &:last-child { padding-right: 16px; }
+
+        @media #{$xl} {
+            padding-right: 16px;
+            padding-left: 16px;
+
+            &:first-child { padding-left: 20px; }
+            &:last-child { padding-right: 20px; }
+        }
+    }
+
+    th {
+        background: rgba($muted, .4);
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 16.5px;
+        text-transform: uppercase;
+    }
+
+    td {
+        padding-top: 14px;
+        padding-bottom: 14px;
+        border-top: 1px solid rgba($border, .5);
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    tbody tr:hover { background: rgba($accent, .2); }
+
+    .fixed {
+        position: sticky;
+        right: 0;
+        z-index: 1;
+        background: $card;
+        text-align: right;
+    }
+
+    .number {
+        padding: 4px 8px;
+        border-radius: 12px;
+        background: $accent;
+        color: $primary;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    .test {
+        max-width: 208px;
+        font-weight: 500;
+    }
+
+    .patient {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 144px;
+
+        b {
+            display: block;
+            font-weight: 500;
+        }
+    }
+
+    .avatar {
+        display: flex;
+        flex-shrink: 0;
+        align-items: center;
+        justify-content: center;
+        width: 32px;
+        height: 32px;
+        border-radius: 16px;
+        background: $accent;
+        color: $primary;
+        font-size: 11px;
+        font-weight: 600;
+    }
+
+    .soft { display: block; }
+    .nowrap { white-space: nowrap; }
+    .sample { margin-top: 4px; }
+
+    .line {
+        display: block;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+
+    .department {
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 6px;
+
+    select {
+        @include small-select;
+        width: 144px;
+        height: 36px;
+        padding: 0 8px;
+        font-size: 12px;
+    }
+}
+
+.more {
+    @include outline-button(36px, 12px);
+    color: $primary;
+
+    &::after { content: none; }
+}
+
+// A test on a phone
+article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 16px;
+    border-top: 1px solid $border;
+
+    @media #{$md} { display: none; }
+
+    .top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+
+        > div { min-width: 0; }
+    }
+
+    .name {
+        margin-top: 4px;
+        font-weight: 500;
+    }
+
+    .owner {
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    .facts {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+
+        b {
+            color: $foreground;
+            font-weight: 500;
+        }
+    }
+}
+
+.adm-empty { border-top: 1px solid $border; }
+
+list-pager {
+    padding: 16px;
+    border-top: 1px solid $border;
+}

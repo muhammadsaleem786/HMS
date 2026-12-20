@@ -21,6 +21,7 @@ namespace HMS.Entities.CustomModel
         public decimal PatientId { get; set; }
         public string CreatedBy { get; set; }
         public string Note { get; set; }
+        public string Reason { get; set; }
         public int Gender { get; set; }
         public string Image { get; set; }
     }

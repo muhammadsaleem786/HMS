@@ -1,355 +1,153 @@
-﻿<div class="tab-pane" id="Procedure">
-    <div class="row">
-        <div class="col">
-            <div class="tab-pane active" id="Procedure">
-                <div class="text-right mb-2" *ngIf="ProeduresRights.CreateRights">
-                    <button class="btn btn-danger btn-sm" (click)="AddProedures(NewProcedure)" [disabled]="DischargeDate != null"><i class="icon icon-plus"></i>Add Proedures </button>
-                </div>
-                <div class="TableView">
-                    <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                        <div class="uk-overflow-container col-sm-12 p-0">
-                            <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                                <thead class="grid-header">
-                                    <tr>
-                                        <th>
-                                            Date
-                                        </th>
-                                        <th>
-                                            Procedure
-                                        </th>
-                                        <th>
-                                            Price
-                                        </th>
-                                        <th>Discount</th>
-                                        <th>Invoice Amount</th>
-                                        <th>
-                                            Action
-                                        </th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let item of ProcedureList">
-                                        <td>{{item.Date |date: 'MM/dd/yyyy'}}</td>
-                                        <td>
-                                            {{item.PatientProcedure}}
-                                        </td>
-                                        <td>
-                                            {{item.Price}}
-                                        </td>
-                                        <td>
-                                            {{item.Discount}}
-                                        </td>
-                                        <td>
-                                            {{item.Balance}}
-                                        </td>
-
-
-                                        <td>
-                                            <span class="icon icon mr-3" (click)="Edit(item.ID)">
-                                                <i class="icon icon-pencil2"></i>
-                                            </span>
-                                            <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="ProeduresRights.DeleteRights" [disabled]="DischargeDate != null">
-                                                <i class="icon icon-trash2 text-danger"></i>
-                                            </button>
-
-                                        </td>
-                                    </tr>
-                                    <tr [hidden]="!(ProcedureList.length == 0)" style="background:#fff;">
-                                        <td [attr.colspan]="10" align="center">
-                                            <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                            <strong class="nodateFound">No record found</strong>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                        <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                            <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                                <a (click)="selectPage(page)">
-                                    {{page}}
-                                </a>
-                            </li>
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                        </ul>
-
-                    </div>
-
-                </div>
-
-            </div>
-        </div>
-    </div>
+<div class="adm-fold-bar" *ngIf="ProeduresRights.CreateRights">
+    <button type="button" class="adm-button small primary" [disabled]="IsDischarged" (click)="AddProcedure()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Procedures</button>
 </div>
+<div class="adm-table-scroll">
+    <table class="adm-table">
+        <thead>
+            <tr>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Price / Discount</th>
+                <th>Total</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr *ngFor="let item of ProcedureList">
+                <td class="nowrap">{{item.Date | date:'dd/MM/yyyy'}}</td>
+                <td><b>{{item.PatientProcedure}}</b><small>Procedure</small></td>
+                <td class="digits">{{currency}} {{(item.Price || 0) | number:'1.0-2'}}<small>Discount: {{currency}} {{(item.Discount || 0) | number:'1.0-2'}}</small></td>
+                <td class="digits nowrap">{{currency}} {{(item.Price || 0) - (item.Discount || 0) | number:'1.0-2'}}</td>
+                <td>
+                    <div class="row-buttons">
+                        <button type="button" class="adm-button small square plain" title="Edit" [attr.aria-label]="'Edit ' + item.PatientProcedure" (click)="Edit(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#pencil"></use></svg></button>
+                        <button type="button" class="adm-button small square plain danger" *ngIf="ProeduresRights.DeleteRights" [disabled]="IsDischarged" title="Delete" [attr.aria-label]="'Delete ' + item.PatientProcedure" (click)="Delete(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
+                    </div>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+<p class="adm-empty" *ngIf="IsLoaded && !ProcedureList.length">No procedures added yet.</p>
+<list-pager class="adm-table-foot" *ngIf="PModel.TotalRecord > PModel.RecordPerPage" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="GoToPage($event)"></list-pager>
 
 <ng-template #NewProcedure let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            New Procedure
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <form [formGroup]="Form1" novalidate (ngSubmit)="ProcedureSaveOrUpdate(Form1.valid)">
-        <div class="modal-body">
+    <dialog-head [heading]="model.ID ? 'Update Procedure' : 'New Procedure'" note="Procedure details, charged items, medication used and expenses." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveProcedure()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="field">
+                    <label for="txtService">Procedure<span class="star">*</span></label>
+                    <input type="text" id="txtService" name="PatientProcedure" placeholder="Search Service" autocomplete="off" [(ngModel)]="model.PatientProcedure" (focus)="LoadService()">
+                    <small *ngIf="submitted && !model.PatientProcedure">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="procedure-date">Date</label>
+                    <date-input inputId="procedure-date" name="Date" [(ngModel)]="model.Date"></date-input>
+                </div>
+                <div class="field">
+                    <label for="procedure-cpt">CPT Code</label>
+                    <select id="procedure-cpt" name="CPTCodeId" [(ngModel)]="model.CPTCodeId">
+                        <option [ngValue]="undefined">Select code</option>
+                        <option *ngFor="let item of CPTCodeList" [value]="item.ID">{{item.Value}}</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="procedure-time">Time</label>
+                    <input type="time" id="procedure-time" name="Time" [(ngModel)]="model.Time">
+                </div>
+                <div class="field">
+                    <label for="procedure-location">Procedure Location</label>
+                    <input type="text" id="procedure-location" name="Location" autocomplete="off" [(ngModel)]="model.Location">
+                </div>
+                <div class="field">
+                    <label for="procedure-physician">Physician<span class="star">*</span></label>
+                    <input type="text" id="procedure-physician" name="Physician" autocomplete="off" [(ngModel)]="model.Physician">
+                    <small *ngIf="submitted && !model.Physician">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="procedure-price">Price ({{currency}})</label>
+                    <input type="text" inputmode="decimal" id="procedure-price" name="Price" autocomplete="off" [(ngModel)]="model.Price" (ngModelChange)="CalAmount()" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                </div>
+                <div class="field">
+                    <label for="procedure-assistant">Assistant</label>
+                    <input type="text" id="procedure-assistant" name="Assistant" autocomplete="off" [(ngModel)]="model.Assistant">
+                </div>
+                <div class="field">
+                    <label for="procedure-discount">Discount ({{currency}})</label>
+                    <input type="text" inputmode="decimal" id="procedure-discount" name="Discount" autocomplete="off" [(ngModel)]="model.Discount" (ngModelChange)="CalAmount()" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                </div>
+                <div class="field">
+                    <label for="procedure-total">Total ({{currency}})</label>
+                    <input type="text" id="procedure-total" readonly [value]="model.PaidAmount || 0">
+                </div>
+                <div class="field wide">
+                    <label for="procedure-notes">Notes</label>
+                    <textarea id="procedure-notes" class="short" name="Notes" placeholder="Notes Here..." [(ngModel)]="model.Notes"></textarea>
+                </div>
 
-            <div class="row">
-                <div class="col-sm-6">
-                    <div class="row form-group">
-                        <div class="col-4 text-">
-                            <label class="required"> Procedure </label>
+                <section class="adm-part-box wide">
+                    <h3>Charged Items</h3>
+                    <div class="adm-rows item-rows" [class.with-batch]="row.IsBatch" *ngFor="let row of Charged; let i = index">
+                        <div class="field">
+                            <label [attr.for]="'txtItem_' + i">Item</label>
+                            <input type="text" id="txtItem_{{i}}" [name]="'item' + i" autocomplete="off" placeholder="Search item" [(ngModel)]="row.Item" (focus)="LoadItem(row, i)">
                         </div>
-                        <div class="col-8">
-                            <input type="text" id="txtService" class="form-control form-control-sm form-control-alternative" formControlName="PatientProcedure" [(ngModel)]="model.PatientProcedure" (click)="LoadService()" placeholder="Search Service" autocomplete="off">
+                        <div class="field" *ngIf="row.IsBatch">
+                            <label [attr.for]="'txtBatch_' + i">Batch<span class="star">*</span></label>
+                            <input type="text" id="txtBatch_{{i}}" [name]="'batch' + i" autocomplete="off" placeholder="Search batch" [(ngModel)]="row.Batch" (focus)="LoadBatch(row, i)">
                         </div>
+                        <div class="field">
+                            <label [attr.for]="'item-quantity-' + i">Quantity</label>
+                            <input type="number" [id]="'item-quantity-' + i" [name]="'quantity' + i" [(ngModel)]="row.Quantity">
+                        </div>
+                        <button type="button" class="adm-button small square plain danger" *ngIf="!IsDischarged" title="Remove" aria-label="Remove item" (click)="Charged.splice(i, 1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
                     </div>
-                    <div class="row form-group">
-                        <div class="col-4 text-">
-                            <label> CPT Code </label>
+                    <button type="button" class="adm-button small" [disabled]="IsDischarged" (click)="AddCharged()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Charged Item</button>
+                </section>
+
+                <section class="adm-part-box wide">
+                    <h3>Medication Used</h3>
+                    <div class="adm-rows item-rows" *ngFor="let row of Medicines; let i = index">
+                        <div class="field">
+                            <label [attr.for]="'txtMedicine_' + i">Medication Used</label>
+                            <input type="text" id="txtMedicine_{{i}}" [name]="'medicine' + i" autocomplete="off" placeholder="Search medicine" [(ngModel)]="row.MedicineName" (focus)="LoadMedicine(row, i)">
                         </div>
-                        <div class="col-8">
-                            <select class="form-control form-control-sm" formControlName="CPTCodeId" [(ngModel)]="model.CPTCodeId">
-                                <option *ngFor="let item of CPTCodeList" [value]="item.ID">
-                                    {{item.Value}}
-                                </option>
+                        <div class="field">
+                            <label [attr.for]="'medicine-quantity-' + i">Quantity</label>
+                            <input type="number" [id]="'medicine-quantity-' + i" [name]="'used' + i" [(ngModel)]="row.Quantity">
+                        </div>
+                        <button type="button" class="adm-button small square plain danger" *ngIf="!IsDischarged" title="Remove" aria-label="Remove medicine" (click)="Medicines.splice(i, 1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
+                    </div>
+                    <button type="button" class="adm-button small" [disabled]="IsDischarged" (click)="AddMedicine()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Medication</button>
+                </section>
+
+                <section class="adm-part-box wide">
+                    <h3>Expenses</h3>
+                    <div class="adm-rows expense-rows" *ngFor="let row of Expenses; let i = index">
+                        <div class="field">
+                            <label [attr.for]="'expense-category-' + i">Category</label>
+                            <select [id]="'expense-category-' + i" [name]="'category' + i" [(ngModel)]="row.CategoryId">
+                                <option *ngFor="let item of CategoryList" [value]="item.ID">{{item.Value}}</option>
                             </select>
                         </div>
+                        <div class="field">
+                            <label [attr.for]="'expense-amount-' + i">Amount</label>
+                            <input type="text" inputmode="decimal" [id]="'expense-amount-' + i" [name]="'amount' + i" autocomplete="off" [(ngModel)]="row.Amount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                        </div>
+                        <div class="field">
+                            <label [attr.for]="'expense-remarks-' + i">Remarks</label>
+                            <input type="text" [id]="'expense-remarks-' + i" [name]="'remarks' + i" autocomplete="off" [(ngModel)]="row.Description">
+                        </div>
+                        <button type="button" class="adm-button small square plain danger" *ngIf="!IsDischarged" title="Remove" aria-label="Remove expense" (click)="Expenses.splice(i, 1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
                     </div>
-
-                    <div class="row form-group">
-                        <div class="col-4 text-">
-                            <label>Procedure Location </label>
-                        </div>
-                        <div class="col-8">
-                            <input class="form-control" formControlName="Location" [(ngModel)]="model.Location" />
-                        </div>
-                    </div>
-                    <div class="row form-group">
-                        <div class="col-4 text-">
-                            <label>Price </label>
-                        </div>
-                        <div class="col-8">
-                            <input class="form-control" formControlName="Price" [(ngModel)]="model.Price" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                        </div>
-                    </div>
-                    <div class="row form-group">
-                        <div class="col-4 text-">
-                            <label>Discount </label>
-                        </div>
-                        <div class="col-8">
-                            <input class="form-control" formControlName="Discount" [(ngModel)]="model.Discount"(keyup)="CalAmount()" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                        </div>
-                    </div>
-                    <div class="row form-group">
-                        <div class="col-4 text-">
-                            <label>Total </label>
-                        </div>
-                        <div class="col-8">
-                            <input class="form-control" formControlName="PaidAmount" [(ngModel)]="model.PaidAmount" readonly oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                        </div>
-                    </div>
-                </div>
-                <div class="col-sm-6 border-left">
-                    <div class="row form-group">
-                        <div class="col-4 text-right">
-                            <label>Date/Time</label>
-                        </div>
-                        <div class="col-8">
-                            <Datetime-Component formControlName="Date" placeholder="DD/MM/YYYY" [(ngModel)]="model.Date">
-                            </Datetime-Component>
-                        </div>
-                    </div>
-
-                    <div class="row form-group">
-                        <div class="col-4 text-right">
-                            <label>Time</label>
-                        </div>
-                        <div class="col-8">
-                            <input type="time" class="form-control" formControlName="Time" [(ngModel)]="model.Time" />
-                        </div>
-                    </div>
-                    <div class="row form-group">
-                        <div class="col-4 text-right">
-                            <label class="danger required">Physician </label>
-                        </div>
-                        <div class="col-8">
-                            <input class="form-control" formControlName="Physician" [(ngModel)]="model.Physician" />
-                        </div>
-                    </div>
-                    <div class="row form-group">
-                        <div class="col-4 text-right">
-                            <label>Assistant </label>
-                        </div>
-                        <div class="col-8">
-                            <input class="form-control" formControlName="Assistant" [(ngModel)]="model.Assistant" />
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row form-group mt-3">
-                <div class="col-12">
-                    <textarea class="form-control" placeholder="Notes Here..." formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
-                </div>
-            </div>
-            <hr />
-            <div class="row form-group mt-3">
-                <div class="col-sm-8">
-                    <h4>
-                        Charged Items
-                    </h4>
-                </div>
-                <div class="col-sm-12">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th>
-                                    Item
-                                </th>
-                                <th>Batch</th>
-                                <th>
-                                    Quantity
-                                </th>
-                                <th class="text-right">
-                                    Action
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let dynamic of ipd_procedure_charged_dynamicArray; let i = index;">
-                                <td>
-                                    <input class="form-control form-control-sm" id="txtItem_{{i}}" [ngModelOptions]="{standalone:true}" (click)="LoadItem(i)" [(ngModel)]="dynamic.Item" />
-                                </td>
-                                <td *ngIf="dynamic.IsBatch">
-                                    <input class="form-control form-control-sm" id="txtBatch_{{i}}" [ngModelOptions]="{standalone:true}" (click)="LoadBatch(i)" [(ngModel)]="dynamic.Batch" />
-                                </td>
-                                <td *ngIf="dynamic.IsBatch==false">
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Quantity" />
-                                </td>
-                                <td class="text-right">
-                                    <span class="btn-group" *ngIf="DischargeDate==null">
-                                        <span class="btn btn-icon" (click)="RemoveChargedRow(i)">
-                                            <i class="icon icon-trash2"></i>
-                                        </span>
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <button type="button" (click)="Addprocedure_charged()" class="btn btn-sm btn-danger" style="height:24px;" [disabled]="DischargeDate != null">Add Charged</button>
-                </div>
-            </div>
-            <hr />
-
-            <div class="row form-group mt-3">
-                <div class="col-sm-8">
-                    <h4>
-                        Medication Used
-                    </h4>
-                </div>
-                <div class="col-sm-12">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th style="width:160px;">
-                                    Medication Used
-                                </th>
-                                <th>
-                                    Quantity
-                                </th>
-
-                                <th class="text-right">
-                                    Action
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let dynamic of ipd_procedure_medication_dynamicArray; let i = index;">
-
-                                <td style="min-width:200px;">
-                                    <input type="text" placeholder="Search medicane" class="form-control form-control-sm" id="txtMedicine_{{i}}" name="Medicine" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.MedicineName" (click)="LoadMedicine(i)" autocomplete="off">
-
-                                </td>
-                                <td>
-                                    <input type="number" class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Quantity" />
-                                </td>
-                                <td class="text-right">
-                                    <span class="btn-group"*ngIf="DischargeDate==null">
-                                        <span class="btn btn-icon" (click)="RemoveMedicationRow(i)">
-                                            <i class="icon icon-trash2"></i>
-                                        </span>
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <button type="button" (click)="Addprocedure_medication()" class="btn btn-sm btn-danger py-1" style="height:24px;" [disabled]="DischargeDate != null">Add Medication</button>
-                </div>
-            </div>
-            <hr />
-            <div class="row form-group mt-3">
-                <div class="col-sm-8">
-                    <h4>
-                        Expenses
-                    </h4>
-                </div>
-                <div class="col-sm-12">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th style="width:160px;">
-                                    Category
-                                </th>
-                                <th>
-                                    Amount
-                                </th>
-                                <th>
-                                    Remarks
-                                </th>
-
-                                <th class="text-right">
-                                    Action
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let dynamic of ipd_procedure_expense_dynamicArray; let i = index;">
-                                <td style="min-width:200px;">
-                                    <select class="form-control form-control-sm form-control-alternative" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.CategoryId">
-                                        <option *ngFor="let item of CategoryList" [value]="item.ID">
-                                            {{item.Value}}
-                                        </option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="text" class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Amount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                </td>
-                                <td>
-                                    <textarea class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Description"></textarea>
-                                </td>
-                                <td class="text-right">
-                                    <span class="btn-group"*ngIf="DischargeDate==null">
-                                        <span class="btn btn-icon" (click)="Remove_procedure_expense_row(i)">
-                                            <i class="icon icon-trash2"></i>
-                                        </span>
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <button type="button" (click)="Addprocedure_expense()" class="btn btn-sm btn-danger py-1" style="height:24px;" [disabled]="DischargeDate != null">Add Expense</button>
-                </div>
+                    <button type="button" class="adm-button small" [disabled]="IsDischarged" (click)="AddExpense()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Expense</button>
+                </section>
             </div>
         </div>
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" [disabled]="DischargeDate != null">Add</button>
-            <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Cancel</button>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary" [disabled]="IsDischarged">{{model.ID ? 'Update procedure' : 'Add procedure'}}</button>
         </div>
     </form>
 </ng-template>
-

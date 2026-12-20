@@ -1,0 +1,74 @@
+<tone-box heading="Medicines & Supplies Given" icon="syringe" tone="teal" [flush]="true">
+    <ng-container box-buttons>
+        <input type="date" *ngIf="full" aria-label="Day" [(ngModel)]="Day" (ngModelChange)="ShowDay()">
+        <button type="button" class="adm-button small" [class.primary]="full" *ngIf="!discharged || full" [disabled]="discharged" (click)="Add()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>{{full ? 'Add Given Item' : 'Add'}}</button>
+        <button type="button" class="adm-button small" *ngIf="!full" (click)="viewAll.emit()">View all</button>
+    </ng-container>
+
+    <p class="adm-strip" *ngIf="!full && Groups.length">{{DayName}}{{Day | date:'dd/MM/yyyy'}}</p>
+    <div class="adm-table-scroll" *ngIf="Groups.length; else none">
+        <table class="adm-table narrow">
+            <thead class="lined">
+                <tr>
+                    <th>Item</th>
+                    <th>Route</th>
+                    <th class="center nowrap" *ngFor="let time of Times">{{time}}</th>
+                    <th class="center">Total</th>
+                    <th *ngIf="full && canDelete"><span class="sr-only">Action</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                <ng-container *ngFor="let group of Groups">
+                    <tr class="group"><th [attr.colspan]="Times.length + 4">{{group.name}}</th></tr>
+                    <tr *ngFor="let row of group.rows">
+                        <th>{{row.Medicine}}</th>
+                        <td class="soft">{{row.Route || '—'}}</td>
+                        <td class="center digits" *ngFor="let time of Times" [class.given]="row.Doses[time]" [class.none]="!row.Doses[time]">{{row.Doses[time] || '–'}}</td>
+                        <td class="center digits strong">{{row.Total}}</td>
+                        <td *ngIf="full && canDelete"><button type="button" class="adm-button small square plain danger" [disabled]="discharged" title="Delete" [attr.aria-label]="'Delete ' + row.Medicine" (click)="DeleteRow(row)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button></td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+    </div>
+    <ng-template #none><p class="adm-empty">{{full ? 'Nothing was given on this day.' : 'Nothing given yet.'}}</p></ng-template>
+</tone-box>
+
+<ng-template #GivenModal let-modal>
+    <dialog-head heading="Add Given Item" note="Record a medicine dose or supply given to the patient." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveGiven()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="field">
+                    <label for="given-date">Select Date</label>
+                    <date-input inputId="given-date" name="Date" [(ngModel)]="Model.Date"></date-input>
+                </div>
+                <div class="field">
+                    <label for="given-time">Time</label>
+                    <time-input inputId="given-time" name="Time" [(ngModel)]="Model.Time"></time-input>
+                </div>
+                <div class="field wide">
+                    <label for="txtDrug">Drug<span class="star">*</span></label>
+                    <input type="text" id="txtDrug" name="MedicineName" placeholder="Search Drug" autocomplete="off" [(ngModel)]="Model.MedicineName" (focus)="LoadItem()">
+                    <small *ngIf="submitted && !Model.DrugId">Select the drug from the list.</small>
+                </div>
+                <div class="field">
+                    <label for="given-dose">Dose (quantity)<span class="star">*</span></label>
+                    <input type="text" inputmode="decimal" id="given-dose" name="Dose" placeholder="Dose" autocomplete="off" [(ngModel)]="Model.Dose" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                    <small *ngIf="submitted && !Model.Dose">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="given-route">Route</label>
+                    <select id="given-route" name="RouteId" [(ngModel)]="Model.RouteId">
+                        <option [ngValue]="undefined">—</option>
+                        <option *ngFor="let item of RouteList" [value]="item.ID">{{item.Value}}</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary">Save</button>
+        </div>
+    </form>
+</ng-template>

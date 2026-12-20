@@ -34,3 +34,9 @@ p { margin: 0; }
         }
     }
 }
+
+:host(.arrows) button {
+    width: 32px;
+    padding: 0;
+    background: $background;
+}

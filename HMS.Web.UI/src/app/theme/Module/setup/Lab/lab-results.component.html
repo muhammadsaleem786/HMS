@@ -1,0 +1,78 @@
+<ng-template #EnterResultModal let-modal>
+    <dialog-head heading="Enter Results" [note]="Note" (close)="modal.dismiss('Cross click')"></dialog-head>
+
+    <div class="adm-body choice" *ngIf="!Test">
+        <label class="adm-search tall">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+            <input type="text" placeholder="Patient, test ID or sample ID…" aria-label="Patient, test ID or sample ID" autocomplete="off" [(ngModel)]="SearchText" (ngModelChange)="OnSearch()">
+        </label>
+        <ul>
+            <li *ngFor="let item of Cases">
+                <button type="button" (click)="LoadTest(item.testId)">
+                    <span>
+                        <b>{{item.testId}} · {{item.testName}}</b>
+                        <small>{{item.patientName}} · {{item.serialNo}}</small>
+                    </span>
+                    <i class="adm-pill tall" [ngClass]="StatusTone(item.statusId)">{{item.status}}</i>
+                </button>
+            </li>
+        </ul>
+        <p class="adm-empty" *ngIf="IsLoaded && !Cases.length">No open tests found.</p>
+    </div>
+
+    <form class="dialog-form hms-form" novalidate *ngIf="Test" (ngSubmit)="SaveResults(true)">
+        <div class="adm-body findings">
+            <dl class="facts">
+                <div class="patient">
+                    <dt>Patient</dt>
+                    <dd>{{Test.patientName}} <span>#{{Test.patientMrNo}}</span></dd>
+                    <dd class="more">{{Test.age != null ? Test.age + ' yrs · ' : ''}}{{Test.gender}}</dd>
+                </div>
+                <div>
+                    <dt>Sample</dt>
+                    <dd>{{Test.serialNo || '—'}}</dd>
+                    <dd><i class="adm-pill" [ngClass]="SampleTone(Test.sampleType)" *ngIf="Test.sampleType">{{Test.sampleType}}</i></dd>
+                </div>
+                <div>
+                    <dt>Ordered</dt>
+                    <dd>{{Test.orderedDate | date:'dd/MM/yyyy'}}</dd>
+                    <dd><i class="adm-pill tall" [ngClass]="PriorityTone(Test.priority)" *ngIf="Test.priority">{{Test.priority}}</i></dd>
+                </div>
+            </dl>
+
+            <div class="results">
+                <div class="heads" *ngIf="Parameters.length">
+                    <span>Test item</span>
+                    <span>Result</span>
+                    <span>Normal range</span>
+                    <span>Flag</span>
+                </div>
+                <div class="result" *ngFor="let item of Parameters; let i = index">
+                    <p>{{item.name}}</p>
+                    <input type="text" [name]="'result' + i" placeholder="Value" autocomplete="off" [attr.aria-label]="'Result of ' + item.name" [ngModel]="item.result" (ngModelChange)="SetResult(item, $event)">
+                    <span>{{item.refernce}} {{item.unit}}</span>
+                    <div class="flag"><i class="adm-pill tall" [ngClass]="FlagTone(item.status)" *ngIf="item.status; else noFlag">{{item.status}}</i><ng-template #noFlag>—</ng-template></div>
+                    <input type="text" class="comment" [name]="'comment' + i" placeholder="Comments (optional)" autocomplete="off" [attr.aria-label]="'Comments on ' + item.name" [(ngModel)]="item.comment">
+                </div>
+                <p class="adm-empty" *ngIf="!Parameters.length">No parameters configured for this test.</p>
+            </div>
+
+            <div class="counts" *ngIf="Parameters.length">
+                <span class="adm-pill tall danger">{{Count('Critical')}} critical</span>
+                <span class="adm-pill tall warning">{{Count('Abnormal')}} abnormal</span>
+                <span class="adm-pill tall success">{{Count('Normal')}} normal</span>
+            </div>
+
+            <div class="field">
+                <label for="lab-remarks">Remarks</label>
+                <textarea id="lab-remarks" class="short" name="Comment" placeholder="Comments for the report…" [(ngModel)]="Comment"></textarea>
+            </div>
+            <p class="adm-note">The flags appear automatically from the normal and critical ranges of the test.</p>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="button" class="adm-button draft" [disabled]="!Parameters.length" (click)="SaveResults(false)">Save draft</button>
+            <button type="submit" class="adm-button primary" [disabled]="!Parameters.length">Complete</button>
+        </div>
+    </form>
+</ng-template>

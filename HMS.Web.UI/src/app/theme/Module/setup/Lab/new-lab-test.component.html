@@ -1,0 +1,77 @@
+<ng-template #NewTestOrderModal let-modal>
+    <dialog-head heading="New Test" note="Create a new test order for a patient. Fill in patient details and select tests." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveTest()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <h3 class="wide">Patient Information</h3>
+                <div class="field wide">
+                    <label for="PatientSearch">Patient<span class="star">*</span></label>
+                    <div class="patient">
+                        <input type="text" id="PatientSearch" name="PatientName" placeholder="Search by mobile no, name or MR no" autocomplete="off" [(ngModel)]="model.PatientName" (focus)="LoadPatient()" (input)="ClearPatient()">
+                        <button type="button" class="adm-button" title="Add new patient" aria-label="Add new patient" (click)="newPatient.Open()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-plus"></use></svg></button>
+                    </div>
+                    <small *ngIf="submitted && !model.PatientId">Select the patient.</small>
+                </div>
+                <div class="field">
+                    <label for="lab-age">Age</label>
+                    <input type="text" id="lab-age" class="solid" readonly [value]="model.Age || ''">
+                </div>
+                <div class="field">
+                    <label for="lab-gender">Gender</label>
+                    <input type="text" id="lab-gender" class="solid" readonly [value]="model.Gender || ''">
+                </div>
+                <div class="field">
+                    <label for="lab-priority">Priority<span class="star">*</span></label>
+                    <select id="lab-priority" name="PriorityId" [(ngModel)]="model.PriorityId">
+                        <option *ngFor="let item of Priorities" [ngValue]="item.ID">{{item.Value}}</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="lab-physician">Referring Physician</label>
+                    <input type="text" id="lab-physician" name="ReferringPhysician" placeholder="Enter Physician" autocomplete="off" [(ngModel)]="model.ReferringPhysician">
+                </div>
+                <div class="field wide">
+                    <label for="lab-notes">Clinical Notes</label>
+                    <textarea id="lab-notes" class="short" name="ClinicalNotes" placeholder="Any clinical notes or special instructions…" [(ngModel)]="model.ClinicalNotes"></textarea>
+                </div>
+                <div class="tests wide">
+                    <h3>Select Tests <span class="star">*</span></h3>
+                    <small class="missing" *ngIf="submitted && !SelectedTests.length">Select at least one test.</small>
+                    <test-picker [tests]="Tests" [priced]="true"></test-picker>
+                    <ul class="chosen" *ngIf="SelectedTests.length">
+                        <li *ngFor="let test of SelectedTests">{{test.name}}<button type="button" [attr.aria-label]="'Remove ' + test.name" (click)="test.selected = false"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#x"></use></svg></button></li>
+                    </ul>
+                    <p class="adm-note" *ngIf="Samples">Sample collection required: {{Samples}}</p>
+                    <div class="amounts">
+                        <div>
+                            <span>Sub total</span>
+                            <span>Rs {{SubTotal | number}}</span>
+                        </div>
+                        <div>
+                            <label for="lab-discount">Discount</label>
+                            <span class="discount">
+                                <input type="text" id="lab-discount" name="Discount" placeholder="0" autocomplete="off" [(ngModel)]="model.Discount" (change)="CheckDiscount()"
+                                       oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                                <select name="DiscountType" aria-label="Type of discount" [(ngModel)]="model.DiscountType" (ngModelChange)="CheckDiscount()">
+                                    <option value="%">%</option>
+                                    <option value="PKR">PKR</option>
+                                </select>
+                            </span>
+                            <span>Rs {{Discount | number:'1.0-2'}}</span>
+                        </div>
+                        <div class="total">
+                            <span>{{SelectedTests.length}} {{SelectedTests.length === 1 ? 'test' : 'tests'}} selected</span>
+                            <b>Total Rs {{SubTotal - Discount | number:'1.0-2'}}</b>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary">Create order</button>
+        </div>
+    </form>
+</ng-template>
+
+<new-patient-dialog #newPatient [genders]="genders" note="Register the patient, then continue with the test order." (saved)="AddPatient($event)"></new-patient-dialog>

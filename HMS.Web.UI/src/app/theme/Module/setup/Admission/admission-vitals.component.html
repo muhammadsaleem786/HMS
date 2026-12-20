@@ -1,0 +1,138 @@
+<tone-box heading="Vitals" icon="activity" tone="success">
+    <ng-container box-buttons>
+        <button type="button" class="adm-button small" (click)="OpenVitalList()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#list"></use></svg>Vital List</button>
+        <button type="button" class="adm-button small primary" *ngIf="!discharged" (click)="AddVital()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Vital</button>
+    </ng-container>
+
+    <div class="vitals">
+        <div class="vitals-head">
+            <ng-container *ngTemplateOutlet="ranges"></ng-container>
+            <p *ngIf="LastRecorded">Last recorded {{LastRecorded.DateRecorded | date:'dd/MM/yyyy'}}, {{LastRecorded.Time}}</p>
+        </div>
+        <div class="tiles">
+            <button type="button" class="tile" *ngFor="let tile of Tiles" [class.abnormal]="tile.tag && tile.tag !== 'Normal'" [disabled]="!tile.last" [attr.aria-label]="tile.vital.label + ' trend'" (click)="OpenTrend(tile.vital)">
+                <span class="tile-head">
+                    <span>{{tile.vital.label}}</span>
+                    <span class="adm-pill" *ngIf="tile.tag" [class.danger]="tile.tag !== 'Normal'" [class.success]="tile.tag === 'Normal'">{{tile.tag}}</span>
+                </span>
+                <span class="tile-value">
+                    <b>{{tile.last ? tile.last[tile.vital.field] : '—'}}</b>
+                    <span>{{tile.vital.unit}}</span>
+                    <svg aria-hidden="true" *ngIf="tile.last"><use [attr.xlink:href]="'assets/app/media/img/icons.svg#' + tile.direction"></use></svg>
+                </span>
+                <svg class="spark" viewBox="0 0 232 48" preserveAspectRatio="none" aria-hidden="true">
+                    <ng-container *ngFor="let line of tile.small; let second = last">
+                        <rect *ngIf="line.bandHeight" x="4" width="224" [class.second]="second && tile.small.length > 1" [attr.y]="line.bandTop" [attr.height]="line.bandHeight"></rect>
+                    </ng-container>
+                    <ng-container *ngFor="let line of tile.small; let second = last">
+                        <path [class.second]="second && tile.small.length > 1" [attr.d]="line.path"></path>
+                        <circle *ngIf="line.points.length === 1" r="3.5" [attr.cx]="line.points[0].x" [attr.cy]="line.points[0].y"></circle>
+                    </ng-container>
+                </svg>
+                <span class="tile-date">{{tile.last ? (tile.last.DateRecorded | date:'dd/MM/yyyy') + ' · ' + tile.last.Time : 'Not recorded'}}</span>
+            </button>
+        </div>
+        <p class="hint">Tags use adult normal ranges; the shaded band in each chart marks that range. Select a vital to see its full chart.</p>
+    </div>
+</tone-box>
+
+<ng-template #ranges>
+    <div class="adm-tabs">
+        <div role="group" aria-label="Period">
+            <button type="button" *ngFor="let range of Ranges" [class.active]="Range === range.days" [attr.aria-pressed]="Range === range.days" (click)="ShowRange(range.days)">{{range.label}}</button>
+        </div>
+    </div>
+</ng-template>
+
+<!-- Trend of one vital -->
+<ng-template #TrendModal let-modal>
+    <dialog-head [heading]="Selected.label + ' trend'" [note]="Selected.normal ? 'Normal ' + Selected.normal + ' ' + Selected.unit : 'In ' + Selected.unit" tone="success" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <div class="adm-body trend">
+        <ng-container *ngTemplateOutlet="ranges"></ng-container>
+        <div class="adm-table-scroll">
+            <svg class="chart" viewBox="0 0 630 256" role="img" [attr.aria-label]="Selected.label + ' over time'" *ngIf="Trend as trend">
+                <g *ngFor="let tick of trend.ticks">
+                    <line x1="40" x2="600" [attr.y1]="tick.y" [attr.y2]="tick.y"></line>
+                    <text x="32" text-anchor="end" [attr.y]="tick.y + 4">{{tick.label}}</text>
+                </g>
+                <ng-container *ngFor="let line of trend.large; let second = last">
+                    <rect *ngIf="line.bandHeight" x="40" width="560" [class.second]="second && trend.large.length > 1" [attr.y]="line.bandTop" [attr.height]="line.bandHeight"></rect>
+                </ng-container>
+                <text *ngFor="let date of trend.dates" text-anchor="middle" y="246" [attr.x]="date.x">{{date.label}}</text>
+                <g *ngFor="let line of trend.large; let second = last" [class.second]="second && trend.large.length > 1">
+                    <path [attr.d]="line.path"></path>
+                    <circle *ngFor="let point of line.points; let i = index" r="3" [attr.cx]="point.x" [attr.cy]="point.y"><title>{{trend.readings[i][Selected.field]}} {{Selected.unit}} · {{trend.readings[i].DateRecorded | date:'dd/MM/yyyy'}} {{trend.readings[i].Time}}</title></circle>
+                </g>
+            </svg>
+        </div>
+        <p class="adm-note">{{Trend.readings.length}} {{Trend.readings.length === 1 ? 'reading' : 'readings'}} in this period.<ng-container *ngIf="Selected.normal"> The shaded band is the normal range.</ng-container></p>
+    </div>
+</ng-template>
+
+<ng-template #VitalList let-modal>
+    <dialog-head heading="Vital List" note="Every recorded reading, newest first. Values outside the normal range are in red." tone="success" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <div class="adm-body flush">
+        <div class="adm-table-scroll">
+            <table class="adm-table">
+                <thead class="shaded">
+                    <tr>
+                        <th>Date</th>
+                        <th>Time</th>
+                        <th>Temp °F</th>
+                        <th>BP</th>
+                        <th>SPO2 %</th>
+                        <th>Heart</th>
+                        <th>Resp.</th>
+                        <th>Weight</th>
+                        <th>Height</th>
+                        <th>Taken By</th>
+                        <th *ngIf="CanDelete"><span class="sr-only">Action</span></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of Readings">
+                        <td>{{item.DateRecorded | date:'dd/MM/yyyy'}}</td>
+                        <td class="nowrap">{{item.Time}}</td>
+                        <td class="digits" [class.abnormal]="IsAbnormal('Temperature', item)">{{item.Temperature || '—'}}</td>
+                        <td class="digits" [class.abnormal]="IsAbnormal('BP', item)">{{item.BP || '—'}}</td>
+                        <td class="digits" [class.abnormal]="IsAbnormal('SPO2', item)">{{item.SPO2 || '—'}}</td>
+                        <td class="digits" [class.abnormal]="IsAbnormal('HeartRate', item)">{{item.HeartRate || '—'}}</td>
+                        <td class="digits" [class.abnormal]="IsAbnormal('RespiratoryRate', item)">{{item.RespiratoryRate || '—'}}</td>
+                        <td class="digits">{{item.Weight || '—'}}</td>
+                        <td class="digits">{{item.Height || '—'}}</td>
+                        <td>{{item.TakenBy}}</td>
+                        <td *ngIf="CanDelete"><button type="button" class="adm-button small square plain danger" [disabled]="discharged" title="Delete" aria-label="Delete reading" (click)="DeleteVital(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="adm-empty" *ngIf="!Readings.length">No vitals recorded yet.</p>
+    </div>
+</ng-template>
+
+<ng-template #VitalModal let-modal>
+    <dialog-head heading="Add Vital Detail" note="Record the patient's latest measurements." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveVital()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="field">
+                    <label for="vital-date">Date Recorded<span class="star">*</span></label>
+                    <date-input inputId="vital-date" name="DateRecorded" [(ngModel)]="VitalModel.DateRecorded"></date-input>
+                    <small *ngIf="submitted && !VitalModel.DateRecorded">This value is required.</small>
+                </div>
+                <div class="field">
+                    <label for="vital-time">Time</label>
+                    <time-input inputId="vital-time" name="TimeRecorded" [(ngModel)]="VitalModel.TimeRecorded"></time-input>
+                </div>
+                <div class="field" *ngFor="let field of Fields">
+                    <label [attr.for]="'vital-' + field.name">{{field.label}}</label>
+                    <input type="text" inputmode="decimal" autocomplete="off" [id]="'vital-' + field.name" [name]="field.name" [(ngModel)]="VitalModel[field.name]" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                </div>
+            </div>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary">Add vital</button>
+        </div>
+    </form>
+</ng-template>

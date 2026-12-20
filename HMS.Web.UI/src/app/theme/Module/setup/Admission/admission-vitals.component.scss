@@ -1,0 +1,169 @@
+@import '../../../tokens';
+
+$band: #daf8e5;
+$band-second: #d1f8f4;
+
+.vitals {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.vitals-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    p {
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+
+    @media (min-width: 1024px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.tile {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid rgba($border, .5);
+    border-radius: 20px;
+    background: rgba($background, .7);
+    color: $foreground;
+    font-family: $font-sans;
+    text-align: left;
+    transition: border-color .15s $ease, background-color .15s $ease;
+
+    &.abnormal { border-color: rgba($danger-foreground, .25); }
+
+    &:enabled {
+        cursor: pointer;
+
+        &:hover {
+            border-color: rgba($primary, .4);
+            background: rgba($accent, .4);
+        }
+    }
+
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+}
+
+.tile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+
+    > span:first-child {
+        @include truncate;
+        color: $muted-foreground;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+}
+
+.tile-value {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    margin-top: 6px;
+
+    b {
+        font-family: $font-display;
+        font-size: 20px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+
+    span {
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    svg {
+        @include icon(16px);
+        margin-left: auto;
+        color: $muted-foreground;
+    }
+}
+
+.tile-date {
+    display: block;
+    margin-top: 4px;
+    color: $muted-foreground;
+    font-size: 11px;
+    line-height: 17px;
+}
+
+.spark, .chart {
+    display: block;
+    width: 100%;
+    max-height: none;
+
+    rect {
+        fill: $band;
+
+        &.second { fill: $band-second; }
+    }
+
+    path, circle {
+        fill: none;
+        stroke: $primary;
+        stroke-width: 2;
+    }
+
+    circle { fill: $background; }
+}
+
+.spark {
+    height: 48px;
+    margin-top: 4px;
+
+    path { vector-effect: non-scaling-stroke; }
+    .second { stroke: $chart-2; }
+    rect.second { stroke: none; }
+}
+
+.chart {
+    min-width: 560px;
+
+    .second path, .second circle { stroke: $chart-2; }
+
+    line {
+        stroke: rgba($border, .5);
+        stroke-dasharray: 3 3;
+    }
+
+    text {
+        fill: $muted-foreground;
+        font-family: $font-sans;
+        font-size: 12px;
+    }
+}
+
+.trend {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    p { margin: 0; }
+}
+
+.hint {
+    color: $muted-foreground;
+    font-size: 11px;
+    line-height: 20px;
+}

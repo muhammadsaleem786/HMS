@@ -1,210 +1,79 @@
-﻿<div class="tab-pane" id="Labs">
-    <div class="text-right mb-2" *ngIf="ControlRights.CreateRights">
-        <button class="btn btn-danger btn-sm" (click)="OpenLabs(OpenLabsModal)" [disabled]="DischargeDate != null"><i class="icon icon-pulse"></i> New Labs  </button>
+<tone-box heading="Laboratory Tests" icon="flask-conical" tone="info" [flush]="true">
+    <button type="button" box-buttons class="adm-button small primary" *ngIf="ControlRights.CreateRights" [disabled]="IsDischarged" (click)="OpenLabs()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Lab Test</button>
+    <div class="adm-table-scroll">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Test</th>
+                    <th>Type</th>
+                    <th>Referring Physician</th>
+                    <th>Clinical Notes</th>
+                    <th *ngIf="ControlRights.DeleteRights">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of LabList">
+                    <td class="nowrap">{{item.Date | date:'dd/MM/yyyy'}}</td>
+                    <td>{{item.Catalog}}</td>
+                    <td><span class="adm-pill large info" *ngIf="item.Type">{{item.Type}}</span></td>
+                    <td>{{item.ReferringPhysician || '—'}}</td>
+                    <td>{{item.ClinicalNotes || '—'}}</td>
+                    <td *ngIf="ControlRights.DeleteRights"><button type="button" class="adm-button small square plain danger" [disabled]="IsDischarged" title="Delete" [attr.aria-label]="'Delete ' + item.Catalog" (click)="Delete(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button></td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <div class="TableView">
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-            <div class="uk-overflow-container col-sm-12 p-0">
-                <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>
-                                Date Requested
-                            </th>
-                            <th>
-                                Type
-                            </th>
-                            <th>
-                                Referring Physician
-                            </th>
-                            <th>
-                                Clinical Notes
-                            </th>
-                            <th>
-                                Test
-                            </th>                           
-                            <th>
-                                Action
-                            </th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of LabList">
-                            <td>{{item.Date |date: 'MM/dd/yyyy'}}</td>
-                            <td>
-                                {{item.Type}}
-                            </td>
-                            <td>{{item.ReferringPhysician}}</td>
-                            <td>{{item.ClinicalNotes}}</td>
-                            <td>{{item.Catalog}}</td>                           
-                            <td>
-                                <!--<span class="icon icon mr-3" (click)="Edit(item.ID)">
-                                    <i class="icon icon-pencil2"></i>
-                                </span>-->
-                                <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="ControlRights.DeleteRights" [disabled]="DischargeDate != null">
-                                    <i class="icon icon-trash2 text-danger"></i>
-                                </button>
-                            </td>
-                        </tr>
-                        <tr [hidden]="!(LabList.length == 0)" style="background:#fff;">
-                            <td [attr.colspan]="10" align="center">
-                                <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                <strong class="nodateFound">No record found</strong>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-            <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                    <a (click)="selectPage(page)">
-                        {{page}}
-                    </a>
-                </li>
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-            </ul>
-        </div>
-    </div>
+    <p class="adm-empty" *ngIf="IsLoaded && !LabList.length">No lab tests requested yet.</p>
+    <list-pager class="adm-table-foot" *ngIf="LabList.length" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="GoToPage($event)"></list-pager>
+</tone-box>
 
-
-</div>
 <ng-template #OpenLabsModal let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Labs Detail
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <form [formGroup]="Form1" novalidate (ngSubmit)="LabSaveOrUpdate(Form1.valid)">
-        <div class="p-4">
-            <!-- Patient Information -->
-            <div class="row">
-                <div class="col-12 mb-3">
-                    <h5 class="mb-1">Patient Information</h5>
+    <dialog-head heading="Labs Detail" [note]="admission.PatientLine" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveLab()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <h3 class="wide">Patient Information</h3>
+                <div class="field">
+                    <label for="lab-patient">Patient<span class="star">*</span></label>
+                    <input type="text" id="lab-patient" readonly [value]="model.PatientName || ''">
                 </div>
-                <div class="col-md-5 mb-3">
-                    <label class="font-weight-500">Patient <span class="text-danger">*</span></label>
-                    <div class="d-flex">
-                        <input type="text" class="form-control form-control-sm form-control-alternative" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.PatientName" readonly autocomplete="off">
+                <div class="field">
+                    <label for="lab-priority">Priority<span class="star">*</span></label>
+                    <select id="lab-priority" name="PriorityId" [(ngModel)]="model.PriorityId">
+                        <option *ngFor="let item of Priorities" [ngValue]="item.ID">{{item.Value}}</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="lab-age">Age</label>
+                    <input type="text" id="lab-age" readonly [value]="model.Age || ''">
+                </div>
+                <div class="field">
+                    <label for="lab-gender">Gender</label>
+                    <input type="text" id="lab-gender" readonly [value]="model.Gender || ''">
+                </div>
+                <div class="field">
+                    <label for="lab-physician">Referring Physician</label>
+                    <input type="text" id="lab-physician" name="ReferringPhysician" placeholder="Enter Physician" autocomplete="off" [(ngModel)]="model.ReferringPhysician">
+                </div>
+                <div class="field">
+                    <label for="lab-notes">Clinical Notes</label>
+                    <textarea id="lab-notes" class="short" name="ClinicalNotes" placeholder="Any clinical notes or special instructions..." [(ngModel)]="model.ClinicalNotes"></textarea>
+                </div>
+                <div class="tests wide">
+                    <div class="tests-head">
+                        <h3>Select Tests<span class="star">*</span></h3>
+                        <span>{{SelectedTests.length}} selected</span>
                     </div>
-                </div>
-                <div class="col-md-2 mb-3">
-                    <label class="font-weight-500">Age</label>
-                    <input type="text" class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.Age" readonly />
-                </div>
-                <div class="col-md-2 mb-3">
-                    <label class="font-weight-500">Gender</label>
-                    <input type="text" class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="model.Gender" readonly />
-
-                </div>
-
-                <div class="col-md-3 mb-3">
-                    <label class="font-weight-500">Priority <span class="text-danger">*</span></label>
-                    <input type="text" id="PrioritySearch" (click)="LoadPriority()" formControlName="PriorityId" [(ngModel)]="model.PriorityName" class="form-control form-control-sm" required placeholder="Search Priority" autocomplete="off" />
-
-                </div>
-                <div class="col-md-3 mb-3">
-                    <label class="font-weight-500">Referring Physician</label>
-                    <input type="text" formControlName="ReferringPhysician" [(ngModel)]="model.ReferringPhysician" class="form-control form-control-sm" placeholder="Enter Physician" autocomplete="off" />
-                </div>
-                <div class="col-md-9 mb-3">
-                    <label class="font-weight-500">Clinical Notes</label>
-                    <textarea rows="2" class="form-control form-control-sm" formControlName="ClinicalNotes" [(ngModel)]="model.ClinicalNotes"
-                              placeholder="Any clinical notes or special instructions..."></textarea>
-                </div>
-            </div>
-
-            <!-- Select Tests -->
-            <div class="row mt-2">
-                <div class="col-12 mb-2">
-                    <h5 class="mb-1">Select Tests <span class="text-danger">*</span></h5>
-                </div>
-                <div class="col-12 mb-3">
-                    <div class="input-group input-group-md">
-
-                        <input type="text"
-                               class="form-control"
-                               placeholder="Search tests..." [ngModelOptions]="{standalone:true}"
-                               [(ngModel)]="orderTestSearch"
-                               (keyup)="onOrderTestSearchChange()" />
-                    </div>
-                </div>
-                <div class="col-12">
-                    <div class="customscroll" style="max-height: 260px; overflow: hidden auto;">
-                        <div class="row">
-                            <div class="col-12 mb-2"
-                                 *ngFor="let test of filteredOrderTests">
-                                <div class="d-flex align-items-center justify-content-between p-2 border rounded">
-                                    <div class="d-flex align-items-center">
-                                        <div class="mr-3">
-                                            <label class="m-0">
-                                                <input type="checkbox" [ngModelOptions]="{standalone:true}"
-                                                       [(ngModel)]="test.selected"
-                                                       (change)="onToggleTestSelection(test)" />
-                                            </label>
-                                        </div>
-                                        <div>
-                                            <div class="font-weight-500 d-flex align-items-center">
-                                                {{ test.name }}
-                                                <span class="badge badge-danger-light ml-2 px-2 py-1">{{ test.sample }}</span>
-                                            </div>
-                                            <small class="text-muted">
-                                                {{ test.code }} &bull; {{ test.category }}
-                                            </small>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="col-12" *ngIf="filteredOrderTests.length === 0">
-                                <p class="text-center text-muted mb-0">No tests found.</p>
-                            </div>
-                        </div>
-                    </div>
+                    <small class="missing" *ngIf="submitted && !SelectedTests.length">Select at least one test.</small>
+                    <test-picker [tests]="Tests"></test-picker>
+                    <p class="adm-note" *ngIf="Samples">Sample collection required: {{Samples}}</p>
                 </div>
             </div>
         </div>
-        <!-- Invoice summary section -->
-        <div class="bg-light border-top p-4">
-
-            <div class="row">
-                <div class="col-sm-12">
-                    <div class="card shadow-none border-0">
-                        <div class="card-body py-3 px-3" *ngIf="groupedOrderSamples && groupedOrderSamples.length">
-                            <div class="mb-3" *ngFor="let group of groupedOrderSamples">
-                                <div class="mb-2">
-                                    <small class="text-muted">Sample Collection Required:</small>
-                                </div>
-                                <div class="d-inline-flex align-items-center bg-white rounded-pill px-3 py-1 mb-2">
-                                    <span class="badge badge-danger mr-2 text-uppercase">{{ group.sample }}</span>
-                                    <span class="badge badge-light border">{{ group.tests.length }} test{{ group.tests.length > 1 ? 's' : '' }}</span>
-                                </div>
-
-                                <div class="customscroll" style="max-height: 120px; overflow-y: auto;">
-                                    <div class="d-flex align-items-center justify-content-between bg-info-light rounded px-3 py-2 mb-2"
-                                         *ngFor="let t of group.tests">
-                                        <div class="d-flex align-items-center">
-                                            <span class="badge badge-primary mr-2">{{ t.code }}</span>
-                                            <span class="font-weight-500 mr-2">{{ t.name }}</span>
-                                            <span class="badge badge-danger-light text-uppercase">{{ t.sample }}</span>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="card-body py-3 px-3" *ngIf="!groupedOrderSamples || !groupedOrderSamples.length">
-                            <p class="text-muted mb-0">No tests selected yet.</p>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary" [disabled]="DischargeDate != null">Add</button>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary" [disabled]="IsDischarged">Add lab request</button>
         </div>
     </form>
 </ng-template>

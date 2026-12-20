@@ -1290,17 +1290,28 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                               {
                                   AdmissionNo = a.AdmissionNo,
                                   DischargeDate = a.DischargeDate,
-                                  DischargeTime = a.DischargeTime
+                                  DischargeTime = a.DischargeTime,
+                                  a.DoctorId,
+                                  a.AdmissionDate,
+                                  a.AdmissionTime,
+                                  a.Location,
+                                  AdmissionType = a.sys_drop_down_value.Value,
+                                  Ward = a.sys_drop_down_value1.Value,
+                                  Bed = a.sys_drop_down_value2.Value,
+                                  Room = a.sys_drop_down_value3.Value
                               }).FirstOrDefault();
+                decimal admittingDoctorId = ipdAdmissions.DoctorId;
+                var admittingDoctor = _adm_userService.Queryable().Where(u => u.ID == admittingDoctorId).Select(u => u.Name).FirstOrDefault();
                 var ipddiagnosis = _ipd_diagnosisService.Queryable().Where(a => a.CompanyID == companyId && a.AdmissionId == AdmissionId).ToList();
                 var notes = _ipd_admission_notesService.Queryable().Where(n => n.CompanyId == companyId
             && n.PatientId == patientid
-            && n.AdmissionId == AdmissionId).AsEnumerable()
+            && n.AdmissionId == AdmissionId).Include(n => n.adm_user_mf).AsEnumerable()
    .Select(n => new
    {
        CreatedDate = n.CreatedDate.ToString("yyyy-MM-dd hh:mm tt"),
        n.Note,
-       n.OnBehalfOf
+       n.OnBehalfOf,
+       AuthoredBy = n.adm_user_mf?.Name
    })
    .ToList();
 
@@ -1311,6 +1322,9 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
     .Select(io => new
     {
         Medicine = io.IntakeValue ?? io.Output,
+        io.IntakeId,
+        io.OutputId,
+        io.Date,
         io.Time,
         io.Value,
         io.Type
@@ -1319,6 +1333,23 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
     .ThenBy(io => io.Time)
     .ThenBy(io => io.Type)
     .ToList();
+                var fluidIds = inputOutput.Select(io => io.Type != null && io.Type.Trim() == "O" ? io.OutputId : io.IntakeId).Distinct().ToList();
+                var fluidNames = _sys_drop_down_valueService.Queryable()
+                    .Where(s => (s.DropDownID == 61 || s.DropDownID == 62) && (s.CompanyID == null || s.CompanyID == companyId) && fluidIds.Contains(s.ID))
+                    .Select(s => new { s.ID, s.DropDownID, s.Value }).ToList();
+                var inputOutputList = inputOutput.Select(io =>
+                {
+                    bool isOutput = io.Type != null && io.Type.Trim() == "O";
+                    return new
+                    {
+                        io.Medicine,
+                        TypeName = fluidNames.Where(f => f.DropDownID == (isOutput ? 62 : 61) && f.ID == (isOutput ? io.OutputId : io.IntakeId)).Select(f => f.Value).FirstOrDefault(),
+                        io.Date,
+                        io.Time,
+                        io.Value,
+                        io.Type
+                    };
+                }).ToList();
 
                 var medicationLog = _ipd_medication_logService.Queryable()
     .Where(md => md.CompanyId == companyId
@@ -1326,6 +1357,8 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
               && md.AdmissionId == AdmissionId)
     .Select(md => new
     {
+        md.ID,
+        Category = md.adm_item.sys_drop_down_value1.Value,
         md.Time,
         Value = md.Dose,
         md.Date,
@@ -1350,6 +1383,8 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
 
         return new
         {
+            md.ID,
+            md.Category,
             Medicine = md.Medicine,
             RouteVal = sys?.Value,
             md.Time,
@@ -1363,9 +1398,8 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
     .ThenBy(x => x.Value)
     .ToList();
                 var documentsList = _emr_documentService.Queryable()
-    .Where(doc => doc.DocumentTypeId == 4
-               && doc.CompanyID == companyId
-               && doc.ReferenceNo == AdmissionId.ToString())
+    .Where(doc => doc.CompanyID == companyId && doc.ReferenceNo == AdmitId) // all types, as in the Documents tab
+    .OrderByDescending(doc => doc.ID)
     .Select(a => new
     {
         DocumentUpload = a.DocumentUpload,
@@ -1443,7 +1477,7 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                 var TittleList = tittleList;
                 var NotesList = notes;
                 var ChartData = json;
-                var InputOutputList = inputOutput;
+                var InputOutputList = inputOutputList;
                 var MedicationLogList = medicationLogList;
                 var DocumentList = documentsList;
                 var PaidAndOutamount = paidAndOutAmount;
@@ -1461,6 +1495,17 @@ decimal patientId, ICollection<emr_prescription_investigation> emr_Prescription_
                     MedicineList = MedicineList,
                     AdmissionNo = AdmissionNo,
                     DischargeDate = DischargeDate,
+                    Admission = new
+                    {
+                        DoctorName = admittingDoctor,
+                        ipdAdmissions.AdmissionDate,
+                        ipdAdmissions.AdmissionTime,
+                        ipdAdmissions.AdmissionType,
+                        ipdAdmissions.Location,
+                        ipdAdmissions.Ward,
+                        ipdAdmissions.Bed,
+                        ipdAdmissions.Room
+                    },
                     Diagnosislist = Diagnosislist,
                     NotesList = NotesList,
                     ChartData = ChartData,

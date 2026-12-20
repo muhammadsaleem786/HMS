@@ -1,0 +1,13 @@
+<ng-template #PatientModal let-modal>
+    <dialog-head heading="Add New Patient" [note]="note" icon="user-plus" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" [formGroup]="Form1" novalidate (ngSubmit)="SavePatient(Form1.valid)">
+        <div class="adm-body">
+            <patient-fields [form]="Form1" [model]="model" [titles]="TittleList" [genders]="genders" [billTypes]="BillTypeList" [submitted]="submitted" [cnicRequired]="CompanyObj.IsCNICMandatory" [showAddress]="true" [photoUrl]="PatientImage"
+                            (genderChange)="SetTitle(model.Gender)" (photoUploaded)="SetPhoto($event)" (photoRemoved)="SetPhoto('')"></patient-fields>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary">Save</button>
+        </div>
+    </form>
+</ng-template>

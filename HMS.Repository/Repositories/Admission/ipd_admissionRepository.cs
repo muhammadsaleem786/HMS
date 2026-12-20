@@ -4,6 +4,7 @@ using HMS.Repository.Common;
 using Repository.Pattern.Repositories;
 using System;
 using System.Collections.Generic;
+using System.Data.Entity;
 using System.Linq;
 using System.Linq.Expressions;
 using System.Text;
@@ -141,7 +142,9 @@ namespace HMS.Repository.Repositories.Admission
             try
             {
                 var PFilter = Utility.SetPaginationFilter(CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText);
-                Expression<Func<ipd_admission, bool>> predicate = (e => e.CompanyId == CompanyID);
+                int AdmissionTypeId;
+                bool AllTypes = !int.TryParse(FilterID, out AdmissionTypeId) || AdmissionTypeId == 0;
+                Expression<Func<ipd_admission, bool>> predicate = (e => e.CompanyId == CompanyID && (AllTypes || e.AdmissionTypeId == AdmissionTypeId));
 
                 bool DisplayPatientName, DisplayDOB, DisplayEmail, DisplayMobile, DisplayMRNO, DisplayCNIC;
                 bool OrderByPatientName, OrderByDOB, OrderByEmail, OrderByMobile, OrderByMRNO, OrderByCNIC;
@@ -156,8 +159,12 @@ namespace HMS.Repository.Repositories.Admission
                     DisplayMRNO = PFilter.VisibleColumnInfoList.IndexOf("MRNO") > -1;
                     DisplayCNIC = PFilter.VisibleColumnInfoList.IndexOf("CNIC") > -1;
                     predicate = (c => c.CompanyId == CompanyID 
-                    && (FilterID == "0" || c.AdmissionTypeId.ToString() == FilterID) 
+                    && (AllTypes || c.AdmissionTypeId == AdmissionTypeId)
                     &&(
+                    c.AdmissionNo.Contains(PFilter.SearchText) ||
+                    c.sys_drop_down_value1.Value.Contains(PFilter.SearchText) ||
+                    c.sys_drop_down_value2.Value.Contains(PFilter.SearchText) ||
+                    c.sys_drop_down_value3.Value.Contains(PFilter.SearchText) ||
                     (DisplayPatientName && c.emr_patient_mf.PatientName.ToString().Contains(PFilter.SearchText.ToLower())) ||
                     (DisplayDOB && c.emr_patient_mf.DOB.ToString().Contains(PFilter.SearchText.ToLower())) ||
                     (DisplayEmail && c.emr_patient_mf.Email.ToLower().Contains(PFilter.SearchText.ToLower())) ||
@@ -167,10 +174,6 @@ namespace HMS.Repository.Repositories.Admission
 
                     )
                     );
-                }
-                if (FilterID != "0")
-                {
-                    predicate = (c => c.CompanyId == CompanyID && c.AdmissionTypeId.ToString()== FilterID);
                 }
                 IQueryable<ipd_admission> filteredData = repository.Queryable().Where(predicate);
 
@@ -225,7 +228,7 @@ namespace HMS.Repository.Repositories.Admission
                             Bed = s.sys_drop_down_value2.Value,
                             Room = s.sys_drop_down_value3.Value,
                             Status = s.DischargeDate == null ? "Admitted" : "Discharge",
-                            DaysCount = filteredData.Count() == 0 || s.AdmissionDate == null ? 0 : (s.AdmissionDate.Date - DateTime.Now.Date).TotalDays
+                            DaysCount = DbFunctions.DiffDays(s.AdmissionDate, s.DischargeDate ?? DateTime.Now)
                             //appid = s.emr_patient_mf.emr_appointment_mf.Where(a => a.AdmissionId == s.ID).FirstOrDefault(),
                         }).ToList<object>();
                 }
@@ -253,7 +256,7 @@ namespace HMS.Repository.Repositories.Admission
                            Bed = s.sys_drop_down_value2.Value,
                            Room = s.sys_drop_down_value3.Value,
                            Status = s.DischargeDate == null ? "Admitted" : "Discharge",
-                           DaysCount = 0//filteredData.Count()==0 || s.AdmissionDate == null ? 0 : (s.AdmissionDate.Date - DateTime.Now.Date).TotalDays
+                           DaysCount = DbFunctions.DiffDays(s.AdmissionDate, s.DischargeDate ?? DateTime.Now)
                        }).ToList<object>();
                 }
             }

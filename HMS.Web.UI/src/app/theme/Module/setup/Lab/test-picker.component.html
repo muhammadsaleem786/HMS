@@ -1,0 +1,19 @@
+<label class="adm-search tall">
+    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+    <input type="text" placeholder="Search tests…" aria-label="Search tests" autocomplete="off" [(ngModel)]="Search" [ngModelOptions]="{ standalone: true }">
+</label>
+<div class="test-list">
+    <label [class.checked]="test.selected" *ngFor="let test of Found; trackBy: ById">
+        <input type="checkbox" [(ngModel)]="test.selected" [ngModelOptions]="{ standalone: true }">
+        <span class="test">
+            <span class="name">{{test.name}} <i class="adm-pill" [ngClass]="SampleTone(test.sample)" *ngIf="test.sample">{{test.sample}}</i></span>
+            <small>{{test.code}} • {{test.category}}</small>
+        </span>
+        <span class="price" *ngIf="priced">
+            <b>Rs {{test.price | number}}</b>
+            <small *ngIf="test.tat">TAT: {{test.tat}}</small>
+        </span>
+        <svg aria-hidden="true" *ngIf="!priced"><use xlink:href="assets/app/media/img/icons.svg#flask-conical"></use></svg>
+    </label>
+    <p class="adm-empty" *ngIf="!Found.length">No tests found.</p>
+</div>

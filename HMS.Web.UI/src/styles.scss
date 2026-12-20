@@ -143,6 +143,7 @@ a {
 // regular style toast
 @import '~ngx-toastr/toastr.css';
 @import 'app/theme/forms';
+@import 'app/theme/admit';
 @import 'app/theme/popups';
 
 $white-color: #fff;
@@ -350,6 +351,8 @@ body {
     min-height: 100vh;
     background-color: #fbfbfb;
     position: relative;
+
+    &.has-own-header { background-color: #f4f6fa; }
 }
 
 .no-margin {

@@ -1,0 +1,69 @@
+@import '../../../tokens';
+
+.totals {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+
+    > div {
+        padding: 12px;
+        border-radius: 16px;
+    }
+
+    p {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        font-size: 11px;
+        line-height: 17px;
+
+        svg { @include icon(14px); }
+    }
+
+    strong {
+        @include truncate;
+        display: block;
+        margin-top: 4px;
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+
+    .intake { background: $info-soft; }
+    .intake p { color: $info-foreground; }
+    .output { background: $warning-soft; }
+    .output p { color: $warning-foreground; }
+}
+
+ul {
+    display: grid;
+    gap: 12px;
+    max-height: 296px;
+    margin-top: 12px;
+    overflow-y: auto;
+}
+
+li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding-top: 8px;
+    border-top: 1px solid rgba($border, .5);
+    font-size: 12px;
+    line-height: 16px;
+
+    span:first-child {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    span:last-child {
+        flex-shrink: 0;
+        color: $info-foreground;
+    }
+
+    .output:last-child { color: $warning-foreground; }
+}

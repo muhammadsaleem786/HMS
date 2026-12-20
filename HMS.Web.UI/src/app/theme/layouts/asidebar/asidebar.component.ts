@@ -14,6 +14,8 @@ interface MenuItem {
     link: string;
     right?: number;
     module?: number;
+    /** Another page that belongs to the item. */
+    detail?: string;
     adminOnly?: boolean;
     queryParams?: any;
 }
@@ -22,7 +24,7 @@ const MENU: MenuItem[] = [
     { label: 'Dashboard', icon: 'layout-dashboard', link: '/home/dashboard', right: 78 },
     { label: 'Schedule', icon: 'calendar-days', link: '/home/Appoint', right: 22 },
     { label: 'Patients', icon: 'users', link: '/home/Patient', right: 11 },
-    { label: 'Admit Patients', icon: 'bed-double', link: '/home/Admit', right: 80 },
+    { label: 'Admit Patients', icon: 'bed-double', link: '/home/Admit', detail: '/home/AdmitSummary', right: 80 },
     { label: 'Prescription', icon: 'file-text', link: '/home/Prescription', right: 21 },
     { label: 'Billing', icon: 'receipt-text', link: '/home/Billing', right: 12 },
     { label: 'Lab', icon: 'flask-conical', link: '/home/lab', right: 113 }
@@ -100,9 +102,13 @@ export class AsidebarComponent {
         return value ? JSON.parse(value) : null;
     }
 
+    IsActive(item: MenuItem): boolean {
+        const url = this._router.url.split('?')[0] + '/';
+        return [item.link, item.detail].some(link => !!link && url.indexOf(link + '/') === 0);
+    }
+
     IsMoreActive(): boolean {
-        const url = this._router.url.split('?')[0];
-        return this.moreItems.some(item => url === item.link || url.indexOf(item.link + '/') === 0);
+        return this.moreItems.some(item => this.IsActive(item));
     }
 
     ToggleMore(event: MouseEvent): void {

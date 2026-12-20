@@ -1,0 +1,36 @@
+@import '../../../tokens';
+
+.charges-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h2 {
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+
+    p { margin-top: 4px; }
+}
+
+.section {
+    display: grid;
+    gap: 16px;
+
+    @media (min-width: 640px) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.section-foot {
+    display: flex;
+    grid-column: 1 / -1;
+    justify-content: flex-end;
+}
+
+.payment-rows {
+    @media (min-width: 768px) { grid-template-columns: 1.1fr 1fr 1fr 1.4fr auto; }
+}

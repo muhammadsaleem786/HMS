@@ -373,7 +373,7 @@ namespace HMS.Web.API.Areas.Lab.Controllers
                 decimal UserID = Request.LoginID();
                 var PatientInfo = await _emr_patientService.Queryable()
             .AsNoTracking()
-            .Where(a => a.CompanyId == CompanyID && (a.Mobile.Contains(term)))
+            .Where(a => a.CompanyId == CompanyID && (a.Mobile.Contains(term) || a.PatientName.Contains(term) || a.MRNO.Contains(term)))
             .Select(z => new
             {
                 value = z.ID,
@@ -603,6 +603,10 @@ namespace HMS.Web.API.Areas.Lab.Controllers
                          department = x.emr_investigation.sys_drop_down_value.Value,
                          patientName = x.emr_patient_mf.PatientName,
                          patientMrNo = x.emr_patient_mf.MRNO,
+                         age = x.emr_patient_mf.Age,
+                         gender = x.emr_patient_mf.Gender == 1 ? "Male" : x.emr_patient_mf.Gender == 2 ? "Female" : "Other",
+                         orderedDate = x.lab_patient_test.CreatedDate,
+                         statusId = x.lab_patient_test.StatusId,
                          sampleType = x.emr_investigation.sys_drop_down_value1.Value,
                          priority = x.lab_patient_test.sys_drop_down_value.Value,
                          comment = x.Comment,
@@ -638,6 +642,10 @@ namespace HMS.Web.API.Areas.Lab.Controllers
                     department = x.emr_investigation.sys_drop_down_value.Value,
                     patientName = x.emr_patient_mf.PatientName,
                     patientMrNo = x.emr_patient_mf.MRNO,
+                    age = x.emr_patient_mf.Age,
+                    gender = x.emr_patient_mf.Gender == 1 ? "Male" : x.emr_patient_mf.Gender == 2 ? "Female" : "Other",
+                    orderedDate = x.CreatedDate,
+                    statusId = x.StatusId,
                     sampleType = x.emr_investigation.sys_drop_down_value1.Value,
                     priority = x.sys_drop_down_value.Value,
                     comment = string.Empty,

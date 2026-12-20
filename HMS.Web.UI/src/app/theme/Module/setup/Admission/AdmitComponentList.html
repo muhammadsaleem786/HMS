@@ -1,205 +1,135 @@
-﻿<div class="margin-t-68 removeAction">
-    <div class="row headSection paginationHead">
-        <div class="col-sm-8">
-            <div class="row">
-                <div class="col max-content">
-                    <h3 class="page-heading mt-d-inline-block">
-                        Admit  Patient
-                    </h3>
-                </div>
-                <div class="col">
-                    <input class="form-control form-control-sm" placeholder="Search" type="text" [(ngModel)]="PModel.SearchText" (keyup)="Refresh()" maxlength="30" aria-describedby="basic-addon1" />
-                </div>
-                <div class="col">
-                    <div class="form-group">
-                        <select [(ngModel)]="selectedValue" (change)="getFilterData()" class="form-control">
-                            <option *ngFor="let item of CategoryList" [value]="item.ID">
-                                {{item.Value}}
-                            </option>
-                        </select>
-                    </div>
-                </div>
-            </div>
+<div class="admissions">
+    <page-header heading="Admit Patients" subtitle="Manage admissions, beds and inpatient care">
+        <button type="button" class="adm-button primary" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>New Admit Patient</button>
+    </page-header>
 
-        </div>
-        <div class="col-sm-4 text-right flex-row flex-end">
+    <div class="adm-page">
+        <summary-cards [cards]="Cards"></summary-cards>
 
-            <a class="btn btn-danger btn-md" *ngIf="ControlRights.CreateRights" (click)="AddRecord('0')">New Admit Patient</a>
-        </div>
-    </div>
-
-
-    <div>
-        <div class="Cardview">
-
-            <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 p-0">
-                <div class="uk-overflow-container col-sm-12">
-                    <table id="dt_tableTools" class="uk-table" cellspacing="0" style="width: 100%;">
-                        <thead class="grid-header">
-                            <tr>
-                                <th>Admission No </th>
-                                <th>Patient Name </th>
-                                <th>IP Type</th>
-                                <th>Admit On</th>
-                                <th>Room</th>
-                                <th>Days</th>
-                                <th>Status</th>
-                                <th class="text-right"></th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let item of PatientAdmitList">
-                                <td (click)="AddRecord(item.ID)">
-                                    <span class="badge badge-danger-light"> {{item.AdmissionNo}}</span>
-
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    <span class="user_img" *ngIf="item.Gender==1 && item.Image==null">
-                                        <img src="../assets/app/media/img/patient-icon-4.jpg" class="img-fluid radius">
-                                    </span>
-                                    <span class="user_img" *ngIf="(item.Gender==2 ||item.Gender==3) && item.Image==null">
-                                        <img src="../assets/app/media/img/patientgirl.png" class="img-fluid radius">
-                                    </span>
-                                    <span class="user_img" *ngIf="item.Image!=null && item.Image!='' ">
-                                        <img [src]="item.Image" class="img-fluid radius">
-                                    </span>
-                                    <a>
-                                        {{item.PatientName}}
-                                    </a>
-                                </td>
-                                <td>
-                                    {{item.Type}}
-                                </td>
-                                <td (click)="AddRecord(item.ID)">
-                                    {{item.AdmissionDate |date: 'MM/dd/yyyy'}}
-                                </td>
-
-                                <td>
-
-
-                                    <a (click)="openAllotNoModal(AllotNo,item.ID)">
-                                        {{item.Ward}}
-                                        <i class="icon icon-chevron-right" *ngIf="item.Room !== null"></i>
-                                        {{item.Room}}
-                                        <i class="icon icon-chevron-right" *ngIf="item.Bed !== null"></i>
-                                        {{item.Bed}}
-                                        <span *ngIf="item.Room == null && item.Bed == null">Select Room</span>
-                                    </a>
-                                </td>
-                                <td>{{item.DaysCount}}</td>
-                                <td>{{item.Status}}</td>
-                                <td class="text-right">
-                                    <div class="btn-group">
-                                        <a class="btn btn-light" (click)="ViewSummery(item.ID,item.PatientId)" data-toggle="tooltip" title="View Summary">Detail</a>
-                                        <button type="button" class="btn btn-light dropdown-toggle dropdown-toggle-split" data-toggle="dropdown">
-                                            <span class="caret"></span>
-                                        </button>
-                                        <div class="dropdown-menu dropdown-menu-right">
-                                            <a class="dropdown-item" (click)="DischargePatient(item.ID)" *ngIf="item.Status=='Admitted'">Discharge</a>
-                                            <a class="dropdown-item" (click)="openInvoiceModal(InvoiceModal,item.ID,item.PatientId)" *ngIf="item.Status=='Discharge'">Print</a>
-                                            <a class="dropdown-item" (click)="ViewReportModal(ReportModal,item.ID,item.PatientId)" *ngIf="item.Status=='Discharge'">Discharge Report</a>
-
-                                        </div>
-                                    </div>
-                                </td>
-                            </tr>
-                            <tr [hidden]="!(PatientAdmitList.length == 0)" style="background:#fff;">
-                                <td [attr.colspan]="10" align="center">
-                                    <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                    <strong class="nodateFound">No record found</strong>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-            <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f; margin-left: 16px; font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-            <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                    <a (click)="selectPage(page)">
-                        {{page}}
-                    </a>
-                </li>
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-            </ul>
-        </div>
-
-    </div>
-
-</div>
-<ng-template #AllotNo let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Allot No
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <div class="modal-body">
-        <form [formGroup]="Form2" novalidate (ngSubmit)="SaveOrUpdate(Form2.valid)">
-            <div class="row">
-                <div class="form-group col-sm-6">
-                    <label>
-                        Select Type
+        <section class="panel">
+            <div class="panel-head">
+                <div class="filters">
+                    <label class="adm-search">
+                        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#search"></use></svg>
+                        <input type="text" placeholder="Search patient, admission no or bed" aria-label="Search admissions" maxlength="30" [(ngModel)]="PModel.SearchText" (ngModelChange)="Search()">
                     </label>
-                    <select class="form-control" formControlName="TypeId" [(ngModel)]="modelAdmission.TypeId" (change)="changeType(modelAdmission.TypeId)">
-                        <option *ngFor="let item of TypeList" [value]="item.id">
-                            {{item.Name}}
-                        </option>
+                    <select aria-label="IP type" [(ngModel)]="selectedValue" (ngModelChange)="getFilterData()">
+                        <option *ngFor="let item of CategoryList" [value]="item.ID">{{item.Value}}</option>
                     </select>
                 </div>
-                <div class="form-group col-sm-6">
-                    <label class="opacity0">-</label>
-                    <select class="form-control" formControlName="WardTypeId" [(ngModel)]="modelAdmission.WardTypeId" (change)="changeWard(modelAdmission.WardTypeId)" *ngIf="IsWard">
-                        <option disabled [ngValue]="null" selected>
-                            Select Ward
-                        </option>
-                        <option *ngFor="let item of WardList" [value]="item.ID">
-                            {{item.Value}}
-                        </option>
-                    </select>
+                <span class="count">{{PModel.TotalRecord || 0 | number}} {{PModel.TotalRecord === 1 ? 'admission' : 'admissions'}}</span>
+            </div>
 
-                    <select class="form-control" formControlName="RoomId" [(ngModel)]="modelAdmission.RoomId" *ngIf="IsRoom">
-                        <option disabled [ngValue]="null" selected>
-                            Select Room
-                        </option>
-                        <option *ngFor="let item of RoomList" [value]="item.ID">
-                            {{item.Value}}
-                        </option>
-                    </select>
-                </div>
-                <div class="col-sm-12" *ngIf="IsBed">
-                    <div class="btn-group btn-group-toggle btnward" data-toggle="buttons">
-                        <label class="btn btn-light" *ngFor="let b of BedList ; let i = index;" (click)="selectBed(b.ID)">
-                            <input type="radio" name="options" id="option1" autocomplete="off" checked>
-                            <span>
-                                <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img" width="1em" height="1em" preserveAspectRatio="xMidYMid meet" viewBox="0 0 48 48"><path fill="currentColor" fill-rule="evenodd" d="M16.096 11.105a3.771 3.771 0 0 0-5.333-.002l-.704.704a3.953 3.953 0 0 0-3.892 1.021a4.034 4.034 0 0 0 0 5.676l.833.839V30H4v2h2.05a3.5 3.5 0 1 0 4.899 0h26.102a3.5 3.5 0 1 0 4.899 0H44v-2h-4v-3.113a3.962 3.962 0 0 0 3-3.854c0-2.19-1.761-3.967-3.934-3.967H18.11a.307.307 0 0 1-.218-.09l-.366-.37l.369-.367a3.77 3.77 0 0 0 .001-5.333l-1.8-1.8Zm.02 6.083l.365-.364a1.77 1.77 0 0 0 0-2.504l-1.8-1.8a1.771 1.771 0 0 0-2.504-.002l-.35.35l4.29 4.32ZM41 23.033c0-1.102-.882-1.967-1.934-1.967H18.11a2.307 2.307 0 0 1-1.636-.68l-6.106-6.148a1.953 1.953 0 0 0-2.782 0a2.034 2.034 0 0 0 0 2.857L15.438 25h23.628C40.12 25 41 24.135 41 23.033Zm-26.725 3.634c.212.213.498.333.797.333H38v3H9v-8.644l5.275 5.311ZM10 34.5a1.5 1.5 0 1 1-3 0a1.5 1.5 0 0 1 3 0ZM39.5 36a1.5 1.5 0 1 0 0-3a1.5 1.5 0 0 0 0 3Z" clip-rule="evenodd" /></svg>
-                            </span>
-                            <span class="number">{{i}}</span>
-                        </label>
+            <div class="adm-table-scroll wide-view">
+                <table class="adm-table">
+                    <thead class="lined">
+                        <tr>
+                            <th>Admission No</th>
+                            <th>Patient Name</th>
+                            <th class="large-only">IP Type</th>
+                            <th>Admit On</th>
+                            <th>Room</th>
+                            <th class="large-only">Days</th>
+                            <th>Status</th>
+                            <th class="right">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of PatientAdmitList">
+                            <td><button type="button" class="admission-no" [title]="'Update ' + item.AdmissionNo" (click)="AddRecord(item.ID)">{{item.AdmissionNo}}</button></td>
+                            <td>
+                                <div class="person">
+                                    <ng-container *ngTemplateOutlet="avatar; context: { $implicit: item }"></ng-container>
+                                    <button type="button" class="name" (click)="AddRecord(item.ID)">{{item.PatientName}}</button>
+                                </div>
+                            </td>
+                            <td class="nowrap large-only">{{item.Type || '—'}}</td>
+                            <td class="nowrap digits">{{item.AdmissionDate | date:'dd/MM/yyyy'}}</td>
+                            <td>
+                                <button type="button" class="room" (click)="allot.Open(item.ID)">
+                                    <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#bed-double"></use></svg>
+                                    <ng-container *ngFor="let place of item.Places; let first = first"><svg class="step" aria-hidden="true" *ngIf="!first"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg>{{place}}</ng-container>
+                                    <ng-container *ngIf="item.Places.length === 0">Select Room</ng-container>
+                                </button>
+                            </td>
+                            <td class="digits large-only">{{item.DaysCount}}</td>
+                            <td><ng-container *ngTemplateOutlet="status; context: { $implicit: item }"></ng-container></td>
+                            <td><ng-container *ngTemplateOutlet="actions; context: { $implicit: item }"></ng-container></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <ul class="phone-view">
+                <li *ngFor="let item of PatientAdmitList">
+                    <div class="person">
+                        <ng-container *ngTemplateOutlet="avatar; context: { $implicit: item }"></ng-container>
+                        <div class="person-text">
+                            <button type="button" class="name" (click)="AddRecord(item.ID)">{{item.PatientName}}</button>
+                            <p class="adm-note">{{item.Type}} · {{item.DaysCount}} {{item.DaysCount === 1 ? 'day' : 'days'}}</p>
+                        </div>
+                        <ng-container *ngTemplateOutlet="status; context: { $implicit: item }"></ng-container>
                     </div>
-                </div>
+                    <div class="line">
+                        <button type="button" class="admission-no" (click)="AddRecord(item.ID)">{{item.AdmissionNo}}</button>
+                        <span>{{item.AdmissionDate | date:'dd/MM/yyyy'}}</span><span>·</span>
+                        <button type="button" class="room" (click)="allot.Open(item.ID)">{{item.Places.join(' › ') || 'Select Room'}}</button>
+                    </div>
+                    <ng-container *ngTemplateOutlet="actions; context: { $implicit: item }"></ng-container>
+                </li>
+            </ul>
+
+            <p class="adm-empty" *ngIf="IsLoaded && PatientAdmitList.length === 0">No admissions found.</p>
+
+            <list-pager class="panel-foot" [full]="true" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="selectPage($event)"></list-pager>
+        </section>
+    </div>
+</div>
+
+<ng-template #avatar let-item>
+    <span class="avatar"><img *ngIf="item.Image" [src]="item.Image" alt=""><ng-container *ngIf="!item.Image">{{item.Initials}}</ng-container></span>
+</ng-template>
+
+<ng-template #status let-item>
+    <span class="adm-pill dot" [ngClass]="item.Status === 'Admitted' ? 'success' : 'muted'">{{item.Status === 'Admitted' ? 'Admitted' : 'Discharged'}}</span>
+</ng-template>
+
+<ng-template #actions let-item>
+    <div class="actions">
+        <button type="button" class="adm-button small" (click)="ViewSummery(item.ID, item.PatientId)">Detail</button>
+        <div ngbDropdown container="body" placement="bottom-right">
+            <button type="button" class="adm-button small square more" ngbDropdownToggle [attr.aria-label]="'Actions for ' + item.AdmissionNo"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#ellipsis"></use></svg></button>
+            <div ngbDropdownMenu class="adm-menu">
+                <button type="button" class="dropdown-item danger" *ngIf="item.Status === 'Admitted'" (click)="OpenDischarge(DischargeModal, item)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#log-out"></use></svg>Discharge</button>
+                <button type="button" class="dropdown-item" *ngIf="item.Status === 'Discharge'" (click)="openInvoiceModal(InvoiceModal, item.ID, item.PatientId)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print</button>
+                <button type="button" class="dropdown-item" *ngIf="item.Status === 'Discharge'" (click)="ViewReportModal(ReportModal, item.ID, item.PatientId)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg>Discharge Report</button>
             </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-light" (click)="modal.dismiss('Cross click')">Cancel</button>
-                <button type="submit" class="btn btn-primary">Save</button>
-            </div>
-        </form>
+        </div>
     </div>
 </ng-template>
 
+<!-- Discharge -->
+<ng-template #DischargeModal let-modal>
+    <form class="hms-form discharge" novalidate (ngSubmit)="DischargePatient()">
+        <h2>Discharge {{Discharging.PatientName}}?</h2>
+        <p>The admission will move to Discharged and the bed will become available.</p>
+        <div class="field">
+            <label for="discharge-date">Discharge date</label>
+            <date-input inputId="discharge-date" name="DischargeDate" [(ngModel)]="DischargeDate"></date-input>
+        </div>
+        <div class="buttons">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Keep admitted</button>
+            <button type="submit" class="adm-button primary">Confirm discharge</button>
+        </div>
+    </form>
+</ng-template>
+
+<!-- Ward, room and bed -->
+<allot-dialog #allot (saved)="Refresh()"></allot-dialog>
+
 <ng-template #InvoiceModal let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Invoice
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
+    <dialog-head heading="Invoice" icon="receipt-text" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <div class="adm-body white">
     <div class="modal-body Invoice_Template" id="printBill-section">
         <div class="Invoice_template">
             <header class="clearfix">
@@ -282,17 +212,18 @@
             </footer>
         </div>
     </div>
-
-    <div class="modal-footer">
-        <button type="button" class="btn btn-danger" (click)="modal.dismiss('Cross click')">Close</button>
-        <button type="button" class="btn btn-danger" useExistingCss="true" data-dismiss="modal" printSectionId="printBill-section" ngxPrint>Print</button>
     </div>
-
+    <div class="adm-foot">
+        <button type="button" class="adm-button" (click)="modal.dismiss('Cross click')">Close</button>
+        <button type="button" class="adm-button primary" useExistingCss="true" printSectionId="printBill-section" ngxPrint><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print</button>
+    </div>
 </ng-template>
 
-<!-- -----------------   Reprot Modal --------- -->
+<!-- Discharge report -->
 <ng-template #ReportModal let-modal>
-    <form [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdateDischarge(Form1.valid)">
+    <dialog-head heading="Discharge Report" icon="file-text" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form" [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdateDischarge(Form1.valid)">
+        <div class="adm-body white">
         <div class="modal-body Invoice_Template simple_format DetailReportModal"
              id="printReport-section"
              style="font-family: Arial, Helvetica, sans-serif;
@@ -906,12 +837,11 @@
             </div>
         </div>
 
-        <div class="modal-footer">
-            <button type="button" class="btn btn-light" (click)="modal.dismiss('Cross click')">Close</button>
-
-            <button type="submit" class="btn btn-dark" useExistingCss="true" data-dismiss="modal" printSectionId="printReport-section" ngxPrint>Print & Save</button>
-
-            <button type="submit" class="btn btn-primary" data-dismiss="modal">Save</button>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cross click')">Close</button>
+            <button type="submit" class="adm-button" useExistingCss="true" printSectionId="printReport-section" ngxPrint><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print &amp; Save</button>
+            <button type="submit" class="adm-button primary">Save</button>
         </div>
     </form>
 </ng-template>

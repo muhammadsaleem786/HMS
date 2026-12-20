@@ -1,0 +1,111 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$lg: '(min-width: 1024px)';
+
+.admission-form {
+    min-height: 100vh;
+    background: $background;
+
+    > form {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr);
+        gap: 16px;
+        width: 100%;
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 16px;
+
+        @media #{$sm} { padding: 24px; }
+
+        @media #{$lg} {
+            padding-right: 32px;
+            padding-left: 32px;
+        }
+    }
+}
+
+.detail-tab {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+
+    @media #{$lg} { grid-template-columns: minmax(0, 1.5fr) minmax(300px, .8fr); }
+}
+
+.with-button {
+    display: flex;
+    gap: 8px;
+
+    input { flex: 1; }
+
+    button {
+        @include outline-button(44px, 16px);
+        color: $primary;
+    }
+}
+
+.allotment {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 160px;
+    margin-bottom: 16px;
+    padding: 20px;
+    border: 1px solid rgba($teal-foreground, .1);
+    border-radius: 20px;
+    background: linear-gradient(115deg, $card, $teal-soft);
+    text-align: center;
+
+    svg {
+        @include icon(44px, 1.35);
+        color: $teal-foreground;
+    }
+
+    .ward {
+        margin-top: 12px;
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+
+    .bed {
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+.adm-note {
+    margin-top: 16px;
+    line-height: 20px;
+}
+
+.patient-tab {
+    padding: 16px;
+
+    @media #{$sm} { padding: 20px; }
+}
+
+.form-foot {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid rgba($border, .5);
+    border-radius: 20px;
+    background: rgba($card, .95);
+    box-shadow: $shadow-card;
+
+    .delete { margin-right: auto; }
+}

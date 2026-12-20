@@ -1,0 +1,808 @@
+// Admission screens: the boxes, tables and dialogs shared by the list, the form and the tabs of an admission.
+// Global, because most of it is also used in dialogs; every class starts with adm-.
+@import './tokens';
+
+$adm-sm: '(min-width: 640px)';
+$adm-xl: '(min-width: 1280px)';
+
+@mixin adm-tones {
+    @each $name, $colors in $tones {
+        &.tone-#{$name} { background: linear-gradient(115deg, $card, nth($colors, 1)); }
+    }
+}
+
+.adm-page {
+    @include page-body;
+    max-width: 1700px;
+
+    p, h2, h3, ul, dl, dd { margin: 0; }
+    ul { padding: 0; list-style: none; }
+}
+
+.adm-stack {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+
+    &.close-rows { gap: 12px; }
+    &.far-rows { gap: 20px; }
+}
+
+// Buttons
+
+.adm-button {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 36px;
+    margin: 0;
+    padding: 8px 16px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $card;
+    box-shadow: $shadow-sm;
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 20px;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: color .15s $ease, background-color .15s $ease;
+
+    svg { @include icon(16px); }
+
+    &:hover {
+        background: $accent;
+        color: $accent-foreground;
+        text-decoration: none;
+    }
+
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+
+    &:disabled {
+        opacity: .5;
+        pointer-events: none;
+    }
+
+    &.small {
+        height: 32px;
+        padding: 6px 12px;
+        border-radius: 10px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    &.square {
+        width: 32px;
+        padding: 0;
+    }
+
+    &.full { width: 100%; }
+
+    &.plain {
+        border-color: transparent;
+        background: transparent;
+        box-shadow: none;
+
+        &:hover { background: $accent; }
+    }
+
+    &.primary {
+        border-color: $primary;
+        background: $primary;
+        box-shadow: $shadow-primary;
+        color: $primary-foreground;
+
+        &:hover { background: rgba($primary, .9); }
+        &:focus-visible { box-shadow: 0 0 0 2px $accent, 0 0 0 3px $primary; }
+        &.small { box-shadow: $shadow-sm; }
+    }
+
+    &.danger {
+        color: $danger-foreground;
+
+        &:hover { background: $danger-soft; }
+    }
+}
+
+// Labels
+
+.adm-pill {
+    @include pill;
+    padding: 2px 8px;
+    font-size: 11px;
+    line-height: 16.5px;
+
+    &.large {
+        padding: 4px 10px;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    &.tall { padding: 4px 8px; }
+
+    &.muted {
+        background: $muted;
+        color: $muted-foreground;
+    }
+
+    &.dot {
+        align-items: center;
+        gap: 6px;
+        padding: 4px 10px;
+        font-size: 12px;
+        line-height: 16px;
+
+        &::before {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+            content: '';
+        }
+    }
+}
+
+.adm-note {
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+// Row of tabs, on its own or in a white bar
+
+.adm-tabs {
+    @include pill-tabs;
+    min-width: 0;
+
+    &.bar {
+        padding: 12px;
+        border: 1px solid rgba($border, .5);
+        border-radius: 24px;
+        background: $card;
+        box-shadow: $shadow-card;
+
+        @media #{$adm-sm} { padding: 16px; }
+    }
+
+    &.sub-bar {
+        padding: 12px;
+        border: 1px solid rgba($border, .5);
+        border-radius: 20px;
+        background: $card;
+        box-shadow: $shadow-card;
+    }
+
+    > p {
+        margin-top: 8px;
+        padding: 0 4px;
+        line-height: 20px;
+    }
+}
+
+// Box with a toned head (<tone-box>) and the folding one
+
+.adm-box {
+    overflow: hidden;
+    border: 1px solid rgba($border, .5);
+    border-radius: 20px;
+    background: $card;
+    box-shadow: $shadow-card;
+}
+
+.adm-tile {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 16px;
+
+    svg { @include icon(18px, 1.6); }
+
+    @each $name, $colors in $tones {
+        &.tone-#{$name} {
+            background: nth($colors, 1);
+            color: nth($colors, 2);
+        }
+    }
+}
+
+.adm-box-head {
+    @include adm-tones;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba($border, .5);
+
+    h2 {
+        @include truncate;
+        flex: 1;
+        min-width: 128px;
+        margin: 0;
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 20px;
+    }
+}
+
+.adm-box-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+
+    input[type=date] {
+        display: block;
+        width: 160px;
+        height: 36px;
+        padding: 4px 12px;
+        border: 1px solid $border;
+        border-radius: 10px;
+        background: $card;
+        box-shadow: $shadow-sm;
+        color: $foreground;
+        font-size: 14px;
+
+        &:focus { outline: none; box-shadow: 0 0 0 1px $primary; }
+    }
+}
+
+.adm-box-body { padding: 16px; }
+
+.adm-fold-head {
+    @include adm-tones;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 16px;
+    border: 0;
+    color: $foreground;
+    font-family: $font-sans;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: left;
+    cursor: pointer;
+
+    .adm-tile {
+        width: 40px;
+        height: 40px;
+
+        svg { @include icon(20px, 1.6); }
+    }
+
+    .fold-text { flex: 1; min-width: 0; }
+
+    b {
+        display: block;
+        font-weight: 600;
+    }
+
+    small {
+        display: block;
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    strong {
+        flex-shrink: 0;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+    }
+
+    .fold-count {
+        padding: 4px 10px;
+        border-radius: 999px;
+        background: $card;
+        color: $info-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    > svg {
+        @include icon(16px);
+        color: $muted-foreground;
+        transition: transform .2s $ease;
+    }
+
+    &[aria-expanded=true] > svg { transform: rotate(180deg); }
+    &:focus { outline: none; }
+    &:focus-visible { box-shadow: inset 0 0 0 1px $primary; }
+}
+
+.adm-fold-body {
+    padding: 16px;
+    border-top: 1px solid rgba($border, .5);
+
+    @media #{$adm-sm} { padding: 20px; }
+    &.flush { padding: 0; }
+}
+
+// Tables
+
+.adm-table-scroll {
+    overflow-x: auto;
+
+    &.framed {
+        border: 1px solid rgba($border, .5);
+        border-radius: 16px;
+    }
+}
+
+.adm-table {
+    width: 100%;
+    min-width: 680px;
+    border-collapse: collapse;
+    color: $foreground;
+    font-family: $font-sans;
+
+    &.narrow { min-width: 0; }
+    &.wide { min-width: 820px; }
+
+    th, td {
+        padding: 12px;
+        border: 0;
+        text-align: left;
+        vertical-align: middle;
+
+        @media #{$adm-xl} {
+            padding-right: 16px;
+            padding-left: 16px;
+        }
+
+        &:first-child { padding-left: 16px; }
+        &:last-child { padding-right: 16px; }
+
+        @media #{$adm-xl} {
+            &:first-child { padding-left: 20px; }
+            &:last-child { padding-right: 20px; }
+        }
+    }
+
+    thead th {
+        color: $muted-foreground;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: .025em;
+        line-height: 16.5px;
+        text-transform: uppercase;
+    }
+
+    thead.shaded { background: rgba($muted, .6); }
+    thead.lined { border-bottom: 1px solid rgba($border, .5); }
+
+    tbody {
+        th, td {
+            padding-top: 14px;
+            padding-bottom: 14px;
+            font-size: 14px;
+            font-weight: 400;
+            line-height: 20px;
+        }
+
+        th { font-weight: 500; }
+
+        tr + tr { border-top: 1px solid rgba($border, .5); }
+
+        .group th {
+            padding-top: 6px;
+            padding-bottom: 6px;
+            background: rgba($muted, .5);
+            color: $muted-foreground;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: .025em;
+            line-height: 17px;
+            text-transform: uppercase;
+        }
+
+        small {
+            display: block;
+            color: $muted-foreground;
+            font-size: 12px;
+            line-height: 16px;
+        }
+    }
+
+    .center { text-align: center; }
+    .right { text-align: right; }
+    .nowrap { white-space: nowrap; }
+    .digits { font-variant-numeric: tabular-nums; }
+    .strong { font-weight: 600; }
+    .soft { color: $muted-foreground; }
+    .none { color: rgba($muted-foreground, .6); }
+
+    .given {
+        color: $primary;
+        font-weight: 600;
+    }
+
+    .abnormal {
+        color: $danger-foreground;
+        font-weight: 600;
+    }
+
+    .row-buttons {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .clickable {
+        cursor: pointer;
+
+        &:hover { background: rgba($muted, .4); }
+    }
+}
+
+.adm-strip {
+    padding: 8px 16px;
+    border-bottom: 1px solid rgba($border, .5);
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+}
+
+.adm-empty {
+    padding: 32px 16px;
+    color: $muted-foreground;
+    font-size: 14px;
+    line-height: 20px;
+    text-align: center;
+}
+
+.adm-table-foot {
+    padding: 12px 16px;
+    border-top: 1px solid rgba($border, .5);
+
+    &:empty { display: none; }
+}
+
+// Filter above a table
+.adm-list-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px;
+    border-bottom: 1px solid rgba($border, .5);
+}
+
+// Button above the table of a <fold-box>
+.adm-fold-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 16px;
+    border-bottom: 1px solid rgba($border, .5);
+}
+
+// Search over a table or a list of choices
+
+.adm-search {
+    @include search-field;
+
+    &.tall {
+        svg { top: 14px; }
+        input { height: 44px; }
+    }
+}
+
+// Dialogs
+
+@each $width in 512, 576, 672, 896 {
+    .hms-dialog.modal.w#{$width} .modal-dialog {
+        @media #{$adm-sm} { max-width: #{$width + 0px}; }
+    }
+
+    .hms-dialog.modal.w#{$width} .modal-content {
+        background: $background;
+
+        @media #{$adm-sm} {
+            border: 1px solid $border;
+            border-radius: 12px;
+        }
+    }
+}
+
+.hms-dialog.modal.white .modal-content, .hms-dialog.modal .adm-body.white { background: $card; }
+
+.adm-dialog-head {
+    @include adm-tones;
+    display: block;
+    flex-shrink: 0;
+    padding: 20px 48px 20px 20px;
+    border-bottom: 1px solid rgba($border, .5);
+
+    h2 {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin: 0;
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.025em;
+        line-height: 28px;
+
+        svg {
+            @include icon(20px);
+            color: $primary;
+        }
+    }
+
+    p {
+        margin: 6px 0 0;
+        color: $muted-foreground;
+        font-size: 14px;
+        line-height: 20px;
+    }
+}
+
+.hms-dialog.modal .adm-body {
+    min-height: 0;
+    padding: 20px;
+    overflow-y: auto;
+
+    &.flush { padding: 0; }
+}
+
+.adm-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 16px;
+
+    p, h3 { margin: 0; }
+
+    @media #{$adm-sm} {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        > .wide { grid-column: span 2; }
+    }
+
+    > h3 {
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+
+        small {
+            display: block;
+            color: $muted-foreground;
+            font-family: $font-sans;
+            font-size: 12px;
+            font-weight: 400;
+            letter-spacing: 0;
+            line-height: 16px;
+        }
+    }
+}
+
+// Second part of a dialog, below a line
+.adm-part {
+    padding-top: 16px;
+    border-top: 1px solid rgba($border, .6);
+
+    h3 {
+        font-family: $font-display;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 24px;
+    }
+
+    .adm-note { margin-top: 4px; }
+}
+
+// Framed list of rows to fill in, with its "Add" button
+.adm-part-box {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid $border;
+    border-radius: 20px;
+
+    h3 {
+        margin: 0;
+        font-family: $font-display;
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 24px;
+    }
+
+    > .adm-button { justify-self: start; }
+}
+
+.adm-rows {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 8px;
+
+    > .adm-button {
+        justify-self: end;
+        margin-bottom: 6px;
+    }
+}
+
+.adm-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: $foreground;
+    font-size: 14px;
+    line-height: 20px;
+    cursor: pointer;
+
+    input {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+        accent-color: $primary;
+    }
+}
+
+.adm-foot {
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-top: auto;
+    padding: 16px 20px;
+    border-top: 1px solid rgba($border, .6);
+}
+
+.adm-time {
+    position: relative;
+    display: block;
+
+    svg {
+        @include icon(14px);
+        position: absolute;
+        top: 15px;
+        right: 14px;
+        pointer-events: none;
+    }
+}
+
+// A file to attach: a dashed panel with the browse field
+.adm-upload {
+    @include adm-tones;
+    display: grid;
+    gap: 12px;
+    padding: 20px;
+    border: 1px dashed rgba($primary, .3);
+    border-radius: 20px;
+
+    &.tone-info {
+        border-color: rgba($info-foreground, .3);
+
+        > svg { color: $info-foreground; }
+    }
+
+    > svg {
+        @include icon(32px);
+        margin: 0 auto;
+        color: $primary;
+    }
+
+    img {
+        max-width: 100%;
+        max-height: 120px;
+        margin: 0 auto;
+        border-radius: 16px;
+    }
+
+    .field input[type=file] {
+        height: 30px;
+        padding: 2px 12px;
+        border-radius: 10px;
+        font-size: 14px;
+
+        &::-webkit-file-upload-button {
+            padding: 0;
+            border: 0;
+            background: transparent;
+            color: $foreground;
+            font-weight: 500;
+        }
+    }
+
+    p {
+        overflow-wrap: anywhere;
+        text-align: center;
+    }
+
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $danger-foreground;
+        font-size: 12px;
+        cursor: pointer;
+    }
+}
+
+// Actions of a table row
+.adm-menu.dropdown-menu {
+    min-width: 176px;
+    padding: 4px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $card;
+    box-shadow: $shadow-md;
+    font-family: $font-sans;
+
+    .dropdown-item {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 8px;
+        border-radius: 12px;
+        background: transparent;
+        color: $foreground;
+        font-size: 14px;
+        line-height: 20px;
+
+        svg { @include icon(16px); }
+
+        &:hover, &:focus {
+            outline: none;
+            background: $accent;
+            color: $accent-foreground;
+        }
+
+        &.danger {
+            color: $danger-foreground;
+
+            &:hover, &:focus { background: $danger-soft; }
+        }
+    }
+}
+
+// List of times under a <time-input>
+.ui-timepicker-wrapper.hms-times {
+    z-index: 10000;
+    margin-top: 4px;
+    padding: 4px;
+    border: 1px solid $border;
+    border-radius: 16px;
+    background: $card;
+    box-shadow: $shadow-md;
+
+    li {
+        padding: 6px 12px;
+        border-radius: 12px;
+        color: $foreground;
+        font-family: $font-sans;
+        font-size: 14px;
+        line-height: 20px;
+
+        &:hover, &.ui-timepicker-selected {
+            background: $accent;
+            color: $accent-foreground;
+        }
+    }
+}

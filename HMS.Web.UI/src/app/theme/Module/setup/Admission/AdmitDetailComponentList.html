@@ -1,178 +1,86 @@
-﻿<div class="tab-pane" id="Visit">
-    <div class="text-right mb-2" *ngIf="VisitRights.CreateRights">
-        <button class="btn btn-danger btn-sm" (click)="OpenVisitModal(NewVisit)"[disabled]="DischargeDate != null"><i class="icon icon-pulse"></i> Add Visit </button>
+<tone-box heading="Consultant Register" icon="stethoscope" [flush]="true">
+    <button type="button" box-buttons class="adm-button small primary" *ngIf="VisitRights.CreateRights" [disabled]="IsDischarged" (click)="OpenVisitModal()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Visit</button>
+    <div class="adm-table-scroll">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Examiner</th>
+                    <th>Location / Visit Type</th>
+                    <th>Reason</th>
+                    <th *ngIf="VisitRights.DeleteRights">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of Visits">
+                    <td class="nowrap">{{item.AppointmentDate | date:'dd/MM/yyyy'}}<small>{{item.Time}}</small></td>
+                    <td>{{item.DoctorName}}</td>
+                    <td>{{ClinicName}}<small>Consultation</small></td>
+                    <td>{{item.Reason || '—'}}</td>
+                    <td *ngIf="VisitRights.DeleteRights"><button type="button" class="adm-button small square plain danger" [disabled]="IsDischarged" title="Delete" aria-label="Delete visit" (click)="Delete(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button></td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <div class="row">
-        <div class="col-sm-12 gra-bg light-bg">
-            <div class="TableView table table-bordered">
-                <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                    <div class="uk-overflow-container col-sm-12 p-0">
-                        <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                            <thead class="grid-header">
-                                <tr>
-                                    <th>
-                                        Visit Date
-                                    </th>
-                                    <th>Visit Time</th>
-                                    <th>
-                                        Provider
-                                    </th>
-                                    <th>
-                                        Location
-                                    </th>
-                                    <th>
-                                        Type
-                                    </th>
-                                    <th>
-                                        Actions
-                                    </th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr *ngFor="let item of PatientLits">
-                                    <td>
-                                        {{item.AppointmentDate|date: 'MM/dd/yyyy'}}
-                                    </td>
-                                    <td>{{item.AppointmentTime}}</td>
-                                    <td>{{item.DoctorName}}</td>
-                                    <td>{{ClinicName}}	</td>
-                                    <td>Consultation</td>
-                                    <td>
-                                        <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="VisitRights.DeleteRights"[disabled]="DischargeDate != null">
-                                            <i class="icon icon-trash2 text-danger"></i>
-                                        </button>
-                                    </td>
-                                </tr>
-                                <tr [hidden]="!(PatientLits.length == 0)" style="background:#fff;">
-                                    <td [attr.colspan]="10" align="center">
-                                        <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                        <strong class="nodateFound">No record found</strong>
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                    <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                        <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                        <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                            <a (click)="selectPage(page)">
-                                {{page}}
-                            </a>
-                        </li>
-                        <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                    </ul>
-                </div>
-            </div>
-        </div>        
-    </div>
-</div>
+    <p class="adm-empty" *ngIf="IsLoaded && !Visits.length">No visits recorded yet.</p>
+    <list-pager class="adm-table-foot" *ngIf="Visits.length" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="GoToPage($event)"></list-pager>
+</tone-box>
+
 <ng-template #NewVisit let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Add Visit Detail
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <form [formGroup]="Form1" novalidate (ngSubmit)="AppointmentSaveOrUpdate(Form1.valid)">
-        <div class="modal-body">
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required">Visit Date</label>
+    <dialog-head heading="Add Visit Detail" [note]="admission.PatientLine" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveVisit()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="field">
+                    <label for="visit-date">Visit Date<span class="star">*</span></label>
+                    <date-input inputId="visit-date" name="AppointmentDate" [(ngModel)]="model.AppointmentDate"></date-input>
+                    <small *ngIf="submitted && !model.AppointmentDate">Please select the visit date.</small>
                 </div>
-                <div class="col-8">
-                    <Datetime-Component formControlName="AppointmentDate" placeholder="DD/MM/YYYY" [(ngModel)]="model.AppointmentDate">
-                    </Datetime-Component>
+                <div class="field">
+                    <label for="visit-time">Visit Time<span class="star">*</span></label>
+                    <time-input inputId="visit-time" name="AppointmentTime" [(ngModel)]="model.AppointmentTime"></time-input>
+                    <small *ngIf="submitted && !model.AppointmentTime">Please select the time.</small>
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required">Visit Time</label>
+                <div class="field">
+                    <label for="visit-doctor">Examiner<span class="star">*</span></label>
+                    <select id="visit-doctor" name="DoctorId" [(ngModel)]="model.DoctorId">
+                        <option [ngValue]="undefined">Select examiner</option>
+                        <option *ngFor="let item of DoctorList" [value]="item.ID">{{item.Name}}</option>
+                    </select>
+                    <small *ngIf="submitted && !model.DoctorId">Please select the examiner.</small>
                 </div>
-                <div class="col-8">
-                    <input type="text" formControlName="AppointmentTime" [(ngModel)]="model.AppointmentTime" (click)="SelectTime()" (change)="SelectTime()" class="form-control time" id="basicExample" autocomplete="off">
+                <div class="field">
+                    <label for="visit-location">Location</label>
+                    <input type="text" id="visit-location" name="Location" autocomplete="off" [(ngModel)]="model.Location">
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required"> Examiner</label>
-                </div>
-                <div class="col-8">
-                    <select class="form-control" formControlName="DoctorId" [(ngModel)]="model.DoctorId">
-                        <option *ngFor="let item of DoctorList" [value]="item.ID">
-                            {{item.Name}}
-                        </option>
+                <div class="field wide">
+                    <label for="visit-type">Visit Type</label>
+                    <select id="visit-type" name="VisitId" [(ngModel)]="model.VisitId">
+                        <option [ngValue]="undefined">Select visit type</option>
+                        <option *ngFor="let item of VisitList" [value]="item.ID">{{item.Value}}</option>
                     </select>
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label> Location</label>
+                <div class="field wide">
+                    <label for="visit-reason">Reason</label>
+                    <textarea id="visit-reason" placeholder="Reason for the consultant visit..." name="PatientProblem" [(ngModel)]="model.PatientProblem"></textarea>
                 </div>
-                <div class="col-8">
-                    <input class="form-control" formControlName="Location" [(ngModel)]="model.Location" />
+                <div class="adm-part wide">
+                    <h3>Diagnosis</h3>
+                    <p class="adm-note">Record the diagnoses noted during this visit.</p>
                 </div>
-            </div>
-
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label> Visit Type </label>
+                <div class="field">
+                    <label for="visit-primary">Primary Diagnosis</label>
+                    <input type="text" id="visit-primary" name="PrimaryDescription" autocomplete="off" [(ngModel)]="model.PrimaryDescription">
                 </div>
-                <div class="col-8">
-                    <select class="form-control form-control-sm" formControlName="VisitId" [(ngModel)]="model.VisitId">
-                        <option *ngFor="let item of VisitList" [value]="item.ID">
-                            {{item.Value}}
-                        </option>
-                    </select>
-                </div>
-            </div>
-
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label> Rason</label>
-                </div>
-                <div class="col-8">
-                    <textarea class="form-control" formControlName="PatientProblem" [(ngModel)]="model.PatientProblem"></textarea>
-                </div>
-            </div>
-            <hr />
-
-
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label> Primary Diagnosis</label>
-                </div>
-                <div class="col-8">
-                    <input class="form-control" formControlName="PrimaryDescription" [(ngModel)]="model.PrimaryDescription" />
-                </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label> Secondary Diagnosis</label>
-                </div>
-                <div class="col-8">
-                    <input class="form-control" formControlName="SecondaryDescription" [(ngModel)]="model.SecondaryDescription" />
+                <div class="field">
+                    <label for="visit-secondary">Secondary Diagnosis</label>
+                    <input type="text" id="visit-secondary" name="SecondaryDescription" autocomplete="off" [(ngModel)]="model.SecondaryDescription">
                 </div>
             </div>
         </div>
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary"[disabled]="DischargeDate != null">Add</button>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary" [disabled]="IsDischarged">Add visit</button>
         </div>
     </form>
 </ng-template>
-
-
-
-
-
-
-
-
-
-
-
-
-

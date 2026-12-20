@@ -1,548 +1,324 @@
-import { Component, Input, Output, OnInit, OnChanges, EventEmitter, ViewChild, ElementRef, HostListener, TemplateRef } from '@angular/core';
-import { FormGroup, FormControl, FormBuilder, Validators } from '@angular/forms';
-import { emr_patient, ipd_admission } from './AdmitModel';
-import { LoaderService } from '../../../../CommonService/LoaderService';
-import { AdmitService } from './AdmitService';
-import { ValidationVariables } from '../../../../AngularConfig/global';
-import { CommonService } from '../../../../CommonService/CommonService';
-import { EncryptionService } from '../../../../CommonService/encryption.service';
-import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
-import { NgbModal, ModalDismissReasons, NgbModalOptions } from '@ng-bootstrap/ng-bootstrap';
-import { IMyDateModel } from 'mydatepicker';
-import { GlobalVariable } from '../../../../AngularConfig/global';
-import { Observable } from 'rxjs';
-import { ActivatedRoute } from '@angular/router';
-import { Router } from '@angular/router';
+import { Component, OnDestroy, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { FormBuilder, FormGroup, Validators } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { Subscription } from 'rxjs';
 import { filter } from 'rxjs/operators';
-import { debounce } from 'lodash';
-import { forEach } from '@angular/router/src/utils/collection';
-import * as moment from 'moment';
+import { GlobalVariable } from '../../../../AngularConfig/global';
+import { CommonService } from '../../../../CommonService/CommonService';
+import { CommonToastrService } from '../../../../CommonService/CommonToastrService';
+import { EncryptionService } from '../../../../CommonService/encryption.service';
+import { LoaderService } from '../../../../CommonService/LoaderService';
+import { DIALOG_OPTIONS, DialogOptions, StylePatientResults, TimeNow, To24Hours, ToClock } from '../../../components/dialog';
+import { emr_patient, ipd_admission } from './AdmitModel';
+import { AdmitService } from './AdmitService';
 declare var $: any;
+
+type FormTab = 'detail' | 'personal' | 'health' | 'history';
+
+// Details of the patient that are edited with the admission
+const PATIENT_FIELDS = ['BloodGroupId', 'AnniversaryDate', 'ContactNo', 'EmergencyNo', 'Address', 'Notes', 'ReferredBy',
+    'Illness_Diabetes', 'Illness_Tuberculosis', 'Illness_HeartPatient', 'Illness_BloodPressure', 'Illness_Migraine', 'Illness_LungsRelated', 'Illness_Other',
+    'Allergies_Food', 'Allergies_Drug', 'Allergies_Other', 'Habits_Smoking', 'Habits_Drinking', 'Habits_Tobacco', 'Habits_Other',
+    'MedicalHistory', 'CurrentMedication', 'HabitsHistory'];
+
 @Component({
     selector: 'setup-AdmitComponentForm',
     templateUrl: './AdmitComponentForm.html',
+    styleUrls: ['./AdmitComponentForm.scss'],
     moduleId: module.id,
     providers: [AdmitService],
 })
-export class AdmitComponentForm implements OnInit {
+export class AdmitComponentForm implements OnInit, OnDestroy {
+    /** The "Add New Patient" dialog. */
     public Form1: FormGroup;
+    /** The admission, with the patient's details on the other tabs. */
     public Form2: FormGroup;
-    public submitted: boolean;
-    @Input() ScreenName: string;
-    @Input() id: number;
-    public IsReadOnly = false;
-    public ScreenLists = [];
-    public Modules = [];
-    public filterdData = [];
-    public IsSameModuleName: string;
-    public IsChecked: boolean;
-    public IsEmpExist: boolean = false;
-    public IsAdmin: boolean = false;
-    public IsUpdateText: boolean = false;
-    public model = new emr_patient();
+    public Tab: FormTab = 'detail';
+    public readonly Tabs: { id: FormTab, label: string }[] = [
+        { id: 'detail', label: 'Patient Detail' },
+        { id: 'personal', label: 'Personal Information' },
+        { id: 'health', label: 'Health Information' },
+        { id: 'history', label: 'Medical History' },
+    ];
     public modelAdmission = new ipd_admission();
-    public PayrollRegion: string;
+    /** Patient of the admission; an empty one until it is chosen. */
+    public Patient: any = new emr_patient();
+    public IsEdit: boolean = false;
+    public submitted: boolean = false;
+    public ControlRights: any;
     public GenderList: any[] = [];
-    public StatusList: any[] = [];
     public DoctorList: any[] = [];
     public BloodList: any[] = [];
     public AdmissionTypeList: any[] = [];
     public BillTypeList: any[] = [];
     public TittleList: any[] = [];
-    public Keywords: any[] = [];
-    public sub: any;
-    public IsEdit: boolean = false;
+    // Bed allotment
+    public Allotment: any = {};
+    public WardList: any[] = [];
+    public RoomList: any[] = [];
+    public AllBedList: any[] = [];
+    public OccupiedBedIds: number[] = [];
+    // New patient
+    public model = new emr_patient();
     public PatientImage: string = '';
-    public IsNewImage: boolean = true;
-    public CompanyInfo: any[] = []; public patientInfo: any;
-    public Rights: any;
-    public ControlRights: any; public CompanyObj: any;
+    public PatientSubmitted: boolean = false;
     @ViewChild("content") PatientContent: TemplateRef<any>;
-    openNewPatient(content) {
-        this.loader.ShowLoader();
-        this._AdmitService.GetEMRNO().then(m => {
-            this.model = new emr_patient();
-            this.model.MRNO = m.ResultSet.MRNO;
-            this.BillTypeList = m.ResultSet.BillTypeList;
-            this.TittleList = m.ResultSet.TittleList;
-            this.model.BillTypeId = 1;
-            this.model.PrefixTittleId = 1;
-            this.loader.HideLoader();
-            this.modalService.open(content, { size: 'lg' });
-        });
-    }
-    constructor(public _CommonService: CommonService, public _fb: FormBuilder, public loader: LoaderService
-        , public _AdmitService: AdmitService, public commonservice: CommonService, private modalService: NgbModal
-        , public toastr: CommonToastrService, private encrypt: EncryptionService, public route: ActivatedRoute, public _router: Router) {
-        this.PayrollRegion = this.commonservice.getPayrollRegion();
-        this.Rights = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('Rights')));
+    private patientInfo: any[] = [];
+    private companyId: any;
+    private sub: Subscription;
+
+    constructor(private _CommonService: CommonService, private _fb: FormBuilder, private loader: LoaderService, private _AdmitService: AdmitService, private modalService: NgbModal
+        , private toastr: CommonToastrService, encrypt: EncryptionService, private route: ActivatedRoute, private _router: Router) {
         this.ControlRights = this._CommonService.ScreenRights("11");
-        this.CompanyObj = JSON.parse(this.encrypt.decryptionAES(localStorage.getItem('company')));
+        this.companyId = JSON.parse(encrypt.decryptionAES(localStorage.getItem('company'))).CompanyID;
     }
-    ngOnInit() {
-        this.loadDropdown();
+
+    ngOnInit(): void {
         this.Form1 = this._fb.group({
+            PrefixTittleId: [''],
             PatientName: [''],
             Gender: [''],
             DOB: [''],
             Age: [''],
             Email: [''],
             Mobile: ['', [Validators.required]],
-            ContactNo: [''],
             CNIC: [''],
-            Image: [''],
             Notes: [''],
             MRNO: [''],
-            BloodGroupId: [''],
-            BloodGroupDropDownId: [''],
-            EmergencyNo: [''],
-            Address: [''],
-            ReferredBy: [''],
-            AnniversaryDate: [''],
-            Illness_Diabetes: [''],
-            Illness_Tuberculosis: [''],
-            Illness_HeartPatient: [''],
-            Illness_LungsRelated: [''],
-            Illness_BloodPressure: [''],
-            Illness_Migraine: [''],
-            Illness_Other: [''],
-            Allergies_Food: [''],
-            Allergies_Drug: [''],
-            Allergies_Other: [''],
-            Habits_Smoking: [''],
-            Habits_Drinking: [''],
-            Habits_Tobacco: [''],
-            Habits_Other: [''],
-            MedicalHistory: [''],
-            CurrentMedication: [''],
-            HabitsHistory: [''],
             BillTypeId: [''],
-            PrefixTittleId: [''],
         });
-        this.Form2 = this._fb.group({
+        const fields: any = {
             PatientName: ['', [Validators.required]],
-            Mobile: [''],
-            CNIC: [''],
-            AppointmentId: [''],
-            AdmissionNo: [''],
-            PatientId: [''],
             AdmissionTypeId: ['', [Validators.required]],
-            AdmissionTypeDropdownId: [''],
             DoctorId: [''],
-            AdmissionDate: [''],
+            AdmissionDate: ['', [Validators.required]],
             AdmissionTime: [''],
             Location: [''],
             ReasonForVisit: [''],
-
-            Gender: [''],
-            DOB: [''],
-            Age: [''],
-            Email: [''],
-            ContactNo: [''],
-            Image: [''],
-            Notes: [''],
-            MRNO: [''],
-            BloodGroupId: [''],
-            BloodGroupDropDownId: [''],
-            EmergencyNo: [''],
-            Address: [''],
-            ReferredBy: [''],
-            AnniversaryDate: [''],
-            Illness_Diabetes: [''],
-            Illness_Tuberculosis: [''],
-            Illness_HeartPatient: [''],
-            Illness_LungsRelated: [''],
-            Illness_BloodPressure: [''],
-            Illness_Migraine: [''],
-            Illness_Other: [''],
-            Allergies_Food: [''],
-            Allergies_Drug: [''],
-            Allergies_Other: [''],
-            Habits_Smoking: [''],
-            Habits_Drinking: [''],
-            Habits_Tobacco: [''],
-            Habits_Other: [''],
-            MedicalHistory: [''],
-            CurrentMedication: [''],
-            HabitsHistory: [''],
-            BillTypeId: [''],
-            PrefixTittleId: [''],
+        };
+        PATIENT_FIELDS.forEach(field => fields[field] = ['']);
+        this.Form2 = this._fb.group(fields);
+        this.sub = this.route.queryParams.pipe(filter(params => params.id)).subscribe(params => {
+            this.IsEdit = params.id > 0;
+            if (this.IsEdit) this.LoadAdmission(params.id);
+            this.LoadBeds(this.IsEdit ? params.id : 0);
         });
-        this.sub = this.route.queryParams
-            .pipe(filter(params => params.id))
-            .subscribe(params => {
-                this.id = params.id;
-                if (this.id > 0) {
-                    this.loader.ShowLoader();
-                    this.IsEdit = true;
-                    this.loader.ShowLoader();
-                    this._AdmitService.GetById(this.id).then(m => {
-                        this.modelAdmission = m.ResultSet.obj;
-                        this.modelAdmission.AdmissionTime = moment(m.ResultSet.obj.AdmissionTime, "HH:mm:ss").format("LT");
-                        this.modelAdmission.emr_patient_mf = m.ResultSet.obj.emr_patient_mf;
-                        this.modelAdmission.PatientName = this.modelAdmission.emr_patient_mf.PatientName;
-                        this.modelAdmission.PatientId = this.modelAdmission.emr_patient_mf.ID;
-                        this.modelAdmission.CNIC = this.modelAdmission.emr_patient_mf.CNIC;
-                        this.modelAdmission.Mobile = this.modelAdmission.emr_patient_mf.Mobile;
-                        const keysToUpdate = [
-                            'BloodGroupId',
-                            'AnniversaryDate',
-                            'ContactNo',
-                            'EmergencyNo',
-                            'Address',
-                            'Notes',
-                            'ReferredBy',
-                            'Illness_Diabetes',
-                            'Illness_Tuberculosis',
-                            'Illness_HeartPatient',
-                            'Illness_BloodPressure',
-                            'Illness_Migraine',
-                            'Illness_LungsRelated',
-                            'Illness_Other',
-                            'Allergies_Food',
-                            'Allergies_Drug',
-                            'Allergies_Other',
-                            'Habits_Smoking',
-                            'Habits_Drinking',
-                            'Habits_Tobacco',
-                            'Habits_Other',
-                            'MedicalHistory',
-                            'CurrentMedication',
-                            'HabitsHistory'
-                        ];
-                        const formValuesToUpdate = {};
-                        keysToUpdate.forEach(key => {
-                            formValuesToUpdate[key] = this.modelAdmission.emr_patient_mf[key];
-                        });
-                        this.Form2.patchValue(formValuesToUpdate);
-                        this.loader.HideLoader();
-                    });
-
-                }
-            });
+        this.loadDropdown();
     }
-    loadDropdown() {
+
+    ngOnDestroy(): void {
+        this.sub.unsubscribe();
+    }
+
+    private LoadAdmission(id: any): void {
+        this.loader.ShowLoader();
+        this._AdmitService.GetById(id).then(m => {
+            this.loader.HideLoader();
+            const admission = m.ResultSet.obj;
+            admission.AdmissionTime = ToClock(admission.AdmissionTime);
+            this.modelAdmission = admission;
+            this.SetPatient(admission.emr_patient_mf);
+        });
+    }
+
+    private loadDropdown(): void {
         this.loader.ShowLoader();
         this._AdmitService.FormLoad().then(m => {
-            if (m.IsSuccess) {
-                this.GenderList = m.ResultSet.GenderList;
-                this.DoctorList = m.ResultSet.DoctorList;
-                this.StatusList = m.ResultSet.AllStatusList;
-                this.BloodList = m.ResultSet.BloodList;
-                this.BillTypeList = m.ResultSet.BillTypeList;
-                this.TittleList = m.ResultSet.TittleList;
-                this.AdmissionTypeList = m.ResultSet.AdmissionTypeList;
-                if (this.IsEdit == false) {
-                    this.model.MRNO = m.ResultSet.MRNO;
-                    this.model.BillTypeId = 1;
-                    this.model.PrefixTittleId = 1;
-                    this.modelAdmission.AdmissionNo = m.ResultSet.AdmissionNo;
-                    this.modelAdmission.AdmissionDate = new Date();
-                    this.SelectTime();
-                }
-                this.loader.HideLoader();
-            } else
-                this.loader.HideLoader();
+            this.loader.HideLoader();
+            if (!m.IsSuccess) return;
+            this.GenderList = m.ResultSet.GenderList;
+            this.DoctorList = m.ResultSet.DoctorList;
+            this.BloodList = m.ResultSet.BloodList;
+            this.BillTypeList = m.ResultSet.BillTypeList;
+            this.TittleList = m.ResultSet.TittleList;
+            this.AdmissionTypeList = m.ResultSet.AdmissionTypeList;
+            if (this.IsEdit) return;
+            this.model.MRNO = m.ResultSet.MRNO;
+            this.model.BillTypeId = 1;
+            this.model.PrefixTittleId = 1;
+            this.modelAdmission.AdmissionNo = m.ResultSet.AdmissionNo;
+            this.modelAdmission.AdmissionDate = new Date();
+            this.modelAdmission.AdmissionTime = TimeNow();
         });
     }
-    SelectTime() {
-        let Step = 30;
-        const currentTime = new Date();
-        const hours = currentTime.getHours();
-        const minutes = currentTime.getMinutes();
-        const timeString = this.formatTime(hours, minutes);
-        this.modelAdmission.AdmissionTime = timeString;
-        $("#TimeRecorded").timepicker({
-            'step': Step,
-            'timeFormat': 'h:i A',
-            'defaultTime': timeString
-        });
+
+    private SetPatient(patient: any): void {
+        this.Patient = patient;
+        this.modelAdmission.emr_patient_mf = patient;
+        this.modelAdmission.PatientId = patient.ID;
+        this.modelAdmission.PatientName = patient.PatientName;
+        this.modelAdmission.CNIC = patient.CNIC;
+        this.modelAdmission.Mobile = patient.Mobile;
     }
-    formatTime(hours: number, minutes: number): string {
-        const ampm = hours >= 12 ? 'PM' : 'AM';
-        const hour = hours % 12 || 12;  // Convert to 12-hour format
-        const minute = minutes < 10 ? '0' + minutes : minutes;
-        return hour + ':' + minute + ' ' + ampm;
-    }
-    formatAMPM(time: any) {
-        var hours = time.split(':')[0];
-        var minutes = time.split(':')[1];
-        var ampm = hours >= 12 ? 'pm' : 'am';
-        hours = hours % 12;
-        hours = hours ? hours : 12; // the hour '0' should be '12'
-        //minutes = minutes < 10 ? '0' + minutes : minutes;
-        var strTime = hours + ':' + minutes + ' ' + ampm;
-        return strTime;
-    }
+
     SaveOrUpdate(isValid: boolean): void {
-        if (this.modelAdmission.AdmissionTime == undefined || this.modelAdmission.AdmissionTime == null) {
+        this.submitted = true;
+        if (!isValid) {
+            this.Tab = 'detail'; // where the required fields are
+            return;
+        }
+        if (!this.modelAdmission.AdmissionTime) {
             this.toastr.Error("Error", "Please select time.");
             return;
         }
-        this.submitted = true; // set form submit to true
-        if (isValid) {
-            this.submitted = false;
-            this.loader.ShowLoader();
-            if (this.modelAdmission.AdmissionTime == undefined)
-                this.modelAdmission.AdmissionTime = $('#basicExample').val().toString();
-            this.modelAdmission.AdmissionTime = this.Convert12TO24(this.modelAdmission.AdmissionTime);
-            const formValues = this.Form2.value;
-            const keysToUpdate = [
-                'BloodGroupId',
-                'AnniversaryDate',
-                'ContactNo',
-                'EmergencyNo',
-                'Address',
-                'Notes',
-                'ReferredBy',
-                'Illness_Diabetes',
-                'Illness_Tuberculosis',
-                'Illness_HeartPatient',
-                'Illness_BloodPressure',
-                'Illness_Migraine',
-                'Illness_LungsRelated',
-                'Illness_Other',
-                'Allergies_Food',
-                'Allergies_Drug',
-                'Allergies_Other',
-                'Habits_Smoking',
-                'Habits_Drinking',
-                'Habits_Tobacco',
-                'Habits_Other',
-                'MedicalHistory',
-                'CurrentMedication',
-                'HabitsHistory'
-            ];
-            const illnessKeys = [
-                'Illness_Diabetes',
-                'Illness_Tuberculosis',
-                'Illness_HeartPatient',
-                'Illness_BloodPressure',
-                'Illness_Migraine',
-                'Illness_LungsRelated',
-                'Illness_Other'
-            ];
-            keysToUpdate.forEach(key => {
-                if (this.modelAdmission.emr_patient_mf.hasOwnProperty(key)) {
-                    if (illnessKeys.includes(key)) {
-                        this.modelAdmission.emr_patient_mf[key] = formValues[key] === '' ? false : formValues[key];
-                    } else {
-                        this.modelAdmission.emr_patient_mf[key] = formValues[key];
-                    }
-                }
-            });
-            this._AdmitService.SaveOrUpdate(this.modelAdmission).then(m => {
-                var result = JSON.parse(m._body);
-                if (result.IsSuccess) {
-                    this.toastr.Success(result.Message);
-                    this._router.navigate(['home/Admit']);
-                    this.loader.HideLoader();
-                }
-                else {
-                    this.toastr.Error('Error', result.ErrorMessage);
-                    this.loader.HideLoader();
-                }
-            });
-        }
+        this.submitted = false;
+        this.loader.ShowLoader();
+        const entity = Object.assign({}, this.modelAdmission, { AdmissionTime: To24Hours(this.modelAdmission.AdmissionTime) });
+        this._AdmitService.SaveOrUpdate(entity).then(m => {
+            const result = JSON.parse(m._body);
+            this.loader.HideLoader();
+            if (!result.IsSuccess) {
+                this.toastr.Error('Error', result.ErrorMessage);
+                return;
+            }
+            this.toastr.Success(result.Message);
+            this._router.navigate(['home/Admit']);
+        });
     }
-    formatCnic(event: any) {
-        let input = event.target.value.replace(/\D/g, '');
-        if (input.length > 5 && input.length <= 12) {
-            input = input.slice(0, 5) + '-' + input.slice(5);
-        } else if (input.length > 12) {
-            input = input.slice(0, 5) + '-' + input.slice(5, 12) + '-' + input.slice(12, 13);
-        }
-        event.target.value = input;
-        this.Form1.controls['CNIC'].setValue(input, { emitEvent: false });
+
+    Delete(): void {
+        if (!confirm("Are you sure you want to delete selected record.")) return;
+        this.loader.ShowLoader();
+        this._AdmitService.Delete(this.modelAdmission.ID.toString()).then(m => {
+            this.loader.HideLoader();
+            if (m.ErrorMessage)
+                this.toastr.Error('Error', m.ErrorMessage);
+            else
+                this._router.navigate(['home/Admit']);
+        });
     }
-    Convert12TO24(time12h: any) {
-        var hours = Number(time12h.match(/^(\d+)/)[1]);
-        var minutes = Number(time12h.match(/:(\d+)/)[1]);
-        var AMPM = time12h.match(/\s(.*)$/)[1];
-        if (AMPM == "PM" && hours < 12) hours = hours + 12;
-        if (AMPM == "AM" && hours == 12) hours = hours - 12;
-        var sHours = hours.toString();
-        var sMinutes = minutes.toString();
-        return hours + ':' + minutes + ':00';
+
+    // Bed allotment
+
+    private LoadBeds(id: any): void {
+        this._AdmitService.WardDropDown(id).then(m => {
+            if (!m.IsSuccess) return;
+            this.WardList = m.ResultSet.WardList;
+            this.RoomList = m.ResultSet.RoomList;
+            this.AllBedList = m.ResultSet.BedList;
+            this.OccupiedBedIds = m.ResultSet.OccupiedBedIds || [];
+        });
     }
-    AgeChange() {
-        this.model.DOB = null;
+
+    get Ward(): string { return this.FindName(this.WardList, this.modelAdmission.WardTypeId) || this.FindName(this.RoomList, this.modelAdmission.RoomId); }
+    get Bed(): string { return this.FindName(this.AllBedList, this.modelAdmission.BedId) || (this.modelAdmission.RoomId ? 'Room' : 'No bed selected'); }
+
+    private FindName(list: any[], id: any): string {
+        const item = id && list.find(x => x.ID == id);
+        return item ? item.Value : '';
     }
-    onDOBChanged(event: IMyDateModel) {
-        if (event) {
-            //var  ageCalc= new Date();
-            var dob = new Date(this.model.DOB)
-            var CurrentDate = new Date();
-            var ageCalc = CurrentDate.getFullYear() - dob.getFullYear();
-            this.model.Age = ageCalc;
-            //this.getValidDOBDate(this.model.DOB);
-        }
+
+    OpenAllotment(AllotNo: TemplateRef<any>): void {
+        const admission = this.modelAdmission;
+        this.Allotment = { TypeId: admission.TypeId, WardTypeId: admission.WardTypeId || null, BedId: admission.BedId || null, RoomId: admission.RoomId || null };
+        this.modalService.open(AllotNo, DialogOptions(672)).result.catch(() => { }); // dismissed
     }
-    onAnniversaryDateChanged(event: IMyDateModel) {
-        if (event) {
-        }
+
+    SaveAllotment(): void {
+        Object.assign(this.modelAdmission, this.Allotment);
     }
-    IsNewImageEvent(FName) {
-        this.IsNewImage = true;
-    }
-    getFileName(FName) {
-        this.model.Image = FName;
-    }
-    ClearImageUrl() {
-        this.IsNewImage = true;
-        this.model.Image = '';
-        this.PatientImage = '';
-    }
-    getImageUrlName(FName) {
-        this.model.Image = FName;
-        if (this.IsEdit && !this.IsNewImage) {
-            this.PatientImage = GlobalVariable.BASE_File_URL + '' + FName;
-        } else {
-            this.PatientImage = GlobalVariable.BASE_Temp_File_URL + this.CompanyObj.CompanyID + '/' + FName;
-        }
-    }
-    Delete() {
-        var result = confirm("Are you sure you want to delete selected record.");
-        if (result) {
-            this.loader.ShowLoader();
-            this._AdmitService.Delete(this.modelAdmission.ID.toString()).then(m => {
-                if (m.ErrorMessage != null)
-                    this.toastr.Error('Error', m.ErrorMessage);
-                else
-                    this._router.navigate(['home/Admit']);
-                this.loader.HideLoader();
-            });
-        }
-    }
-    LoadPatient() {
-        //Search By Name
+
+    // Patient search
+
+    LoadPatient(): void {
         $('#PatientSearchByName').autocomplete({
-            source: debounce((request, response) => {
+            source: (request, response) => {
                 this.loader.ShowLoader();
                 this._AdmitService.searchByName(request.term).then(m => {
                     this.patientInfo = m.ResultSet.PatientInfo;
                     response(m.ResultSet.PatientInfo);
                     this.loader.HideLoader();
                 });
-            }, 300),
+            },
             minLength: 3,
             focus: (event, ui) => {
                 event.preventDefault();
                 $('#PatientSearchByName').val(ui.item.label);
             },
             select: (event, ui) => {
+                event.preventDefault(); // it would show the ID
+                this.loader.ShowLoader();
                 this.modelAdmission.PatientName = ui.item.label;
                 this.modelAdmission.PatientId = ui.item.value;
-                this.modelAdmission.CNIC = this.patientInfo.filter(a => a.value == ui.item.value)[0].CNIC;
-                this.modelAdmission.Mobile = this.patientInfo.filter(a => a.value == ui.item.value)[0].Phone;
+                this.modelAdmission.CNIC = ui.item.CNIC;
+                this.modelAdmission.Mobile = ui.item.Phone;
                 this._AdmitService.getPatientById(ui.item.value).then(m => {
-                    if (m.IsSuccess) {
-                        this.modelAdmission.emr_patient_mf = m.ResultSet.result[0].model;
-                        this.loader.HideLoader();
-                    } else
-                        this.loader.HideLoader();
-                });
-            }
-        });
-    }
-    LoadDoctor() {
-        $("#DoctorSearch").autocomplete({
-            source: (request, response) => {
-                this.loader.ShowLoader();
-                this._AdmitService.DoctorSearch(request.term).then(m => {
-                    response(m.ResultSet.result);
                     this.loader.HideLoader();
+                    if (m.IsSuccess) this.SetPatient(m.ResultSet.result[0].model);
                 });
-            },
-            minLength: 3,
-            focus: (event, ui) => {
-                event.preventDefault();
-                $('#DoctorSearch').val(ui.item.label);
-            },
-            select: (event, ui) => {
-                this.model.ReferredBy = ui.item.label;
-                //this.emr_prescription_treatment_dynamicArray[indx].MedicineName = ui.item.label;
-
-                return ui.item.label;
             }
         });
+        StylePatientResults('#PatientSearchByName');
     }
-    onPatientNameEvent(event: any) {
-        if (event != null && event != undefined) {
-            var patientList = this.patientInfo.filter(a => a.label == event);
-            if (patientList.length == 0 || patientList.length == null) {
-                swal({
-                    title: "Are you sure?",
-                    text: "Are you sure to add new patient.",
-                    icon: "warning",
-                    buttons: ['Cancel', 'Yes'],
-                    dangerMode: true,
-                })
-                    .then((willDelete) => {
-                        if (willDelete) {
 
-                            this.model.PatientName = event;
-                            this.modalService.open(this.PatientContent, { size: 'lg' });
-                        }
-                    });
-            }
-        }
+    /** Offers to register a name that is not on the list. */
+    onPatientNameEvent(name: string): void {
+        if (!name || name === this.Patient.PatientName || this.patientInfo.some(a => a.label == name)) return;
+        swal({
+            title: "Are you sure?",
+            text: "Are you sure to add new patient.",
+            icon: "warning",
+            buttons: ['Cancel', 'Yes'],
+            dangerMode: true,
+        }).then((willAdd) => {
+            if (!willAdd) return;
+            this.model.PatientName = name;
+            this.OpenPatientDialog(this.PatientContent);
+        });
     }
+
+    // New patient
+
+    openNewPatient(content: TemplateRef<any>): void {
+        this.loader.ShowLoader();
+        this._AdmitService.GetEMRNO().then(m => {
+            this.loader.HideLoader();
+            this.model = new emr_patient();
+            this.model.MRNO = m.ResultSet.MRNO;
+            this.BillTypeList = m.ResultSet.BillTypeList;
+            this.TittleList = m.ResultSet.TittleList;
+            this.model.BillTypeId = 1;
+            this.model.PrefixTittleId = 1;
+            this.OpenPatientDialog(content);
+        });
+    }
+
+    private OpenPatientDialog(content: TemplateRef<any>): void {
+        this.PatientImage = '';
+        this.PatientSubmitted = false;
+        this.modalService.open(content, DIALOG_OPTIONS).result.catch(() => { }); // dismissed
+    }
+
+    getImageUrlName(fileName: string): void {
+        this.model.Image = fileName;
+        this.PatientImage = GlobalVariable.BASE_Temp_File_URL + this.companyId + '/' + fileName;
+    }
+
+    ClearImageUrl(): void {
+        this.model.Image = '';
+        this.PatientImage = '';
+    }
+
     PatientSaveOrUpdate(isValid: boolean): void {
-        this.submitted = true; // set form submit to true
-        if (this.model.PatientName == undefined || this.model.PatientName == "") {
-            this.toastr.Error('Error', 'Patent name is mandatory');
-            isValid = false;
+        this.PatientSubmitted = true;
+        const missing = !this.model.PatientName ? 'Patient name' : !this.model.Gender ? 'Gender' : this.model.Age == null ? 'Age' : !this.model.CNIC ? 'CNIC' : !this.model.Mobile ? 'Mobile' : '';
+        if (missing) {
+            this.toastr.Error('Error', missing + ' is mandatory');
             return;
         }
-        if (this.model.Gender == undefined || this.model.Gender == null) {
-            this.toastr.Error('Error', 'Gender is mandatory');
-            isValid = false;
-            return;
-        }
-        if (this.model.Age == undefined || this.model.Age == null) {
-            this.toastr.Error('Error', 'Age is mandatory');
-            isValid = false;
-            return;
-        }
-        if (this.model.CNIC == undefined || this.model.CNIC == "") {
-            this.toastr.Error('Error', 'CNIC is mandatory');
-            isValid = false;
-            return;
-        }
-        if (this.model.Mobile == undefined || this.model.Mobile == "") {
-            this.toastr.Error('Error', 'Mobile is mandatory');
-            isValid = false;
-            return;
-        }
-        if (isValid) {
-            this.submitted = false;
-            this.loader.ShowLoader();
-            this._AdmitService.PatientSaveOrUpdate(this.model).then(m => {
-                var result = JSON.parse(m._body);
-                if (result.IsSuccess) {
-                    this.toastr.Success(result.Message);
-                    this.modelAdmission.emr_patient_mf = result.ResultSet.CurrentModel;
-                    this.modelAdmission.emr_patient_mf.ID = result.ResultSet.CurrentModel.ID;
-                    this.modelAdmission.PatientName = result.ResultSet.CurrentModel.PatientName;
-                    this.modelAdmission.PatientId = result.ResultSet.CurrentModel.ID;
-                    this.modelAdmission.CNIC = result.ResultSet.CurrentModel.CNIC;
-                    this.modelAdmission.Mobile = result.ResultSet.CurrentModel.Mobile;
-                    this.modalService.dismissAll(this.PatientContent);
-                    this.loader.HideLoader();
-                }
-                else {
-                    this.toastr.Error('Error', result.ErrorMessage);
-                    this.loader.HideLoader();
-                }
-            });
-        }
-    }
-    Close() {
-        this.model = new emr_patient();
-        this.submitted = false;
-        this.IsEmpExist = false;
-        this.IsAdmin = false;
-        this.IsUpdateText = false;
+        if (!isValid) return;
+        this.loader.ShowLoader();
+        this._AdmitService.PatientSaveOrUpdate(this.model).then(m => {
+            const result = JSON.parse(m._body);
+            this.loader.HideLoader();
+            if (!result.IsSuccess) {
+                this.toastr.Error('Error', result.ErrorMessage);
+                return;
+            }
+            this.toastr.Success(result.Message);
+            this.SetPatient(result.ResultSet.CurrentModel);
+            this.modalService.dismissAll();
+        });
     }
 }

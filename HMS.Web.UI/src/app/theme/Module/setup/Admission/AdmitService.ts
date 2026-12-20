@@ -143,6 +143,10 @@ export class AdmitService {
         else
             return this.http.Put(this.urlMedToApi + '/Update', entity).then(e => e);
     }
+    DeleteMedicatioLog(Id: string): Promise<any> {
+        var data = { 'Id': Id, 'VitalId': '' };
+        return this.http.Delete(this.urlMedToApi + '/Delete', data).then(e => e);
+    }
     GetInputList(CurrentPage: number, RecordPerPage: number, VisibleColumnInfo: string, SortName: string, SortOrder: string, SearchText: string): Promise<any> {
         var data = { 'CurrentPageNo': CurrentPage, 'RecordPerPage': RecordPerPage, 'VisibleColumnInfo': VisibleColumnInfo, 'SortName': SortName, 'SortOrder': SortOrder, 'SearchText': SearchText, 'IgnorePaging': false };
         return this.http.Get(this.urlInputToApi + '/Pagination', data).then(e => e);
@@ -300,8 +304,8 @@ export class AdmitService {
         var data = { 'Id': Id };
         return this.http.Get(this.urlToApi + '/WardDropDown', data);
     }
-    DischargePatient(Id: number): Promise<any> {
-        var data = { 'Id': Id };
+    DischargePatient(Id: number, DischargeDate: string): Promise<any> {
+        var data = { 'Id': Id, 'DischargeDate': DischargeDate };
         return this.http.Get(this.urlToApi + '/DischargePatient', data);
     }
     ///Discharge Report 

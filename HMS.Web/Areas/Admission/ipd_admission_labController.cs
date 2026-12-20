@@ -220,7 +220,7 @@ namespace HMS.Web.API.Areas.Admission.Controllers
                     z.ID,
                     DOB = z.DOB,
                     Age = z.Age,
-                    Gender = z.Gender == 1 ? "Male" : z.Gender == 2 ? "FeMale" : "Other",
+                    Gender = z.Gender == 1 ? "Male" : z.Gender == 2 ? "Female" : "Other",
                 }).FirstOrDefault();
 
                 objResponse.ResultSet = new
@@ -281,7 +281,7 @@ namespace HMS.Web.API.Areas.Admission.Controllers
                     z.ID,
                     DOB = z.DOB,
                     Age = z.Age,
-                    Gender = z.Gender == 1 ? "Male" : z.Gender == 2 ? "FeMale" : "Other",
+                    Gender = z.Gender == 1 ? "Male" : z.Gender == 2 ? "Female" : "Other",
                 }).FirstOrDefault();
                 var resultObj = _emr_investigationService.Queryable().Where(e => e.CompanyID == companyId)
                   .Select(z => new

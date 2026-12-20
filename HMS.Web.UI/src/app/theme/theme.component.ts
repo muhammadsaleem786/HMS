@@ -109,7 +109,8 @@ export class ThemeComponent implements OnInit, OnDestroy {
     /** These pages show <page-header>, which has its own menu button. */
     HasOwnHeader(): boolean {
         const url = this._router.url.split('?')[0];
-        return url === '/home/dashboard' || /^\/home\/Patient(\/savePatient|$)/.test(url) || /^\/home\/Appoint(\/|$)/.test(url);
+        return url === '/home/dashboard' || /^\/home\/Patient(\/savePatient|$)/.test(url)
+            || /^\/home\/(Appoint|Prescription|Billing|Admit|AdmitSummary|lab)(\/|$)/.test(url);
     }
     HitslideToggle() {
         this.slideToggle = !this.slideToggle;

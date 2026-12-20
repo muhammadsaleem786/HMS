@@ -1,0 +1,39 @@
+@import '../../../tokens';
+
+// Choice of tests in the "Labs Detail" dialog
+.tests {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+}
+
+.tests-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    h3 {
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+
+    > span {
+        padding: 4px 12px;
+        border-radius: 999px;
+        background: $accent;
+        color: $accent-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.missing {
+    color: $danger-foreground;
+    font-size: 11px;
+    line-height: 16px;
+}
+

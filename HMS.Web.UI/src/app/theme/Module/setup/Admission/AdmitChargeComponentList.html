@@ -1,316 +1,102 @@
-﻿<style>
-    .btn-xs {
-        height: 34px;
-        line-height: 15px;
-        margin-top: 10px;
-    }
-</style>
-<div class="tab-pane" id="Charges">
-    <div class="row">
-        <div class="col">
-            <div class="tab-pane active" id="Charges">
-                <div class="col-sm-12 text-right my-2">
-                    <a class="cursor-pointer" (click)="openInvoiceModal(InvoiceModal)">
-                        Print Invoice
-                    </a>
-                </div>
-                <div class="col-sm-12 CustomAccordion">
-
-                    <div class="tab-content">
-                        <ngb-accordion [closeOthers]="true" activeIds="">
-                            <ngb-panel id="patienttab-1">
-                                <ng-template ngbPanelTitle>
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid radius">
-                                        Procedure
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </ng-template>
-                                <ng-template ngbPanelContent>
-                                    <router-outlet></router-outlet>
-                                </ng-template>
-                            </ngb-panel>
-                        </ngb-accordion>
-                    </div>
-                    <form [formGroup]="Form1" novalidate (ngSubmit)="ChargeSaveOrUpdate(Form1.valid)">
-                        <ngb-accordion [closeOthers]="true" activeIds="">
-                            <ngb-panel id="charges-1">
-                                <ng-template ngbPanelTitle>
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid radius">
-                                        General charges
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </ng-template>
-                                <ng-template ngbPanelContent>
-
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>Annual PE</label>
-                                                <input type="text" class="form-control ml-1" formControlName="AnnualPE" [(ngModel)]="model.AnnualPE" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>General</label>
-                                                <input type="text" class="form-control ml-1" formControlName="General" [(ngModel)]="model.General" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>Medical</label>
-                                                <input type="text" class="form-control ml-1" formControlName="Medical" [(ngModel)]="model.Medical" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer" *ngIf="ChargeRights.CreateRights">
-                                            <button type="submit" class="btn btn-primary btn-xs" [disabled]="DischargeDate != null">Add & Save</button>
-                                        </div>
-                                    </div>
-
-                                </ng-template>
-                            </ngb-panel>
-                            <ngb-panel id="charges-2">
-                                <ng-template ngbPanelTitle>
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/history.png" class="img-fluid radius">
-                                        ICU charges
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </ng-template>
-                                <ng-template ngbPanelContent>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>ICU charges</label>
-                                                <input type="text" class="form-control ml-1" formControlName="ICUCharges" [(ngModel)]="model.ICUCharges" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-
-                                        <div class="modal-footer" *ngIf="ChargeRights.CreateRights">
-                                            <button type="submit" class="btn btn-primary btn-xs" [disabled]="DischargeDate != null">Add & Save</button>
-                                        </div>
-                                    </div>
-
-                                </ng-template>
-                            </ngb-panel>
-                            <ngb-panel id="charges-3">
-                                <ng-template ngbPanelTitle>
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/history.png" class="img-fluid radius">
-                                        Private charges
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </ng-template>
-                                <ng-template ngbPanelContent>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>Exam room</label>
-                                                <input type="text" class="form-control ml-1" formControlName="ExamRoom" [(ngModel)]="model.ExamRoom" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>Private Ward</label>
-                                                <input type="text" class="form-control ml-1" formControlName="PrivateWard" [(ngModel)]="model.PrivateWard" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>RIP</label>
-                                                <input type="text" class="form-control ml-1" formControlName="RIP" [(ngModel)]="model.RIP" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer" *ngIf="ChargeRights.CreateRights">
-                                            <button type="submit" class="btn btn-primary btn-xs" [disabled]="DischargeDate != null">Add & Save</button>
-                                        </div>
-                                    </div>
-
-                                </ng-template>
-                            </ngb-panel>
-                            <ngb-panel id="charges-4">
-                                <ng-template ngbPanelTitle>
-                                    <span>
-                                        <img src="../assets/app/media/img/icons/history.png" class="img-fluid radius">
-                                        Other All charges
-
-                                    </span><i class="icon-chevron-right iconImage"></i>
-                                </ng-template>
-                                <ng-template ngbPanelContent>
-                                    <div class="row">
-                                        <div class="col-sm-3">
-                                            <div class="form-group">
-                                                <label>Other All charges</label>
-                                                <input type="text" class="form-control ml-1" formControlName="OtherAllCharges" [(ngModel)]="model.OtherAllCharges" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                            </div>
-                                        </div>
-                                        <div class="modal-footer" *ngIf="ChargeRights.CreateRights">
-                                            <button type="submit" class="btn btn-primary btn-xs" [disabled]="DischargeDate != null">Add & Save</button>
-                                        </div>
-                                    </div>
-
-                                </ng-template>
-                            </ngb-panel>
-                        </ngb-accordion>
-
-                    </form>
-                    <div class="tab-content">
-                        <ngb-accordion [closeOthers]="true" activeIds="">
-                            <ngb-panel id="patienttab-1">
-                                <ng-template ngbPanelTitle>
-                                    <div (click)="LoadPayment()">
-                                        <span>
-                                            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid radius">
-                                            Payments
-                                        </span><i class="icon-chevron-right iconImage"></i>
-                                    </div>
-                                </ng-template>
-                                <ng-template ngbPanelContent>
-                                    <div class="TableView">
-                                        <div class="text-right mb-2" *ngIf="PaymentRights.CreateRights">
-                                            <button class="btn btn-danger btn-sm" (click)="AddNewPayment(NewPayment)" [disabled]="DischargeDate != null"><i class="icon icon-plus"></i>Add Payment </button>
-                                        </div>
-                                        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                                            <div class="uk-overflow-container col-sm-12 p-0">
-                                                <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                                                    <thead class="grid-header">
-                                                        <tr>
-                                                            <th>
-                                                                Date
-                                                            </th>
-                                                            <th>
-                                                                Amount
-                                                            </th>
-                                                            <th>
-                                                                Note
-                                                            </th>
-                                                            <th>
-                                                                Action
-                                                            </th>
-                                                        </tr>
-                                                    </thead>
-                                                    <tbody>
-                                                        <tr *ngFor="let item of PaymentList">
-                                                            <td>{{item.PaymentDate |date: 'MM/dd/yyyy'}}</td>
-                                                            <td>
-                                                                {{item.Amount}}
-                                                            </td>
-                                                            <td>
-                                                                {{item.Notes}}
-                                                            </td>
-                                                            <td>
-                                                                <span class="icon icon mr-3" (click)="Edit(item.ID)" *ngIf="PaymentRights.EditRights">
-                                                                    <i class="icon icon-pencil2"></i>
-                                                                </span>
-                                                                <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="PaymentRights.DeleteRights" [disabled]="DischargeDate != null">
-                                                                    <i class="icon icon-trash2 text-danger"></i>
-                                                                </button>
-
-                                                            </td>
-                                                        </tr>
-                                                        <tr [hidden]="!(PaymentList.length == 0)" style="background:#fff;">
-                                                            <td [attr.colspan]="10" align="center">
-                                                                <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                                                <strong class="nodateFound">No record found</strong>
-                                                            </td>
-                                                        </tr>
-                                                    </tbody>
-                                                </table>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </ng-template>
-                            </ngb-panel>
-                        </ngb-accordion>
-                    </div>
-
-                </div>
-            </div>
+<div class="adm-stack">
+    <div class="charges-head">
+        <div>
+            <h2>Admission Charges</h2>
+            <p class="adm-note">Six sections · Charges and payments update the admission summary</p>
         </div>
+        <button type="button" class="adm-button" (click)="openInvoiceModal(InvoiceModal)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print Invoice</button>
+    </div>
+
+    <div class="adm-stack close-rows">
+        <fold-box heading="Procedure" icon="clipboard-list" [open]="true" [flush]="true" [note]="CountLabel(ProcedureCount)" [amount]="Currency + ' ' + (ProcedureTotal | number:'1.0-2')">
+            <admit-procedures [currency]="Currency" (counted)="ProcedureCount = $event" (changed)="LoadPayment()"></admit-procedures>
+        </fold-box>
+
+        <fold-box *ngFor="let section of Sections" [heading]="section.name" [icon]="section.icon" [tone]="section.tone" [note]="CountLabel(Amounts(section).length)" [amount]="Currency + ' ' + (Total(section) | number:'1.0-2')">
+            <form class="hms-form section" novalidate (ngSubmit)="SaveCharges()">
+                <div class="field" *ngFor="let field of section.fields">
+                    <label [attr.for]="'charge-' + field.name">{{field.label}}</label>
+                    <input type="text" inputmode="decimal" autocomplete="off" [id]="'charge-' + field.name" [name]="field.name" [(ngModel)]="model[field.name]" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                </div>
+                <div class="section-foot" *ngIf="ChargeRights.CreateRights">
+                    <button type="submit" class="adm-button primary" [disabled]="IsDischarged">Add &amp; Save</button>
+                </div>
+            </form>
+        </fold-box>
+
+        <fold-box heading="Payment" icon="wallet-cards" tone="success" [flush]="true" [note]="PaymentList.length + (PaymentList.length === 1 ? ' payment' : ' payments')" [amount]="Currency + ' ' + (PaymentTotal | number:'1.0-2')">
+            <div class="adm-fold-bar" *ngIf="PaymentRights.CreateRights">
+                <button type="button" class="adm-button small primary" [disabled]="IsDischarged" (click)="AddNewPayment()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Payment</button>
+            </div>
+            <div class="adm-table-scroll">
+                <table class="adm-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Note</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of PaymentList">
+                            <td class="nowrap">{{item.PaymentDate | date:'dd/MM/yyyy'}}</td>
+                            <td class="digits nowrap">{{Currency}} {{item.Amount | number:'1.0-2'}}</td>
+                            <td>{{item.Notes || '—'}}</td>
+                            <td>
+                                <div class="row-buttons">
+                                    <button type="button" class="adm-button small square plain" *ngIf="PaymentRights.EditRights" title="Edit" aria-label="Edit payment" (click)="EditPayment(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#pencil"></use></svg></button>
+                                    <button type="button" class="adm-button small square plain danger" *ngIf="PaymentRights.DeleteRights" [disabled]="IsDischarged" title="Delete" aria-label="Delete payment" (click)="DeletePayment(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <p class="adm-empty" *ngIf="IsLoaded && !PaymentList.length">No payments received yet.</p>
+        </fold-box>
     </div>
 </div>
+
 <ng-template #NewPayment let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title" *ngIf="paymentmodel.ID==0">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            New Payment
-        </h4>
-        <h4 class="modal-title" *ngIf="paymentmodel.ID!=0">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Update Payment
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <form [formGroup]="Form2" novalidate (ngSubmit)="PaymentSaveOrUpdate(Form2.valid)">
-        <div class="modal-body">
-            <div class="row form-group mt-3">
-                <div class="col-sm-12">
-                    <table class="table table-bordered">
-                        <thead>
-                            <tr>
-                                <th style="width:160px;">
-                                    Payment Date
-                                </th>
-                                <th>Payment Type</th>
-                                <th>
-                                    Amount
-                                </th>
-                                <th>
-                                    Remarks
-                                </th>
-                                <th class="text-right">
-                                    Action
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr *ngFor="let dynamic of ipd_payment_dynamicArray; let i = index;">
-                                <td style="min-width:200px;">
-                                    <Datetime-Component [ngModelOptions]="{standalone:true}" placeholder="DD/MM/YYYY" (DateChangeValue)="onChanged($event)" [(ngModel)]="dynamic.PaymentDate">
-                                    </Datetime-Component>
-                                </td>
-                                <td>
-                                    <select class="form-control form-control-sm form-control-alternative" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.PaymentMethodID">
-                                        <option *ngFor="let item of PaymentMethodList" [value]="item.ID">
-                                            {{item.Value}}
-                                        </option>
-                                    </select>
-                                </td>
-                                <td>
-                                    <input type="text" class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Amount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                                </td>
-                                <td>
-                                    <textarea class="form-control form-control-sm" [ngModelOptions]="{standalone:true}" [(ngModel)]="dynamic.Notes"></textarea>
-                                </td>
-                                <td class="text-right">
-                                    <span class="btn-group" *ngIf="DischargeDate==null">
-                                        <span class="btn btn-icon" (click)="Remove_payment_row(i)">
-                                            <i class="icon icon-trash2"></i>
-                                        </span>
-                                    </span>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                    <button type="button" (click)="AddPayment()" class="btn btn-sm btn-danger py-1" style="height:24px;" [disabled]="DischargeDate != null">Add Payment</button>
+    <dialog-head [heading]="IsNewPayment ? 'New Payment' : 'Update Payment'" note="Payments received for this admission." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SavePayments()">
+        <div class="adm-body">
+            <div class="adm-part-box">
+                <div class="adm-rows payment-rows" *ngFor="let payment of Payments; let i = index">
+                    <div class="field">
+                        <label [attr.for]="'payment-date-' + i">Payment Date</label>
+                        <date-input [inputId]="'payment-date-' + i" [name]="'date' + i" [(ngModel)]="payment.PaymentDate"></date-input>
+                    </div>
+                    <div class="field">
+                        <label [attr.for]="'payment-type-' + i">Payment Type</label>
+                        <select [id]="'payment-type-' + i" [name]="'type' + i" [(ngModel)]="payment.PaymentMethodID">
+                            <option *ngFor="let item of PaymentMethodList" [value]="item.ID">{{item.Value}}</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label [attr.for]="'payment-amount-' + i">Amount</label>
+                        <input type="text" inputmode="decimal" autocomplete="off" [id]="'payment-amount-' + i" [name]="'amount' + i" [(ngModel)]="payment.Amount" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
+                    </div>
+                    <div class="field">
+                        <label [attr.for]="'payment-notes-' + i">Remarks</label>
+                        <input type="text" autocomplete="off" [id]="'payment-notes-' + i" [name]="'notes' + i" [(ngModel)]="payment.Notes">
+                    </div>
+                    <button type="button" class="adm-button small square plain danger" *ngIf="!IsDischarged" title="Remove" aria-label="Remove payment" (click)="Payments.splice(i, 1)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
                 </div>
+                <button type="button" class="adm-button small" [disabled]="IsDischarged" (click)="AddPayment()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Payment</button>
             </div>
         </div>
-        <div class="modal-footer" *ngIf="PaymentRights.CreateRights">
-            <button type="submit" class="btn btn-primary" [disabled]="DischargeDate != null">Add</button>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary" *ngIf="PaymentRights.CreateRights" [disabled]="IsDischarged">{{IsNewPayment ? 'Save payment' : 'Update payment'}}</button>
         </div>
     </form>
 </ng-template>
-<ng-template #InvoiceModal let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/adddoc.png" class="img-fluid icon">Invoice
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
 
+<ng-template #InvoiceModal let-modal>
+    <dialog-head heading="Invoice" icon="receipt-text" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <div class="adm-body">
     <div class="modal-body" id="printBill-section" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #1a1a1a; background: #ffffff;">
         <div style="width: 100%; background: #ffffff; color: #1a1a1a; font-family: Arial, Helvetica, sans-serif; font-size: 13px;">
             <header style="overflow: hidden; width: 100%; padding: 4px 0 14px; margin: 0 0 18px; border-bottom: 1px solid #cfcfcf; background: #ffffff;">
@@ -479,12 +265,9 @@
             </main>
         </div>
     </div>
-
-    <div class="modal-footer">
-        <button type="button" class="btn btn-danger" (click)="modal.dismiss('Cross click')">Close</button>
-        <button type="button" class="btn btn-danger" useExistingCss="true" data-dismiss="modal" printSectionId="printBill-section" ngxPrint>Print</button>
     </div>
-
-
+    <div class="adm-foot">
+        <button type="button" class="adm-button" (click)="modal.dismiss('Cross click')">Close</button>
+        <button type="button" class="adm-button primary" useExistingCss="true" printSectionId="printBill-section" ngxPrint><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#printer"></use></svg>Print</button>
+    </div>
 </ng-template>
-

@@ -50,13 +50,9 @@ export class LabService {
         return this.http.Get(this.urlToApi + '/CategorySearch', data).then(e => e);
     }
 
-    PrioritySearch(term: string): Promise<any> {
-        var data = { 'term': term };
-        return this.http.Get(this.urlToApiPatient + '/PrioritySearch', data).then(e => e);
-    }
-    TestSearch(term: string): Promise<any> {
-        var data = { 'term': term };
-        return this.http.Get(this.urlToApiPatient + '/TestSearch', data).then(e => e);
+    /** Values of the "Priority" drop-down. */
+    GetPriorities(): Promise<any> {
+        return this.http.Get(this.urlToApiPatient + '/Load', {}).then(e => e);
     }
     SearchPatient(term: string): Promise<any> {
         var data = { 'term': term };

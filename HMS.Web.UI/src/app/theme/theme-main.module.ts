@@ -7,6 +7,11 @@ import { IncomeChartComponent } from './Module/Dashboard/components/income-chart
 import { PatientChartComponent } from './Module/Dashboard/components/patient-chart.component';
 
 import { PageHeaderComponent } from './components/page-header.component';
+import { ToneBoxComponent } from './components/tone-box.component';
+import { FoldBoxComponent } from './components/fold-box.component';
+import { DialogHeadComponent } from './components/dialog-head.component';
+import { TimeInputComponent } from './components/time-input.component';
+import { BedPickerComponent } from './Module/setup/Admission/bed-picker.component';
 import { DateInputComponent } from './components/date-input.component';
 import { AppointmentDialogComponent } from './Module/setup/Appointment/appointment-dialog.component';
 import { PatientFieldsComponent } from './Module/setup/Patient/patient-fields.component';
@@ -19,6 +24,11 @@ import { SummaryCardsComponent } from './components/summary-cards.component';
 import { ScheduleBoardComponent } from './Module/setup/Appointment/schedule/schedule-board.component';
 import { ScheduleCalendarComponent } from './Module/setup/Appointment/schedule/schedule-calendar.component';
 import { LabDashboardComponent } from './Module/setup/Lab/LabDashboardComponent';
+import { NewLabTestComponent } from './Module/setup/Lab/new-lab-test.component';
+import { LabResultsComponent } from './Module/setup/Lab/lab-results.component';
+import { LabPrintsComponent } from './Module/setup/Lab/lab-prints.component';
+import { TestPickerComponent } from './Module/setup/Lab/test-picker.component';
+import { NewPatientDialogComponent } from './Module/setup/Patient/new-patient-dialog.component';
 import { AuthGuard } from '../CommonService/AuthGuard';
 import { CommonUtilsModule } from './../common/common-utils.module';
 import { ChangepasswordComponent } from './Module/changepassword/changepassword.component';
@@ -46,7 +56,12 @@ import { DocumentComponentList } from '../theme/Module/setup/Appointment/Documen
 import { AdmitComponentList } from '../theme/Module/setup/Admission/AdmitComponentList';
 import { AdmitComponentForm } from '../theme/Module/setup/Admission/AdmitComponentForm';
 import { AdmitSummeryComponentList } from '../theme/Module/setup/Admission/AdmitSummeryComponentList';
-import { AdmitAppointSummeryComponentList } from '../theme/Module/setup/Admission/AdmitAppointSummeryComponentList';
+import { AdmissionVitalsComponent } from '../theme/Module/setup/Admission/admission-vitals.component';
+import { AllotDialogComponent } from '../theme/Module/setup/Admission/allot-dialog.component';
+import { GivenItemsComponent } from '../theme/Module/setup/Admission/given-items.component';
+import { IntakeOutputComponent } from '../theme/Module/setup/Admission/intake-output.component';
+import { NurseNoteDialogComponent } from '../theme/Module/setup/Admission/nurse-note-dialog.component';
+import { UploadBoxComponent } from '../theme/Module/setup/Admission/upload-box.component';
 import { AdmitDocumentSummeryComponentList } from '../theme/Module/setup/Admission/AdmitDocumentSummeryComponentList';
 import { AdmitVitalComponentList } from '../theme/Module/setup/Admission/AdmitVitalComponentList';
 import { AdmitLabsComponentList } from '../theme/Module/setup/Admission/AdmitLabsComponentList';
@@ -108,18 +123,7 @@ const routes: Routes = [
             { path: 'AdmitImaging', component: AdmitImagingList, canActivate: [AuthGuard] },
             { path: 'AdmitCharge', component: AdmitChargeComponentList, canActivate: [AuthGuard] },
             { path: 'AdmitDetail', component: AdmitDetailComponentList, canActivate: [AuthGuard] },
-            {
-                path: 'PatientInfo', component: AdmitPatientComponentList, canActivate: [AuthGuard],
-                children: [
-                    { path: '', component: AdmitAppointSummeryComponentList, canActivate: [AuthGuard] },
-                ]
-            },
-            {
-                path: 'AdmitCharge', component: AdmitChargeComponentList, canActivate: [AuthGuard],
-                children: [
-                    { path: 'AdmitPro', component: AdmitProcedureComponentList, canActivate: [AuthGuard] }
-                ]
-            },
+            { path: 'PatientInfo', component: AdmitPatientComponentList, canActivate: [AuthGuard] },
         ]
     },
     ///end
@@ -138,17 +142,18 @@ const routes: Routes = [
         DocumentSummeryComponentList,
         ChangepasswordComponent,
         SetupDashboardComponent,       
-        PageHeaderComponent, SummaryCardsComponent, DateInputComponent, AppointmentDialogComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent, ListPagerComponent,
+        PageHeaderComponent, SummaryCardsComponent, DateInputComponent, TimeInputComponent, ToneBoxComponent, FoldBoxComponent, DialogHeadComponent, AppointmentDialogComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent, ListPagerComponent,
         DashboardForm, SelectMenuComponent, IncomeChartComponent, PatientChartComponent,
         PatientComponentList, PatientComponentForm, 
         PrescriptionComponentList, PrescriptionComponentForm, BillingComponentForm, BillingComponentList,
         //appointment module
         AppointmentComponentList, ScheduleBoardComponent, ScheduleCalendarComponent, VitalPresComponentList, BillComponentForm, AppointComponentList, DocumentComponentList,
         //end
-        LabDashboardComponent,
+        LabDashboardComponent, NewLabTestComponent, LabResultsComponent, LabPrintsComponent, TestPickerComponent, NewPatientDialogComponent,
         //admission module
         AdmitSummeryComponentList, AdmitDetailComponentList, DischargeReportComponent, AdmitPatientComponentList,
-        AdmitComponentList, AdmitComponentForm, AdmitAppointSummeryComponentList,
+        AdmitComponentList, AdmitComponentForm, BedPickerComponent, AllotDialogComponent, AdmissionVitalsComponent, GivenItemsComponent,
+        IntakeOutputComponent, NurseNoteDialogComponent, UploadBoxComponent,
         AdmitDocumentSummeryComponentList, AdmitVitalComponentList, AdmitLabsComponentList, AdmitMedicationList,
         AdmitImagingList, AdmitNoteComponentList, AdmitProcedureComponentList, AdmitChargeComponentList,
         //end

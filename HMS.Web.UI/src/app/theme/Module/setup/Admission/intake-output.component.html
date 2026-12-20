@@ -1,0 +1,81 @@
+<tone-box heading="Intake / Output" icon="arrow-down-to-line" tone="info">
+    <button type="button" box-buttons class="adm-button small" *ngIf="!discharged" (click)="Add()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add</button>
+    <div class="totals">
+        <div class="intake">
+            <p><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-down-to-line"></use></svg>Intake</p>
+            <strong>{{Intake}}</strong>
+        </div>
+        <div class="output">
+            <p><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#arrow-up-from-line"></use></svg>Output</p>
+            <strong>{{Output}}</strong>
+        </div>
+    </div>
+    <ul *ngIf="Rows.length">
+        <li *ngFor="let row of Rows" [title]="row.Date | date:'dd/MM/yyyy'">
+            <span>{{row.Name}}<ng-container *ngIf="row.Time"> · {{row.Time}}</ng-container></span>
+            <span [class.output]="row.IsOutput">{{row.IsOutput ? 'Output' : 'Intake'}} {{row.Value}}</span>
+        </li>
+    </ul>
+</tone-box>
+
+<ng-template #InputModal let-modal>
+    <dialog-head heading="Add Input Output" note="Record fluid intake or output with its measured value." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveEntry()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="adm-tabs wide">
+                    <div role="tablist" aria-label="Intake or output">
+                        <button type="button" role="tab" [class.active]="Model.Type === 'I'" [attr.aria-selected]="Model.Type === 'I'" (click)="Model.Type = 'I'">Intake</button>
+                        <button type="button" role="tab" [class.active]="Model.Type === 'O'" [attr.aria-selected]="Model.Type === 'O'" (click)="Model.Type = 'O'">Output</button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="fluid-date">Select Date</label>
+                    <date-input inputId="fluid-date" name="Date" [(ngModel)]="Model.Date"></date-input>
+                </div>
+                <div class="field">
+                    <label for="fluid-time">Time</label>
+                    <time-input inputId="fluid-time" name="Time" [(ngModel)]="Model.Time"></time-input>
+                </div>
+                <ng-container *ngIf="Model.Type === 'I'">
+                    <div class="field">
+                        <label for="intake-type">Intake Type</label>
+                        <select id="intake-type" name="IntakeId" [(ngModel)]="Model.IntakeId">
+                            <option [ngValue]="undefined">Select intake type</option>
+                            <option *ngFor="let item of IntakeList" [value]="item.ID">{{item.Value}}</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="intake-text">Intake</label>
+                        <input type="text" id="intake-text" name="IntakeValue" placeholder="Intake" autocomplete="off" [(ngModel)]="Model.IntakeValue">
+                    </div>
+                </ng-container>
+                <ng-container *ngIf="Model.Type === 'O'">
+                    <div class="field">
+                        <label for="output-type">Output Type</label>
+                        <select id="output-type" name="OutputId" [(ngModel)]="Model.OutputId">
+                            <option [ngValue]="undefined">Select output type</option>
+                            <option *ngFor="let item of OutputList" [value]="item.ID">{{item.Value}}</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label for="output-text">Output</label>
+                        <input type="text" id="output-text" name="Output" autocomplete="off" [(ngModel)]="Model.Output">
+                    </div>
+                </ng-container>
+                <div class="field">
+                    <label for="fluid-value">Value</label>
+                    <input type="text" id="fluid-value" placeholder="Measured value" name="Value" autocomplete="off" [(ngModel)]="Model.Value">
+                </div>
+                <div class="field" *ngIf="Model.Type === 'O'">
+                    <label for="output-status">Output Status</label>
+                    <input type="text" id="output-status" name="OutputStatus" autocomplete="off" [(ngModel)]="Model.OutputStatus">
+                </div>
+            </div>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary">Save entry</button>
+        </div>
+    </form>
+</ng-template>

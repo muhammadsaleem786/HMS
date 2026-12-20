@@ -1,0 +1,31 @@
+<div class="adm-grid">
+    <div class="field">
+        <label for="allot-type">Select Type</label>
+        <select id="allot-type" name="TypeId" [(ngModel)]="model.TypeId" (ngModelChange)="ChangeType()">
+            <option *ngFor="let item of Types" [ngValue]="item.ID">{{item.Name}}</option>
+        </select>
+    </div>
+    <div class="field" *ngIf="IsWard">
+        <label for="allot-ward">Ward</label>
+        <select id="allot-ward" name="WardTypeId" [(ngModel)]="model.WardTypeId" (ngModelChange)="ChangeWard()">
+            <option disabled [ngValue]="null">Select Ward</option>
+            <option *ngFor="let item of wards" [ngValue]="item.ID">{{item.Value}}</option>
+        </select>
+    </div>
+    <div class="field" *ngIf="IsRoom">
+        <label for="allot-room">Room</label>
+        <select id="allot-room" name="RoomId" [(ngModel)]="model.RoomId">
+            <option disabled [ngValue]="null">Select Room</option>
+            <option *ngFor="let item of rooms" [ngValue]="item.ID">{{item.Value}}</option>
+        </select>
+    </div>
+</div>
+<div class="beds" *ngIf="BedList.length" role="radiogroup" aria-label="Bed">
+    <button type="button" class="bed" role="radio" *ngFor="let bed of BedList" [class.selected]="bed.ID === model.BedId" [attr.aria-checked]="bed.ID === model.BedId" [disabled]="IsOccupied(bed)" (click)="model.BedId = bed.ID">
+        <span class="mark" *ngIf="bed.ID === model.BedId"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#check"></use></svg></span>
+        <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#bed-single"></use></svg>
+        {{bed.Value}}
+        <small>{{IsOccupied(bed) ? 'Occupied' : bed.ID === model.BedId ? 'Selected' : 'Available'}}</small>
+    </button>
+</div>
+<p class="adm-note none" *ngIf="IsWard && model.WardTypeId && BedList.length === 0">This ward has no beds.</p>

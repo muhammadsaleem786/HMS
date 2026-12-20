@@ -1,260 +1,102 @@
-﻿<div class="tab-pane" id="Medication">
-    <div class="text-right mb-2" *ngIf="ControlRights.CreateRights">
-        <button class="btn btn-danger btn-sm" (click)="OpenMedication(Medication)"[disabled]="DischargeDate != null"><i class="icon icon-pulse"></i> New Medication  </button>
+<div class="adm-stack">
+    <div class="adm-tabs sub-bar">
+        <div role="tablist" aria-label="Medication">
+            <button type="button" role="tab" [class.active]="View === 'prescribed'" [attr.aria-selected]="View === 'prescribed'" (click)="View = 'prescribed'"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#clipboard-list"></use></svg>Prescribed Medication</button>
+            <button type="button" role="tab" [class.active]="View === 'given'" [attr.aria-selected]="View === 'given'" (click)="View = 'given'"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#syringe"></use></svg>Medicines &amp; Supplies Given</button>
+        </div>
+        <p class="adm-note">{{View === 'prescribed' ? "The doctor's orders: medicines the patient has to take, with dose, how often and for how long." : "What staff actually gave or used during the stay, dose by dose with its time."}}</p>
     </div>
-    <ngb-accordion [closeOthers]="true" activeIds="madicne-1">
-        <ngb-panel id="madicne-1">
-            <ng-template ngbPanelTitle>
-                <span>                   
-                    Active Medication
-                </span>
-            </ng-template>
-            <ng-template ngbPanelContent>
-                <div class="TableView">
-                    <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                        <div class="uk-overflow-container col-sm-12 p-0">
-                            <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                                <thead class="grid-header">
-                                    <tr>
-                                        <th>
-                                            Date
-                                        </th>
-                                        <th>
-                                            Name
-                                        </th>
-                                        <th>
-                                            Status
-                                        </th>
-                                        <th>
-                                            Prescription
-                                        </th>
-                                        <th>
-                                            Requested By
-                                        </th>
-                                        <th>
-                                            Action
-                                        </th>
 
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let item of MedicitionList">
-                                        <td>{{item.PrescriptionDate |date: 'MM/dd/yyyy'}}</td>
-                                        <td>
-                                            {{item.Medicine }}
-                                        </td>
-                                        <td>
-                                            {{item.Status}}
-                                        </td>
-                                        <td>
-                                            {{item.Prescription}}
-                                        </td>
-                                        <td>
-                                            {{item.AuthoredBy}}
-                                        </td>
-                                        <td>
-                                            <span class="icon icon mr-3" (click)="Edit(item.ID)">
-                                                <i class="icon icon-pencil2"></i>
-                                            </span>
-                                            <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="ControlRights.DeleteRights"[disabled]="DischargeDate != null">
-                                                <i class="icon icon-trash2 text-danger"></i>
-                                            </button>
-
-                                        </td>
-                                    </tr>
-                                    <tr [hidden]="!(MedicitionList.length == 0)" style="background:#fff;">
-                                        <td [attr.colspan]="10" align="center">
-                                            <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                            <strong class="nodateFound">No record found</strong>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                        <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                            <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                                <a (click)="selectPage(page)">
-                                    {{page}}
-                                </a>
-                            </li>
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                        </ul>
-
-                    </div>
+    <tone-box heading="Prescribed Medication" icon="pill" [flush]="true" [hidden]="View !== 'prescribed'">
+        <button type="button" box-buttons class="adm-button small primary" *ngIf="ControlRights.CreateRights" [disabled]="IsDischarged" (click)="OpenMedication()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>New Prescription</button>
+        <div class="adm-list-bar">
+            <div class="adm-tabs">
+                <div role="group" aria-label="Prescriptions shown">
+                    <button type="button" [class.active]="ActiveOnly" [attr.aria-pressed]="ActiveOnly" (click)="ActiveOnly = true">Active</button>
+                    <button type="button" [class.active]="!ActiveOnly" [attr.aria-pressed]="!ActiveOnly" (click)="ActiveOnly = false">All</button>
                 </div>
-            </ng-template>
-        </ngb-panel>
-        <ngb-panel id="madicne-2">
-            <ng-template ngbPanelTitle>
-                <span>                    
-                    Past Medication
-                </span>
-            </ng-template>
-            <ng-template ngbPanelContent>
-                <div class="TableView">
-                    <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-                        <div class="uk-overflow-container col-sm-12 p-0">
-                            <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                                <thead class="grid-header">
-                                    <tr>
-                                        <th>
-                                            Date
-                                        </th>
-                                        <th>
-                                            Name
-                                        </th>
-                                        <th>
-                                            Status
-                                        </th>
-                                        <th>
-                                            Prescription
-                                        </th>
-                                        <th>
-                                            Requested By
-                                        </th>
-                                        <th>
-                                            Action
-                                        </th>
+            </div>
+            <p class="adm-note">{{Shown.length}} {{Shown.length === 1 ? 'prescription' : 'prescriptions'}}</p>
+        </div>
+        <div class="adm-table-scroll">
+            <table class="adm-table wide">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Medicine</th>
+                        <th>Prescription</th>
+                        <th>Status</th>
+                        <th>Prescribed By</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of Shown">
+                        <td class="nowrap">{{item.PrescriptionDate | date:'dd/MM/yyyy'}}</td>
+                        <th>{{item.Medicine}}</th>
+                        <td>{{item.Prescription}}<small *ngIf="item.QuantityRequested || item.Refills">{{item.QuantityRequested ? 'Quantity ' + item.QuantityRequested : ''}}{{item.QuantityRequested && item.Refills ? ' · ' : ''}}{{item.Refills ? 'Refills ' + item.Refills : ''}}</small></td>
+                        <td><span class="adm-pill dot" [class.success]="item.IsActive" [class.muted]="!item.IsActive">{{item.IsActive ? 'Active' : 'Stopped'}}</span><small *ngIf="item.Status">{{item.Status}}</small></td>
+                        <td class="nowrap">{{item.AuthoredBy}}</td>
+                        <td>
+                            <div class="row-buttons">
+                                <ng-container *ngIf="item.IsActive && !IsDischarged">
+                                    <button type="button" class="adm-button small" (click)="GiveDose(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#syringe"></use></svg>Give dose</button>
+                                    <button type="button" class="adm-button small plain" (click)="Stop(item.ID)">Stop</button>
+                                </ng-container>
+                                <button type="button" class="adm-button small square plain" title="Edit" [attr.aria-label]="'Edit ' + item.Medicine" (click)="Edit(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#pencil"></use></svg></button>
+                                <button type="button" class="adm-button small square plain danger" *ngIf="ControlRights.DeleteRights" [disabled]="IsDischarged" title="Delete" [attr.aria-label]="'Delete ' + item.Medicine" (click)="Delete(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
+                            </div>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="adm-empty" *ngIf="IsLoaded && !Shown.length">{{ActiveOnly ? 'No active prescriptions.' : 'No prescriptions recorded yet.'}}</p>
+        <list-pager class="adm-table-foot" *ngIf="PModel.TotalRecord > PModel.RecordPerPage" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="GoToPage($event)"></list-pager>
+    </tone-box>
 
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr *ngFor="let item of PastMedicitionList">
-                                        <td>{{item.PrescriptionDate |date: 'MM/dd/yyyy'}}</td>
-                                        <td>
-                                            {{item.Medicine }}
-                                        </td>
-                                        <td>
-                                            {{item.Status}}
-                                        </td>
-                                        <td>
-                                            {{item.Prescription}}
-                                        </td>
-                                        <td>
-                                            {{item.AuthoredBy}}
-                                        </td>
-                                        <td>
-                                            <span class="icon icon mr-3" (click)="Edit(item.ID)">
-                                                <i class="icon icon-pencil2"></i>
-                                            </span>
-                                            <button class="btn btn-light btn-sm" (click)="Delete(item.ID)" *ngIf="ControlRights.DeleteRights"[disabled]="DischargeDate != null">
-                                                <i class="icon icon-trash2 text-danger"></i>
-                                            </button>
-
-                                        </td>
-                                    </tr>
-                                    <tr [hidden]="!(MedicitionList.length == 0)" style="background:#fff;">
-                                        <td [attr.colspan]="10" align="center">
-                                            <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                            <strong class="nodateFound">No record found</strong>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                        <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-                        <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                            <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                                <a (click)="selectPage(page)">
-                                    {{page}}
-                                </a>
-                            </li>
-                            <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-                        </ul>
-
-                    </div>
-                </div>
-            </ng-template>
-        </ngb-panel>
-    </ngb-accordion>
+    <given-items [hidden]="View !== 'given'" [full]="true" [canDelete]="ControlRights.DeleteRights" [log]="MedicationLogList" [discharged]="IsDischarged" (changed)="LoadGiven()"></given-items>
 </div>
+
+<!-- New Prescription -->
 <ng-template #Medication let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Medication Request
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <form [formGroup]="Form1" novalidate (ngSubmit)="MedicationSaveOrUpdate(Form1.valid)">
-        <div class="modal-body">
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label>Medication</label>
+    <dialog-head [heading]="model.ID ? 'Update Prescription' : 'New Prescription'" note="The doctor's order: what the patient has to take. Doses are recorded under Medicines & Supplies Given." (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveMedication()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="field">
+                    <label for="txtMedicine">Medication<span class="star">*</span></label>
+                    <input type="text" id="txtMedicine" name="MedicineName" placeholder="Search medicine" autocomplete="off" [(ngModel)]="model.MedicineName" (focus)="LoadMedicine()">
+                    <small *ngIf="submitted && !model.MedicineName">This value is required.</small>
                 </div>
-                <div class="col-8">
-                    <input type="text" id="txtMedicine" class="form-control form-control-sm form-control-alternative" formControlName="MedicineName" [(ngModel)]="model.MedicineName" (click)="LoadMedicine()" placeholder="Search madicane" autocomplete="off">
+                <div class="field">
+                    <label for="medication-date">Prescription Date</label>
+                    <date-input inputId="medication-date" name="PrescriptionDate" [(ngModel)]="model.PrescriptionDate"></date-input>
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required"> Prescription</label>
+                <div class="field wide">
+                    <label for="medication-text">Prescription<span class="star">*</span></label>
+                    <textarea id="medication-text" class="short" name="Prescription" [(ngModel)]="model.Prescription"></textarea>
+                    <small *ngIf="submitted && !model.Prescription">This value is required.</small>
                 </div>
-                <div class="col-8">
-                    <textarea class="form-control" formControlName="Prescription" [(ngModel)]="model.Prescription"></textarea>
+                <div class="field">
+                    <label for="medication-quantity">Quantity Requested</label>
+                    <input type="text" inputmode="decimal" id="medication-quantity" name="QuantityRequested" autocomplete="off" [(ngModel)]="model.QuantityRequested" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');">
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label>Prescription Date</label>
+                <div class="field">
+                    <label for="medication-refills">Refills</label>
+                    <input type="text" id="medication-refills" name="Refills" autocomplete="off" [(ngModel)]="model.Refills">
                 </div>
-                <div class="col-8">
-                    <Datetime-Component formControlName="PrescriptionDate" placeholder="DD/MM/YYYY" [(ngModel)]="model.PrescriptionDate">
-                    </Datetime-Component>
+                <div class="field wide">
+                    <label for="medication-bill">Bill To</label>
+                    <input type="text" id="medication-bill" name="BillTo" autocomplete="off" [(ngModel)]="model.BillTo">
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label>Quantity Requested</label>
-                </div>
-                <div class="col-8">
-                    <input class="form-control" formControlName="QuantityRequested" [(ngModel)]="model.QuantityRequested" oninput="this.value = this.value.replace(/[^0-9.]/g, '').replace(/(\..*)\./g, '$1');" />
-                </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label>Refills</label>
-                </div>
-                <div class="col-8">
-                    <input class="form-control" formControlName="Refills" [(ngModel)]="model.Refills" />
-                </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                </div>
-                <div class="col-8">
-                    <div class="custom-control custom-checkbox mb-3">
-                        <input type="checkbox" class="custom-control-input" id="Fulfill" formControlName="IsRequestNow" [(ngModel)]="model.IsRequestNow">
-                        <label class="custom-control-label" for="Fulfill">Fulfill Request Now</label>
-                    </div>
-                </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                </div>
-                <div class="col-8">
-                    <div class="custom-control custom-checkbox mb-3">
-                        <input type="checkbox" class="custom-control-input" id="IsActive" formControlName="IsActive" [(ngModel)]="model.IsActive">
-                        <label class="custom-control-label" for="IsActive">IsActive</label>
-                    </div>
-                </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    Bill To
-                </div>
-                <div class="col-8">
-                    <input class="form-control" formControlName="BillTo" [(ngModel)]="model.BillTo" />
-                </div>
+                <label class="adm-check"><input type="checkbox" name="IsRequestNow" [(ngModel)]="model.IsRequestNow">Fulfill Request Now</label>
+                <label class="adm-check"><input type="checkbox" name="IsActive" [(ngModel)]="model.IsActive">IsActive</label>
             </div>
         </div>
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary"[disabled]="DischargeDate != null">Add</button>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary" [disabled]="IsDischarged">Save prescription</button>
         </div>
     </form>
 </ng-template>

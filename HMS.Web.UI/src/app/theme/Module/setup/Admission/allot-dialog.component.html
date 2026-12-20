@@ -1,0 +1,12 @@
+<ng-template #AllotNo let-modal>
+    <dialog-head heading="Allot No" note="Choose the ward or room, then select an available bed." icon="bed-single" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveAllotment()">
+        <div class="adm-body">
+            <bed-picker [model]="model" [wards]="WardList" [rooms]="RoomList" [beds]="BedList" [occupied]="OccupiedBedIds"></bed-picker>
+        </div>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary">Save allotment</button>
+        </div>
+    </form>
+</ng-template>

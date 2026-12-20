@@ -1,162 +1,78 @@
-﻿<div class="tab-pane" id="Imaging">
-
-    <div class="text-right mb-2"*ngIf="ControlRights.CreateRights">
-        <button class="btn btn-danger btn-sm" (click)="OpenImaging(Imaging)"[disabled]="DischargeDate != null"><i class="icon icon-pulse"></i> New Imaging  </button>
+<tone-box heading="Imaging" icon="camera" tone="info" [flush]="true">
+    <button type="button" box-buttons class="adm-button small primary" *ngIf="ControlRights.CreateRights" [disabled]="IsDischarged" (click)="OpenImaging()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#plus"></use></svg>Add Imaging</button>
+    <div class="adm-table-scroll">
+        <table class="adm-table">
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Procedure</th>
+                    <th>Status</th>
+                    <th>Result / Notes</th>
+                    <th>Requested By</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of ImagingList">
+                    <td class="nowrap">{{item.Date | date:'dd/MM/yyyy'}}</td>
+                    <td>{{item.type}}</td>
+                    <td><span class="adm-pill large info" *ngIf="item.Status">{{item.Status}}</span></td>
+                    <td>{{item.result || '—'}}<small *ngIf="item.Note">{{item.Note}}</small></td>
+                    <td>{{item.AuthoredBy}}</td>
+                    <td>
+                        <div class="row-buttons">
+                            <a class="adm-button small square plain" *ngIf="item.Url" [href]="item.Url" target="_blank" rel="noopener" title="View" [attr.aria-label]="'View ' + item.type"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#eye"></use></svg></a>
+                            <button type="button" class="adm-button small square plain" title="Edit" [attr.aria-label]="'Edit ' + item.type" (click)="Edit(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#pencil"></use></svg></button>
+                            <button type="button" class="adm-button small square plain danger" *ngIf="ControlRights.DeleteRights" [disabled]="IsDischarged" title="Delete" [attr.aria-label]="'Delete ' + item.type" (click)="Delete(item.ID)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#trash-2"></use></svg></button>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
     </div>
-    <div class="TableView">
-        <div class="dataTables_wrapper form-inline dt-uikit md-processed col-sm-12 mt-3 p-0">
-            <div class="uk-overflow-container col-sm-12 p-0">
-                <table id="dt_tableTools" class="uk-table table" cellspacing="0" style="width: 100%;">
-                    <thead class="grid-header">
-                        <tr>
-                            <th>
-                                Requested
-                            </th>
-                            <th>
-                                Imaging Type
-                            </th>
-                            <th>
-                                Status
-                            </th>
-                            <th>
-                                Date Processed
-                            </th>
-                            <th>
-                                Result
-                            </th>
-                            <th>
-                                Notes
-                            </th>
-                            <th>
-                                Requested By
-                            </th>
-
-                        </tr>
-                    </thead>
-                    <tbody>
-                        <tr *ngFor="let item of ImagingList">
-                            <td>
-                                {{item.AuthoredBy }}
-                            </td>
-                            <td>
-                                {{item.type}}
-                            </td>
-                            <td>{{item.Status}}</td>
-                            <td>{{item.Date |date: 'MM/dd/yyyy'}}</td>
-                            <td>
-                                {{item.result}}
-                            </td>
-                            <td>
-                                {{item.Note}}
-                            </td>
-                            <td>
-                                {{item.AuthoredBy}}
-                            </td>
-                            <td>
-                                <span class="icon icon mr-3" (click)="Edit(item.ID)">
-                                    <i class="icon icon-pencil2"></i>
-                                </span>
-                                <button class="btn btn-light btn-sm" (click)="Delete(item.ID)"[disabled]="DischargeDate != null" *ngIf="ControlRights.DeleteRights">
-                                    <i class="icon icon-trash2 text-danger"></i>
-                                </button>
-
-                            </td>
-                        </tr>
-                        <tr [hidden]="!(ImagingList.length == 0)" style="background:#fff;">
-                            <td [attr.colspan]="10" align="center">
-                                <p><img src="../../assets/app/media/img/noResult.gif" class="NoDataImg" /></p>
-                                <strong class="nodateFound">No record found</strong>
-                            </td>
-                        </tr>
-                    </tbody>
-                </table>
-            </div>
-            <div style="float: left; margin-top: 30px; font-size: 13px; color: #33396f;font-weight: normal;" class="dataTables_info" id="dt_tableTools_info" role="status" aria-live="polite">Showing {{((PModel.CurrentPage-1) * PModel.RecordPerPage) + 1}} - {{((PModel.CurrentPage * PModel.RecordPerPage) > PModel.TotalRecord ? PModel.TotalRecord : (PModel.CurrentPage * PModel.RecordPerPage))}} </div>
-            <ul class="uk-pagination" [hidden]="!(PModel.TotalRecord > PModel.RecordPerPage)">
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == 1}"><a (click)="selectPage(previousPage)">Previous</a></li>
-                <li class="paginate_button" *ngFor="let page of pagesRange" [class.uk-active]="page == PModel.CurrentPage">
-                    <a (click)="selectPage(page)">
-                        {{page}}
-                    </a>
-                </li>
-                <li class="paginate_button" [ngClass]="{'uk-disabled' : PModel.CurrentPage == totalPages}"><a (click)="selectPage(nextPage)">Next</a></li>
-            </ul>
-        </div>
-    </div>
-</div>
+    <p class="adm-empty" *ngIf="IsLoaded && !ImagingList.length">No imaging requested yet.</p>
+    <list-pager class="adm-table-foot" *ngIf="ImagingList.length" [page]="PModel.CurrentPage" [pageSize]="PModel.RecordPerPage" [total]="PModel.TotalRecord" (pageChange)="GoToPage($event)"></list-pager>
+</tone-box>
 
 <ng-template #Imaging let-modal>
-    <div class="modal-header">
-        <h4 class="modal-title">
-            <img src="../assets/app/media/img/icons/apptime.png" class="img-fluid icon">
-            Imaging Request
-        </h4>
-        <button type="button" class="close" aria-label="Close" (click)="modal.dismiss('Cross click')">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>
-    <form [formGroup]="Form1" novalidate (ngSubmit)="ImageSaveOrUpdate(Form1.valid)">
-        <div class="modal-body">            
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required">Imaging Type</label>
-                </div>
-                <div class="col-8">
-                    <select class="form-control form-control-sm" formControlName="ImagingTypeId" [(ngModel)]="model.ImagingTypeId">
-                        <option *ngFor="let item of ImagingTypeList" [value]="item.ID">
-                            {{item.Value}}
-                        </option>
+    <dialog-head heading="Imaging Request" [note]="model.ID ? 'Update the imaging request of this admission.' : 'Add an imaging request for this admission.'" (close)="modal.dismiss('Cross click')"></dialog-head>
+    <form class="dialog-form hms-form" novalidate (ngSubmit)="SaveImaging()">
+        <div class="adm-body">
+            <div class="adm-grid">
+                <div class="field wide">
+                    <label for="imaging-type">Imaging Type<span class="star">*</span></label>
+                    <select id="imaging-type" name="ImagingTypeId" [(ngModel)]="model.ImagingTypeId">
+                        <option [ngValue]="undefined">Select imaging type</option>
+                        <option *ngFor="let item of ImagingTypeList" [value]="item.ID">{{item.Value}}</option>
                     </select>
+                    <small *ngIf="submitted && !model.ImagingTypeId">This value is required.</small>
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required">Status Type</label>
-                </div>
-                <div class="col-8">
-                    <select class="form-control form-control-sm" formControlName="StatusId" [(ngModel)]="model.StatusId">
-                        <option *ngFor="let item of StatusList" [value]="item.ID">
-                            {{item.Value}}
-                        </option>
+                <div class="field">
+                    <label for="imaging-status">Status Type<span class="star">*</span></label>
+                    <select id="imaging-status" name="StatusId" [(ngModel)]="model.StatusId">
+                        <option [ngValue]="undefined">Select status type</option>
+                        <option *ngFor="let item of StatusList" [value]="item.ID">{{item.Value}}</option>
                     </select>
+                    <small *ngIf="submitted && !model.StatusId">This value is required.</small>
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label class="required">Result Type</label>
-                </div>
-                <div class="col-8">
-                    <select class="form-control form-control-sm" formControlName="ResultId" [(ngModel)]="model.ResultId">
-                        <option *ngFor="let item of ResultList" [value]="item.ID">
-                            {{item.Value}}
-                        </option>
+                <div class="field">
+                    <label for="imaging-result">Result Type<span class="star">*</span></label>
+                    <select id="imaging-result" name="ResultId" [(ngModel)]="model.ResultId">
+                        <option [ngValue]="undefined">Select result type</option>
+                        <option *ngFor="let item of ResultList" [value]="item.ID">{{item.Value}}</option>
                     </select>
+                    <small *ngIf="submitted && !model.ResultId">This value is required.</small>
                 </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                    <label> Notes</label>
+                <div class="field wide">
+                    <label for="imaging-notes">Notes</label>
+                    <textarea id="imaging-notes" placeholder="Request details or imaging findings" name="Notes" [(ngModel)]="model.Notes"></textarea>
                 </div>
-                <div class="col-8">
-                    <textarea class="form-control"formControlName="Notes" [(ngModel)]="model.Notes"></textarea>
-                </div>
-            </div>
-            <div class="row form-group">
-                <div class="col-4 text-right">
-                </div>
-                <div class="col-8">
-                    <div class="img-box">
-                        <div class="" *ngIf="model.Image!=''">
-                            <img [src]="ImagingImage" />
-                        </div>
-                        <File-Component class="UploadActnWrap" [(ngModel)]="model.Image" (ClearModel)="ClearImageUrl()" (FileNameEvent)="getDocImageUrlName($event)" (IsNewFileEvents1)="IsNewImageEvent($event)" [ImageWithAddress]="true" [ngModelOptions]="{standalone:true}"></File-Component>
-
-                    </div>
-                </div>
+                <upload-box class="wide" tone="info" [(file)]="model.Image"></upload-box>
             </div>
         </div>
-        <div class="modal-footer">
-            <button type="submit" class="btn btn-primary"[disabled]="DischargeDate != null">Add</button>
+        <div class="adm-foot">
+            <button type="button" class="adm-button" (click)="modal.dismiss('Cancel')">Cancel</button>
+            <button type="submit" class="adm-button primary" [disabled]="IsDischarged">{{model.ID ? 'Update request' : 'Add request'}}</button>
         </div>
     </form>
 </ng-template>

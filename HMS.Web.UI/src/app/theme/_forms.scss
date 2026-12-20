@@ -85,6 +85,7 @@ $form-lg: '(min-width: 1024px)';
             resize: vertical;
 
             &.short { min-height: 80px; }
+            &.tall { min-height: 112px; }
         }
 
         > small {

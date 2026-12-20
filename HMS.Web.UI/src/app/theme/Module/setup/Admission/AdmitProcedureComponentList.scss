@@ -1,0 +1,12 @@
+// Rows of the "New Procedure" dialog
+@media (min-width: 640px) {
+    .item-rows {
+        grid-template-columns: minmax(0, 1fr) 120px auto;
+
+        &.with-batch { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 100px auto; }
+    }
+
+    .expense-rows { grid-template-columns: minmax(0, 1fr) 120px minmax(0, 1.2fr) auto; }
+}
+
+td b { font-weight: 500; }

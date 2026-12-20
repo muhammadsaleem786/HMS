@@ -1,0 +1,361 @@
+@import '../../../tokens';
+
+$sm: '(min-width: 640px)';
+$lg: '(min-width: 1024px)';
+$xl: '(min-width: 1280px)';
+
+.admission {
+    min-height: 100vh;
+    background: $background;
+}
+
+.summary {
+    padding: 16px;
+    border: 1px solid rgba($border, .4);
+    border-radius: 24px;
+    background: linear-gradient(115deg, $card, $accent);
+    box-shadow: $shadow-card;
+
+    @media #{$sm} { padding: 20px; }
+}
+
+.summary-top {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+
+    @media #{$sm} {
+        display: flex;
+        gap: 16px;
+    }
+}
+
+.avatar {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: $card;
+    box-shadow: $shadow-card;
+    color: $primary;
+    font-family: $font-display;
+    font-size: 18px;
+    font-weight: 600;
+
+    @media #{$sm} {
+        width: 64px;
+        height: 64px;
+    }
+
+    img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+}
+
+.summary-name {
+    flex: 1;
+    min-width: 0;
+
+    > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+    }
+
+    h2 {
+        @include truncate;
+        font-family: $font-display;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+
+        @media #{$sm} {
+            font-size: 24px;
+            line-height: 32px;
+        }
+    }
+
+    p {
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 14px;
+        line-height: 20px;
+    }
+
+    i {
+        margin: 0 8px;
+        font-style: normal;
+    }
+}
+
+.number {
+    grid-column: span 2;
+    justify-self: start;
+    padding: 8px 12px;
+    border-radius: 16px;
+    background: $card;
+    box-shadow: $shadow-sm;
+    color: $primary;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 20px;
+}
+
+.summary-facts {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid rgba($border, .5);
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 16px;
+
+    @media #{$sm} { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media #{$lg} { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+    p, button {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 0;
+    }
+
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        font-family: $font-sans;
+        text-align: left;
+
+        &:enabled {
+            cursor: pointer;
+
+            &:hover { color: $primary; }
+        }
+
+        &:focus { outline: none; }
+        &:focus-visible { box-shadow: 0 0 0 1px $primary; }
+    }
+
+    svg {
+        @include icon(16px);
+        color: $primary;
+    }
+}
+
+.amounts {
+    display: grid;
+    gap: 12px;
+
+    @media #{$sm} { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+
+    section {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+        min-width: 0;
+        padding: 20px;
+        border: 1px solid rgba($border, .4);
+        border-radius: 20px;
+        box-shadow: $shadow-card;
+
+        @each $name in info, success, danger {
+            &.tone-#{$name} { background: linear-gradient(115deg, $card, nth(map-get($tones, $name), 1)); }
+        }
+
+        > div { min-width: 0; }
+    }
+
+    p {
+        color: $muted-foreground;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    strong {
+        display: block;
+        margin-top: 8px;
+        font-family: $font-display;
+        font-size: 24px;
+        font-variant-numeric: tabular-nums;
+        font-weight: 600;
+        letter-spacing: -.025em;
+        line-height: 36px;
+        overflow-wrap: anywhere;
+
+        @media #{$lg} { font-size: 27.2px; }
+    }
+
+    .adm-tile {
+        width: 48px;
+        height: 48px;
+        border-radius: 20px;
+
+        svg {
+            width: 24px;
+            height: 24px;
+        }
+    }
+}
+
+// Overview
+
+.overview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 20px;
+
+    @media #{$xl} { grid-template-columns: minmax(280px, .8fr) minmax(0, 1.5fr); }
+}
+
+.nothing, .diagnosis li, .history dd {
+    color: $muted-foreground;
+    font-size: 14px;
+    line-height: 24px;
+    overflow-wrap: anywhere;
+}
+
+.diagnosis {
+    display: grid;
+    gap: 8px;
+
+    li {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 12px;
+    }
+
+    small {
+        flex-shrink: 0;
+        color: inherit;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+
+    .adm-pill { font-weight: 400; }
+}
+
+.history {
+    display: grid;
+    gap: 12px;
+
+    dt {
+        color: $muted-foreground;
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 16px;
+    }
+}
+
+.medicines li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+
+    &:first-child { padding-top: 0; }
+    &:last-child { padding-bottom: 0; }
+    + li { border-top: 1px solid rgba($border, .5); }
+
+    p {
+        @include truncate;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    small {
+        @include truncate;
+        display: block;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.documents {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+
+    a {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 16px;
+        background: rgba($muted, .5);
+        color: $foreground;
+        text-decoration: none;
+
+        &[href]:hover { background: $accent; }
+    }
+
+    svg {
+        @include icon(16px);
+        color: $primary;
+    }
+
+    span { min-width: 0; }
+
+    b {
+        @include truncate;
+        display: block;
+        font-size: 14px;
+        font-weight: 500;
+        line-height: 20px;
+    }
+
+    small {
+        display: block;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}
+
+.notes {
+    display: grid;
+    gap: 12px;
+
+    > div {
+        padding-left: 12px;
+        border-left: 2px solid rgba($warning-foreground, .4);
+    }
+
+    p {
+        font-size: 14px;
+        line-height: 20px;
+        overflow-wrap: anywhere;
+    }
+
+    small {
+        display: block;
+        margin-top: 4px;
+        color: $muted-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+}

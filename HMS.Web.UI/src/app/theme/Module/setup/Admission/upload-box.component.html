@@ -1,0 +1,10 @@
+<div class="adm-upload tone-{{tone}}">
+    <img *ngIf="ImageUrl; else icon" [src]="ImageUrl" alt="" (error)="ImageUrl = ''">
+    <ng-template #icon><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#upload"></use></svg></ng-template>
+    <div class="field">
+        <label for="upload-file">Browse file to upload</label>
+        <input type="file" id="upload-file" accept=".jpg,.png,.pdf" #input (change)="Choose(input)">
+    </div>
+    <p class="adm-note">{{Name || (file ? 'File on record' : 'No File Chosen')}}</p>
+    <button type="button" *ngIf="file" (click)="Remove(input)">Remove file</button>
+</div>

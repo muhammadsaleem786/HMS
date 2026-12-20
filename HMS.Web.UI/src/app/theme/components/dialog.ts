@@ -24,3 +24,33 @@ export function PrintCoupon(): void {
     popup.document.write('<html><head><title>Print</title></head><body onload="window.print();window.close()">' + coupon.innerHTML + '</body></html>');
     popup.document.close();
 }
+
+/** DIALOG_OPTIONS for a dialog of one of the widths in _admit.scss; the look "white" is there too. */
+export function DialogOptions(width: 512 | 576 | 672 | 896, look: string = ''): any {
+    return Object.assign({}, DIALOG_OPTIONS, { windowClass: DIALOG_OPTIONS.windowClass + ' w' + width + ' ' + look });
+}
+
+/** The time now as the time fields show it, such as "9:05 AM". */
+export function TimeNow(): string {
+    const now = new Date(), hours = now.getHours();
+    return (hours % 12 || 12) + ':' + ('0' + now.getMinutes()).slice(-2) + (hours < 12 ? ' AM' : ' PM');
+}
+
+/** "14:30:00" or "2:30 PM" as "2:30 PM"; anything else is returned as it is. */
+export function ToClock(time: string): string {
+    const parts = /^(\d+):(\d+)(?::\d+(?:\.\d+)?)?\s*(am|pm)?$/i.exec((time || '').trim());
+    if (!parts) return time || '';
+    const hours = Number(parts[1]), half = parts[3] ? parts[3].toUpperCase() : hours < 12 ? 'AM' : 'PM';
+    return (hours % 12 || 12) + ':' + parts[2] + ' ' + half;
+}
+
+/** "2:30 PM" as "14:30:00", the form the API expects. */
+export function To24Hours(time: string): string {
+    const parts = /^(\d+):(\d+)(?::\d+)?\s*(am|pm)?/i.exec((time || '').trim());
+    if (!parts) return time;
+    const half = (parts[3] || '').toLowerCase();
+    let hours = Number(parts[1]);
+    if (half === 'pm' && hours < 12) hours += 12;
+    if (half === 'am' && hours === 12) hours = 0;
+    return ('0' + hours).slice(-2) + ':' + parts[2] + ':00';
+}

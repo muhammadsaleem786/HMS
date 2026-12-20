@@ -240,6 +240,7 @@ namespace HMS.Repository.Repositories.Appointment
                         Gender = z.emr_patient_mf.Gender,
                         Image = z.emr_patient_mf.Image,
                         Note = z.Notes,
+                        Reason = z.PatientProblem,
                     }).OrderByDescending(a => a.StatusId).ThenBy(a => a.AppointmentDate).ToList();
                 }
                 else
@@ -259,6 +260,7 @@ namespace HMS.Repository.Repositories.Appointment
                         Gender = z.emr_patient_mf.Gender,
                         Image = z.emr_patient_mf.Image,
                         Note = z.Notes,
+                        Reason = z.PatientProblem,
                     }).OrderByDescending(a => a.StatusId).ThenBy(a => a.AppointmentDate).ToList();
                 }
             }

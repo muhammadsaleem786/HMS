@@ -1,0 +1,120 @@
+@import '../../../tokens';
+
+.patient {
+    display: flex;
+    gap: 8px;
+
+    .adm-button {
+        width: 44px;
+        height: 44px;
+        padding: 0;
+        color: $primary;
+    }
+}
+
+.tests {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+
+    h3 {
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -.01em;
+        line-height: 28px;
+    }
+}
+
+.missing {
+    color: $danger-foreground;
+    font-size: 11px;
+    line-height: 16px;
+}
+
+.chosen {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 6px 4px 10px;
+        border-radius: 999px;
+        background: $accent;
+        color: $accent-foreground;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        cursor: pointer;
+    }
+
+    svg { @include icon(14px); }
+}
+
+.amounts {
+    border: 1px solid rgba($border, .4);
+    border-radius: 20px;
+    background: linear-gradient(115deg, $card, $accent);
+    color: $muted-foreground;
+    font-size: 14px;
+    line-height: 20px;
+
+    > div {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 16px;
+    }
+
+    > div + div { border-top: 1px solid rgba($border, .4); }
+
+    label { margin: 0; }
+
+    > div > span:last-child { font-variant-numeric: tabular-nums; }
+
+    .total b {
+        color: $foreground;
+        font-family: $font-display;
+        font-size: 18px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        line-height: 28px;
+    }
+}
+
+.discount {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+
+    input, select {
+        height: 36px;
+        padding: 4px 10px;
+        border: 1px solid $border;
+        border-radius: 12px;
+        background: $card;
+        color: $foreground;
+        font-size: 14px;
+
+        &:focus { outline: none; box-shadow: 0 0 0 1px $primary; }
+    }
+
+    input {
+        width: 88px;
+        text-align: right;
+    }
+}

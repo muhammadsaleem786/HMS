@@ -355,3 +355,6 @@ MigrationBackup/
 
 # Ionide (cross platform F# VS Code tools) working folder
 .ionide/
+
+# Private settings (email key and other secrets)
+HMS.Web/Secrets.config

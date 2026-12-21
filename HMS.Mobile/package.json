@@ -1,0 +1,22 @@
+{
+  "name": "easyhms-mobile",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The EasyHMS website as an Android app (Capacitor)",
+  "scripts": {
+    "sync": "node build.js",
+    "sync:quick": "node build.js --keep-web"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.0",
+    "@capacitor/app": "9.0.2",
+    "@capacitor/core": "9.2.0",
+    "@fontsource/figtree": "5.3.1",
+    "@fontsource/outfit": "5.3.1",
+    "@fontsource/poppins": "5.3.1",
+    "bootstrap": "4.5.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.0"
+  }
+}

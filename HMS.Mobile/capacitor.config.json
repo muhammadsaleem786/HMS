@@ -1,0 +1,9 @@
+{
+  "appId": "com.easyhms.app",
+  "appName": "EasyHMS",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "plugins": {
+    "SystemBars": { "style": "LIGHT" }
+  }
+}

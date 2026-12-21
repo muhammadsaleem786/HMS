@@ -358,3 +358,6 @@ MigrationBackup/
 
 # Private settings (email key and other secrets)
 HMS.Web/Secrets.config
+
+# Made by HMS.Mobile/build.js
+HMS.Web.UI/src/app/AngularConfig/global.mobile.ts

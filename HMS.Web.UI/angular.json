@@ -48,6 +48,28 @@
                 }
               ]
             },
+            "mobile": {
+              "outputPath": "../HMS.Mobile/www",
+              "optimization": true,
+              "outputHashing": "all",
+              "sourceMap": false,
+              "extractCss": true,
+              "namedChunks": false,
+              "aot": true,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                },
+                {
+                  "replace": "src/app/AngularConfig/global.ts",
+                  "with": "src/app/AngularConfig/global.mobile.ts"
+                }
+              ]
+            },
             "dev": {
               "fileReplacements": [
                 {

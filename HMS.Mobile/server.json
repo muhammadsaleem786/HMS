@@ -1,0 +1,6 @@
+{
+  "BASE_Api_URL": "https://demo.easyhms.pk/api",
+  "BASE_Web_URL": "https://demo.easyhms.pk",
+  "BASE_File_URL": "https://demo.easyhms.pk/files/attachmentfiles/",
+  "BASE_Temp_File_URL": "https://demo.easyhms.pk/api/files/temp/"
+}

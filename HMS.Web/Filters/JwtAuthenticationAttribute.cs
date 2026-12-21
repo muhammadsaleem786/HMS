@@ -11,6 +11,8 @@ namespace HMS.Web.API.Filters
 {
     public class JwtAuthenticationAttribute : Attribute, IAuthenticationFilter
     {
+        public const string Scheme = "Jwt";
+
         public string Realm { get; set; }
         public bool AllowMultiple => false;
 
@@ -30,6 +32,10 @@ namespace HMS.Web.API.Filters
 
             var token = authorization.Parameter;
             var principal = await AuthenticateJwtToken(token);
+
+            // An old token must not stop somebody from logging in again
+            if (principal == null && CompanyAccessAttribute.IsAnonymous(context.ActionContext))
+                return;
 
             if (principal == null)
                 context.ErrorResult = new AuthenticationFailureResult("Invalid token", request);
@@ -60,7 +66,8 @@ namespace HMS.Web.API.Filters
             var usernameClaim = identity.FindFirst(ClaimTypes.Name);
             username = usernameClaim?.Value;
             
-            if (string.IsNullOrEmpty(username))
+            int userId;
+            if (!int.TryParse(username, out userId))
                 return false;
 
             // More validate to check whether username exists in system
@@ -81,7 +88,7 @@ namespace HMS.Web.API.Filters
                     // Add more claims if needed: Roles, ...
                 };
 
-                var identity = new ClaimsIdentity(claims, "Jwt");
+                var identity = new ClaimsIdentity(claims, Scheme);
                 IPrincipal user = new ClaimsPrincipal(identity);
 
                 return Task.FromResult(user);

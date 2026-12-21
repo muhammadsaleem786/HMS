@@ -693,7 +693,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     objResponse.ErrorMessage = errorMessage;
                     return objResponse;
                 }
-                pur_sale_hold_mf saleobj = _service.Queryable().Where(a => a.ID.ToString() == Id).FirstOrDefault();
+                pur_sale_hold_mf saleobj = _service.Queryable().Where(a => a.CompanyID == CompanyID && a.ID.ToString() == Id).FirstOrDefault();
                 saleobj.HoldStatus = false;
                 saleobj.ObjectState = ObjectState.Modified;
                 _service.Update(saleobj);

@@ -361,7 +361,6 @@
     <Compile Include="Areas\Admin\Controllers\adm_ReportController.cs" />
     <Compile Include="Areas\Admin\Controllers\adm_itemController.cs" />
     <Compile Include="Areas\Admin\Controllers\adm_userController.cs" />
-    <Compile Include="Areas\Admin\Controllers\AuthenticateController.cs" />
     <Compile Include="Areas\Admin\Controllers\adm_dashboardController.cs" />
     <Compile Include="Areas\Admin\Controllers\sys_drop_downController.cs" />
     <Compile Include="Areas\Admission\ipd_admission_dischargeController.cs" />
@@ -460,6 +459,10 @@
     <Compile Include="Common\EmailService\EmailService.cs" />
     <Compile Include="Common\HttpRequestMessageExtensions.cs" />
     <Compile Include="Common\JwtManager.cs" />
+    <Compile Include="Common\AppSecrets.cs" />
+    <Compile Include="Common\PasswordHasher.cs" />
+    <Compile Include="Common\DownloadLink.cs" />
+    <Compile Include="Filters\CompanyAccessAttribute.cs" />
     <Compile Include="Common\Documents.cs" />
     <Compile Include="Common\Logger.cs" />
     <Compile Include="Common\MessageStatement.cs" />
@@ -588,6 +591,7 @@
     <Content Include="Views\Web.config" />
     <Content Include="Secrets.config" Condition="Exists('Secrets.config')" />
     <Content Include="Secrets.example.config" />
+    <Content Include="Files\Web.config" />
     <Content Include="Views\_ViewStart.cshtml" />
     <Content Include="Views\Home\Index.cshtml" />
     <Content Include="Views\Shared\Error.cshtml" />

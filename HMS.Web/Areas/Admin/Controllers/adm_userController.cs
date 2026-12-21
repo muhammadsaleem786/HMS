@@ -70,6 +70,31 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             _pr_deduction_contributionService = pr_deduction_contributionService;
             _adm_companyService = adm_companyService;
         }
+        /// <summary>The owner of EasyHMS, who sees the Payment and Subscriber pages with the users of every clinic.</summary>
+        private bool IsOwner()
+        {
+            string owner = System.Configuration.ConfigurationManager.AppSettings["OwnerEmail"];
+            decimal loginId = Request.LoginID();
+            return !string.IsNullOrEmpty(owner) && _service.Queryable().Any(u => u.ID == loginId && u.Email == owner);
+        }
+        private bool IsInCompany(decimal userId)
+        {
+            decimal CompanyID = Request.CompanyID();
+            return _adm_user_companyService.Queryable().Any(c => c.CompanyID == CompanyID && c.UserID == userId);
+        }
+        /// <summary>The browser never gets these values, so what it sends back is empty: keep the saved ones.</summary>
+        private void KeepSecrets(adm_user_mf Model)
+        {
+            var saved = _service.Queryable().AsNoTracking().Where(u => u.ID == Model.ID)
+                .Select(u => new { u.Pwd, u.ActivationToken, u.ForgotToken }).First();
+            Model.Pwd = string.IsNullOrEmpty(Model.Pwd) ? saved.Pwd : PasswordHasher.Hash(Model.Pwd);
+            Model.ActivationToken = saved.ActivationToken;
+            Model.ForgotToken = saved.ForgotToken;
+        }
+        private static ResponseInfo NoAccess()
+        {
+            return new ResponseInfo { IsSuccess = false, ErrorMessage = MessageStatement.NotFound };
+        }
         [HttpPost]
         [HttpGet]
         [ActionName("Save")]
@@ -137,6 +162,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     Model.user_payment2 = null;
                     Model.ID = adm_userID;
                     Model.AccountType = "A";
+                    Model.Pwd = string.IsNullOrEmpty(Model.Pwd) ? null : PasswordHasher.Hash(Model.Pwd);
                     Model.ForgotToken = guid;
                     Model.DrugMode = "B";
                     Model.IsActivated = false;
@@ -326,7 +352,8 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             var objResponse = new ResponseInfo();
             try
             {
-                objResponse.ResultSet = _service.Queryable().ToList();
+                decimal CompanyID = Request.CompanyID();
+                objResponse.ResultSet = _service.Queryable().Where(u => u.adm_user_company.Any(c => c.CompanyID == CompanyID)).ToList();
             }
             catch (Exception ex)
             {
@@ -353,6 +380,9 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             {
                 var CompanyID = Request.CompanyID();
                 var LoginID = Request.LoginID();
+                decimal userId;
+                if (!decimal.TryParse(Id, out userId) || (!IsInCompany(userId) && !IsOwner()))
+                    return NoAccess();
                 var role = _adm_role_mfService.Queryable().Where(x => x.CompanyID == CompanyID).ToList();
                 var UserObj = _service.Queryable().Where(e => e.ID.ToString() == Id).Include(x => x.adm_user_company).Include(a => a.user_payment2).FirstOrDefault();
                 var employeeObj = _pr_employee_mfService.Queryable().Where(e => e.CompanyID == CompanyID && e.ID == UserObj.EmployeeID).FirstOrDefault();
@@ -404,7 +434,10 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             try
             {
                 var CompanyID = Request.CompanyID();
-                objResponse.ResultSet = _service.Queryable().Where(e => e.ID.ToString() == Id).FirstOrDefault();
+                decimal userId;
+                if (!decimal.TryParse(Id, out userId) || (!IsInCompany(userId) && !IsOwner()))
+                    return NoAccess();
+                objResponse.ResultSet = _service.Queryable().Where(e => e.ID == userId).FirstOrDefault();
             }
             catch (Exception ex)
             {
@@ -438,6 +471,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             try
             {
                 decimal CompanyID = Request.CompanyID();
+                if (!IsOwner()) return objResult;
                 objResult = _service.PaymentPagination(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, FilterID, IgnorePaging);
             }
             catch (Exception ex)
@@ -455,6 +489,7 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             try
             {
                 decimal CompanyID = Request.CompanyID();
+                if (!IsOwner()) return objResult;
                 objResult = _contactService.Pagination(CompanyID, CurrentPageNo, RecordPerPage, VisibleColumnInfo, SortName, SortOrder, SearchText, IgnorePaging);
             }
             catch (Exception ex)
@@ -524,6 +559,8 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 //}
                 decimal CompanyID = Request.CompanyID();
                 decimal UserID = Request.LoginID();
+                if (!IsInCompany(Model.ID))
+                    return NoAccess();
                 var existingUser = _service.Queryable().AsNoTracking()
     .Where(a => a.ID == Model.ID)
     .Select(a => new
@@ -554,7 +591,9 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 }
                 adm_user_mf admUser = new adm_user_mf();
                 List<adm_user_company> adm_userCompany = new List<adm_user_company>();
-                adm_userCompany.AddRange(Model.adm_user_company);
+                // Only this user in this clinic: otherwise a changed row would give access to another clinic
+                adm_userCompany.AddRange(Model.adm_user_company.Where(c => c.CompanyID == CompanyID && c.UserID == Model.ID));
+                KeepSecrets(Model);
 
                 string currdate = DateTime.Now.ToString("yyyy-MM-dd");
 
@@ -620,6 +659,9 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                     objResponse.ErrorMessage = MessageStatement.BadRequest;
                     return objResponse;
                 }
+                if (!IsOwner())
+                    return NoAccess();
+                KeepSecrets(Model);
                 decimal CompanyID = Model.adm_user_company.Where(a => a.UserID == Model.ID).FirstOrDefault().CompanyID;
                 adm_user_mf admUser = new adm_user_mf();
                 List<adm_user_company> adm_userCompany = new List<adm_user_company>();
@@ -730,8 +772,9 @@ namespace HMS.Web.API.Areas.Admin.Controllers
                 decimal CompanyID = Request.CompanyID();
                 decimal[] IdList = Id.Split(',').Select(decimal.Parse).ToArray();
                 //int[] IdList = Id.Split(',').Select(int.Parse).ToArray();
+                bool isOwner = IsOwner();
 
-                List<adm_user_mf> Models = _service.Queryable().Where(e => IdList.Contains(e.ID)).Include(x => x.adm_user_company).Include(x => x.adm_user_token).ToList();
+                List<adm_user_mf> Models = _service.Queryable().Where(e => IdList.Contains(e.ID) && (isOwner || e.adm_user_company.Any(c => c.CompanyID == CompanyID))).Include(x => x.adm_user_company).Include(x => x.adm_user_token).ToList();
                 if (Models.Count() == 0)
                 {
                     objResponse.IsSuccess = false;

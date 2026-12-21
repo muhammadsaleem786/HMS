@@ -102,7 +102,7 @@ namespace HMS.Web.API.Controllers
                     response.ErrorMessage = "Your account is expired. Please contact administrator.";
                     return response;
                 }
-                if (user.Pwd != Model.Pwd || !user.IsActivated || user.UserLock)
+                if (!PasswordHasher.Verify(Model.Pwd, user.Pwd) || !user.IsActivated || user.UserLock)
                 {
                     response.IsSuccess = false;
                     if (!user.IsActivated)
@@ -125,6 +125,8 @@ namespace HMS.Web.API.Controllers
                     }
                     return response;
                 }
+                if (PasswordHasher.IsPlainText(user.Pwd))
+                    user.Pwd = PasswordHasher.Hash(Model.Pwd);
                 user.LastSignIn = Request.DateTimes();
                 user.ObjectState = ObjectState.Modified;
                 _service.Update(user);
@@ -341,7 +343,14 @@ namespace HMS.Web.API.Controllers
                         user.ActivatedDate = Request.DateTimes();
                         user.IsActivated = true;
                     }
-                    user.Pwd = model.Pwd;
+                    if (key == "ForgotToken" && !(user.ForgotTokenDate >= Request.DateTimes()))
+                    {
+                        objResponse.IsSuccess = false;
+                        objResponse.ErrorMessage = "This link has expired. Please ask for a new one.";
+                        return objResponse;
+                    }
+                    user.Pwd = PasswordHasher.Hash(model.Pwd);
+                    user.ForgotToken = null; // a link works once
                     user.LoginFailureNo = 0;
                     user.UserLock = false;
                     user.ForgotTokenDate = date;
@@ -804,6 +813,7 @@ namespace HMS.Web.API.Controllers
                         string result = string.Join(",", genderList);
                         Model.IsGenderDropdown = result;
                     }
+                    Model.Pwd = PasswordHasher.Hash(Model.Pwd);
                     Model.LoginFailureNo = 0;
                     Model.IsActivated = false;
                     Model.UserLock = false;
@@ -1138,7 +1148,6 @@ namespace HMS.Web.API.Controllers
             }
             return "M";
         }
-        [AllowAnonymous]
         [HttpPost]
         [Route("api/User/saveCompany")]
         public async Task<ResponseInfo> saveCompany(adm_company Model)
@@ -1252,7 +1261,8 @@ namespace HMS.Web.API.Controllers
 
                 //update Token info
                 adm_user_mf user = new adm_user_mf();
-                user = _service.Queryable().Where(e => e.Email == Model.Email).FirstOrDefault();
+                decimal loginId = Request.LoginID();
+                user = _service.Queryable().Where(e => e.ID == loginId).FirstOrDefault();
 
                 // 3 days = 4320 minuts   expire after three days
                 int TokenexpireDays = 4320;
@@ -1367,7 +1377,6 @@ namespace HMS.Web.API.Controllers
             }
             return template;
         }
-        [AllowAnonymous]
         [HttpPost]
         [Route("api/User/ChangePassword")]
         public async Task<ResponseInfo> ChangePassword(adm_user_mf Model)
@@ -1379,11 +1388,11 @@ namespace HMS.Web.API.Controllers
                 try
                 {
                     decimal id = Request.LoginID();
-                    user = _service.Queryable().Where(e => e.ID == id && e.Pwd == Model.CurrentPassword).FirstOrDefault();
+                    user = _service.Queryable().Where(e => e.ID == id).FirstOrDefault();
 
-                    if (user != null)
+                    if (user != null && PasswordHasher.Verify(Model.CurrentPassword, user.Pwd))
                     {
-                        user.Pwd = Model.Pwd;
+                        user.Pwd = PasswordHasher.Hash(Model.Pwd);
                         user.ObjectState = ObjectState.Modified;
                         _service.Update(user);
                         try
@@ -1426,7 +1435,6 @@ namespace HMS.Web.API.Controllers
             }
             return objResponse;
         }
-        [AllowAnonymous]
         [HttpPost]
         [Route("api/User/createPassword")]
         public async Task<ResponseInfo> createPassword(adm_user_mf Model)
@@ -1441,7 +1449,7 @@ namespace HMS.Web.API.Controllers
                     user = _service.Queryable().Where(e => e.ID == id).FirstOrDefault();
                     if (user != null)
                     {
-                        user.Pwd = Model.Pwd;
+                        user.Pwd = PasswordHasher.Hash(Model.Pwd);
                         user.ObjectState = ObjectState.Modified;
                         _service.Update(user);
                         try
@@ -1534,12 +1542,12 @@ namespace HMS.Web.API.Controllers
         [AllowAnonymous]
         [HttpGet]
         [Route("api/User/ReportGenerate")]
-        public ResponseInfo ReportGenerate(string id, string companyId)
+        public ResponseInfo ReportGenerate(string id, string companyId, string AccessCode)
         {
             var objResponse = new ResponseInfo();
             try
             {
-                var invoice = _lab_patient_testService.Queryable().Where(x => x.ID.ToString() == id && x.CompanyId.ToString() == companyId)
+                var invoice = _lab_patient_testService.Queryable().Where(x => x.ID.ToString() == id && x.CompanyId.ToString() == companyId && x.AccessCode == AccessCode && AccessCode != null && AccessCode != "")
                       .Select(z => new
                       {
                           z.ID,

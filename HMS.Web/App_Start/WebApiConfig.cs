@@ -2,6 +2,7 @@
 using System.Net.Http.Headers;
 using System.Web.Http;
 using System.Web.Http.Cors;
+using HMS.Web.API.Filters;
 
 namespace HMS.Web.API
 {
@@ -13,7 +14,10 @@ namespace HMS.Web.API
             var core = new EnableCorsAttribute("*", "*", "*");
 
             // Web API configuration and services
+            config.Filters.Add(new JwtAuthenticationAttribute());
             config.Filters.Add(new AuthorizeAttribute());
+            config.Filters.Add(new CompanyAccessAttribute());
+            config.Filters.Add(new CompanyDataAttribute());
 
             // Web API routes
             config.MapHttpAttributeRoutes();

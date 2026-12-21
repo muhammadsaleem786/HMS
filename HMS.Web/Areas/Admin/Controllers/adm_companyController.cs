@@ -48,7 +48,6 @@ namespace HMS.Web.API.Areas.Admin.Controllers
             _procedureService = ProcedureService;
         }
 
-        [AllowAnonymous]
         [HttpPost]
         [Route("api/Admin/adm_company/save")]
         //[ActionName("Save")]
@@ -196,7 +195,6 @@ namespace HMS.Web.API.Areas.Admin.Controllers
         }
 
 
-        [AllowAnonymous]
         [HttpPost]
         [Route("api/Admin/adm_company/EditContactInfo")]
         public async Task<ResponseInfo> EditContactInfo(adm_company Model)

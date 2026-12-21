@@ -153,6 +153,12 @@ namespace HMS.Entities.Models
             this.quote_invoice_mf = new List<quote_invoice_mf>();
             this.quote_invoice_mf1 = new List<quote_invoice_mf>();
         }
+        // Json.NET asks these before it writes a property: the API takes them in but never sends them out
+        public bool ShouldSerializePwd() { return false; }
+        public bool ShouldSerializeCurrentPassword() { return false; }
+        public bool ShouldSerializeActivationToken() { return false; }
+        public bool ShouldSerializeForgotToken() { return false; }
+
         public decimal ID { get; set; }
         public string Email { get; set; }
         public string Pwd { get; set; }

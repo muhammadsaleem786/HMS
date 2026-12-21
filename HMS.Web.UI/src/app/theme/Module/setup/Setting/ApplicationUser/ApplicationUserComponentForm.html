@@ -42,7 +42,7 @@
                                 <div class="col-sm-8">
                                     <div class="form-group">
                                         <div class="input-group">
-                                            <input class="form-control md-input" id="password-field" type="password" formControlName="Pwd" [(ngModel)]="model.Pwd" maxlength="1000" placeholder="Password">
+                                            <input class="form-control md-input" id="password-field" type="password" formControlName="Pwd" [(ngModel)]="model.Pwd" maxlength="1000" autocomplete="new-password" [placeholder]="IsEdit ? 'Leave empty to keep the password' : 'Password'">
                                             <span class="input-group-append">
                                                 <span toggle="#password-field" class="input-group-text fa fa-fw fa-eye field-icon toggle-password"></span>
                                             </span>

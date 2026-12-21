@@ -7,11 +7,9 @@ namespace HMS.Web.API.Common
 {
     public static class JwtManager
     {
-        private const string Secret = "db3OIsj+BXE9NZDy0t8W3TcNekrF+2d/1sFnWG4HnV8TZY30iTOdtVWJG8abWvB1GlOgJuQZdcF2Luqm/hccMw==";
-
         public static string GenerateToken(string username, int expireMinutes = 120)
         {
-            var symmetricKey = Convert.FromBase64String(Secret);
+            var symmetricKey = AppSecrets.JwtKey;
             var tokenHandler = new JwtSecurityTokenHandler();
 
             var now = DateTime.UtcNow;
@@ -43,7 +41,7 @@ namespace HMS.Web.API.Common
                 if (jwtToken == null)
                     return null;
 
-                var symmetricKey = Convert.FromBase64String(Secret);
+                var symmetricKey = AppSecrets.JwtKey;
 
                 var validationParameters = new TokenValidationParameters()
                 {

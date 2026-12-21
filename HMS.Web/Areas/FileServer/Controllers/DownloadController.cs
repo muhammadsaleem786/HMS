@@ -5,6 +5,7 @@ using System.Net;
 using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Web.Http;
+using HMS.Web.API.Common;
 
 namespace HMS.Web.API.Areas.FileServer.Controllers
 {
@@ -15,16 +16,18 @@ namespace HMS.Web.API.Areas.FileServer.Controllers
         [ActionName("DownloadFile")]
         public HttpResponseMessage DownloadFile(string FilePath)
         {
-            if (!string.IsNullOrEmpty(FilePath))
+            // FilePath is a signed link from DownloadLink.Create, never a path on the server
+            string path = DownloadLink.GetPath(FilePath);
+            if (path != null)
             {
-                if (File.Exists(FilePath))
+                if (File.Exists(path))
                 {
                     HttpResponseMessage response = new HttpResponseMessage(HttpStatusCode.OK);
-                    var fileStream = new FileStream(FilePath, FileMode.Open);
+                    var fileStream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
                     response.Content = new StreamContent(fileStream);
                     response.Content.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
                     response.Content.Headers.ContentDisposition = new ContentDispositionHeaderValue("attachment");
-                    response.Content.Headers.ContentDisposition.FileName = Path.GetFileName(FilePath);
+                    response.Content.Headers.ContentDisposition.FileName = Path.GetFileName(path);
                     return response;
                 }
             }

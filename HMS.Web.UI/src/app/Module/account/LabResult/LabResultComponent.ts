@@ -65,7 +65,7 @@ export class LabResultComponent implements OnInit {
         this.ReportModel = null;
         if (id != null && id !== '') {
             this.loader.ShowLoader();
-            this._LabResultService.ReportGenerate(id, CompanyId).then(m => {
+            this._LabResultService.ReportGenerate(id, CompanyId, this.model.AccessCode).then(m => {
                 if (m.IsSuccess) {
                     this.ReportModel = m.ResultSet;
                     if (m.ResultSet.CollectionCenterImage != null)

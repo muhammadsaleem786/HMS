@@ -151,6 +151,9 @@ export class ProfileUserComponentForm implements OnInit {
                     this.loader.ShowLoader();
                     this.IsEdit = true;
                     this.loader.ShowLoader();
+                    // The API never sends the password: an empty box keeps the saved one
+                    this.Form1.controls.Pwd.setValidators(Validators.minLength(6));
+                    this.Form1.controls.Pwd.updateValueAndValidity();
                     this._ApplicationUserService.GetById(this.id).then(m => {
                         this.model = m.ResultSet.UserObj;
                         this.DisplayMember = "";

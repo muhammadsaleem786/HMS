@@ -25,25 +25,25 @@ namespace HMS.Web.API.Common
                 // Write PDF File
 
                 case (int)UtilEnum.ExportTypes.PDF:
-                    FilePath = DocumentInfo.getTempDocumentPathInfo(true) + ".pdf";
+                    FilePath = DownloadLink.NewExportPath(".pdf");
                     SavePDF(table, FilePath);
                     break;
                 // Write XLS File
                 case (int)UtilEnum.ExportTypes.XLSX:
-                    FilePath = DocumentInfo.getTempDocumentPathInfo(true) + ".xlsx";
+                    FilePath = DownloadLink.NewExportPath(".xlsx");
                     SaveExcel(table, FilePath);
                     break;
                 case (int)UtilEnum.ExportTypes.CSV:
-                    FilePath = DocumentInfo.getTempDocumentPathInfo(true) + ".csv";
+                    FilePath = DownloadLink.NewExportPath(".csv");
                     SaveExcel(table, FilePath);
                     break;
                 case (int)UtilEnum.ExportTypes.XLS:
-                    FilePath = DocumentInfo.getTempDocumentPathInfo(true) + ".xls";
+                    FilePath = DownloadLink.NewExportPath(".xls");
                     SaveExcel(table, FilePath);
                     break;
             }
 
-            return Utility.UrlEncode(FilePath);
+            return FilePath == "" ? "" : DownloadLink.Create(FilePath);
         }
         private static DataTable GenerateDatatable(string VisibleColumnInfo, List<object> objList)
         {
@@ -99,7 +99,7 @@ namespace HMS.Web.API.Common
         {
             string FilePath = "";
             FilePath = DocumentInfo.getTempDocumentPathInfo(true);
-            return Utility.UrlEncode(FilePath);
+            return FilePath == "" ? "" : DownloadLink.Create(FilePath);
         }
         private static void SavePDF(DataTable dt, string FilePath)
         {

@@ -167,7 +167,8 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
                     objResponse.ErrorMessage = MessageStatement.BadRequest;
                     return objResponse;
                 }
-                var template = _service.Queryable().Where(a => a.ID.ToString() == Id).FirstOrDefault();
+                decimal CompanyID = Request.CompanyID();
+                var template = _service.Queryable().Where(a => a.CompanyID == CompanyID && a.ID.ToString() == Id).FirstOrDefault();
                 template.IsActive = IsActive;
                 template.ModifiedBy = Request.LoginID();
                 template.ModifiedDate = Request.DateTimes();

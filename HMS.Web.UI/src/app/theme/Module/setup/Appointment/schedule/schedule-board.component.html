@@ -53,6 +53,7 @@
                         <select class="tone-{{item.Tone}}" [attr.aria-label]="'Status for ' + item.PatientName" [disabled]="isPast" [ngModel]="item.StatusId" (ngModelChange)="statusChange.emit({ appointment: item, statusId: $event })">
                             <option *ngFor="let status of statusOptions" [ngValue]="status.ID">{{status.Value}}</option>
                         </select>
+                        <button type="button" class="open-button whatsapp" *ngIf="!isPast" title="Send on WhatsApp" [attr.aria-label]="'Send a WhatsApp message to ' + item.PatientName" (click)="whatsApp.emit(item)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#message-circle"></use></svg></button>
                         <button type="button" class="open-button" [attr.aria-label]="'View details for ' + item.PatientName" (click)="patientOpen.emit(item)"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#chevron-right"></use></svg></button>
                     </div>
                 </div>

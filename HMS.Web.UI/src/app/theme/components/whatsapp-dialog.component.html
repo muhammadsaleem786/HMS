@@ -1,0 +1,31 @@
+<dialog-head [heading]="file ? 'Send PDF on WhatsApp' : 'Send on WhatsApp'" [note]="message.PatientName + ' · +' + message.PhoneNumber" icon="message-circle" tone="success" (close)="modal.dismiss()"></dialog-head>
+<div class="hms-form">
+    <div class="dialog-body">
+        <div class="choice" *ngIf="OnComputer" role="group" aria-label="Open in">
+            <button type="button" [class.on]="App" [attr.aria-pressed]="App" (click)="App = true">WhatsApp app</button>
+            <button type="button" [class.on]="!App" [attr.aria-pressed]="!App" (click)="App = false">WhatsApp Web</button>
+        </div>
+        <div class="file" *ngIf="file">
+            <svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg>
+            <span>{{file.name}}</span>
+            <button type="button" (click)="Download()">Download</button>
+        </div>
+        <div class="field">
+            <label for="whatsapp-text">Message</label>
+            <textarea id="whatsapp-text" [rows]="file ? 3 : 6" dir="auto" [(ngModel)]="message.Text"></textarea>
+        </div>
+        <ng-container *ngIf="file">
+            <p class="hint" *ngIf="CanShare && !OnComputer">Tap <b>Share PDF</b>, choose <b>WhatsApp</b> and then the patient.</p>
+            <p class="hint" *ngIf="CanShare && OnComputer">1. <b>Open the chat</b>: the WhatsApp app opens the patient's chat with the message; press Send.<br>2. <b>Share PDF</b>: choose <b>WhatsApp</b>, then the patient at the top of the list. The PDF goes attached.</p>
+            <p class="hint" *ngIf="!CanShare && App">The patient's chat opens in the WhatsApp app and the PDF is downloaded. Drag the PDF into the chat, then press Send.</p>
+            <p class="hint" *ngIf="!App && OnComputer">The PDF is downloaded and the chat opens in a new tab. Drag the PDF into the chat, then press Send. With the <b>WhatsApp app</b> on this computer, the PDF goes attached and no tab opens.</p>
+        </ng-container>
+        <p class="hint" *ngIf="!file && OnComputer && !App">WhatsApp Web always opens in a new tab. With the <b>WhatsApp app</b> on this computer, no tab opens.</p>
+        <p class="hint" *ngIf="OnComputer && App">The WhatsApp app must be installed on this computer. The browser may first ask to open it: allow it always.</p>
+    </div>
+    <div class="dialog-foot">
+        <button type="button" class="ghost-button" (click)="modal.dismiss()">{{file ? 'Close' : 'Not now'}}</button>
+        <button type="button" class="primary-button send" [class.light]="CanShare" *ngIf="!CanShare || OnComputer" (click)="OpenChat()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#message-circle"></use></svg>{{file ? 'Open the chat' : 'Send on WhatsApp'}}</button>
+        <button type="button" class="primary-button send" *ngIf="CanShare" (click)="Share()"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#file-text"></use></svg>Share PDF</button>
+    </div>
+</div>

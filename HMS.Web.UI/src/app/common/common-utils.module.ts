@@ -16,6 +16,7 @@ import { PageHeaderComponent } from '../theme/components/page-header.component';
 import { ListPagerComponent } from '../theme/components/list-pager.component';
 import { InvoiceSheetComponent } from '../theme/components/invoice-sheet.component';
 import { SummaryCardsComponent } from '../theme/components/summary-cards.component';
+import { WhatsAppLinkComponent } from '../theme/components/whatsapp-link.component';
 import { PhoneMaskDirective } from '../CommonComponent/PhoneMaskDirective';
 import { MatStepperModule } from '@angular/material';
 import { MatInputModule, MatAutocompleteModule } from '@angular/material';
@@ -65,6 +66,7 @@ import { FilterPipe } from '../angularfilter/filter.pipe'
         PhoneMaskDirective,
         DatetimePickerComponent,
         DialogboxComponent,
+        WhatsAppLinkComponent,
         FilterPipe
     ],
     exports: [
@@ -98,6 +100,7 @@ import { FilterPipe } from '../angularfilter/filter.pipe'
         DatetimePickerComponent,
         DialogboxComponent,
         NgxPrintModule,
+        WhatsAppLinkComponent,
         FilterPipe
     ],
     providers: [

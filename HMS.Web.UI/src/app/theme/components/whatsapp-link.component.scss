@@ -1,0 +1,21 @@
+@import '../tokens';
+
+:host { display: inline-block; vertical-align: middle; }
+
+button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 26px;
+    height: 26px;
+    margin-left: 6px;
+    padding: 0;
+    border: 0;
+    cursor: pointer;
+    border-radius: 8px;
+    color: #15803d;
+    background: #dcfce7;
+
+    &:hover, &:focus { color: #fff; background: #15803d; }
+    svg { @include icon(15px); }
+}

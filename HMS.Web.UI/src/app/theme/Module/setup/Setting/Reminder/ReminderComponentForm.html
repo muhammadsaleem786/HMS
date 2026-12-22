@@ -22,6 +22,7 @@
                 <div class="form-group wide">
                     <label class="required">Text</label>
                     <textarea class="form-control" formControlName="MessageBody" [(ngModel)]="model.MessageBody"></textarea>
+                    <small class="text-muted">{{'You can use {PatientName}, {DoctorName}, {ClinicName}, {Date} and {Time} in an appointment message.'}}</small>
                 </div>
             </div>
 

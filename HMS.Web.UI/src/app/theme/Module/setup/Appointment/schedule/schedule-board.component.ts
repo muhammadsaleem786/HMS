@@ -37,6 +37,7 @@ export class ScheduleBoardComponent implements OnChanges {
     @Output() refresh = new EventEmitter<void>();
     @Output() pageChange = new EventEmitter<number>();
     @Output() patientOpen = new EventEmitter<any>();
+    @Output() whatsApp = new EventEmitter<any>();
     @Output() statusChange = new EventEmitter<{ appointment: any, statusId: number }>();
     @Output() statusFilter = new EventEmitter<number>();
     @Output() doctorToggle = new EventEmitter<{ doctor: any, checked: boolean }>();

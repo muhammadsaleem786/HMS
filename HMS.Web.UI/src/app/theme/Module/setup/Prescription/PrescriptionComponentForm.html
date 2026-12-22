@@ -1318,6 +1318,7 @@
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
+        <rx-whatsapp [patient]="PatientRXmodel" [doctorName]="DoctorInfo?.Name"></rx-whatsapp>
         <button type="button" class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint>Print</button>
     </div>
 </ng-template>

@@ -361,6 +361,12 @@ aside {
         background: $accent;
         color: $primary;
     }
+
+    &.whatsapp {
+        color: #15803d;
+
+        svg { @include icon(16px); }
+    }
 }
 
 .empty {

@@ -5,6 +5,8 @@ import { emr_patient, emr_Appointment, emr_document, emr_vital, emr_notes_favori
 import { ApplicationUserModel } from '../../setup/Setting/ApplicationUser/ApplicationUserModel';
 import { emr_medicine, emr_prescription_mf } from '../Prescription/PrescriptionModel';
 import { emr_patient_bill } from '../Billing/BillingModel';
+import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
+import { WhatsAppDialogComponent } from '../../../components/whatsapp-dialog.component';
 
 @Injectable()
 export class AppointmentService {
@@ -17,7 +19,7 @@ export class AppointmentService {
     private VitalToApiAp = GlobalVariable.BASE_Api_URL + "/api/Appointment/emr_vital"
     private favoriteToApiAp = GlobalVariable.BASE_Api_URL + "/api/Appointment/emr_notes_favorite"
 
-    constructor(private http: HttpService) { }
+    constructor(private http: HttpService, private modalService: NgbModal) { }
     GetPatientList(date: string, StatusId: string, CurrentPage: number, RecordPerPage: number, VisibleColumnInfo: string, SortName: string, SortOrder: string, SearchText: string): Promise<any> {
         var data = { 'date': date, 'StatusId': StatusId, 'CurrentPageNo': CurrentPage, 'RecordPerPage': RecordPerPage, 'VisibleColumnInfo': VisibleColumnInfo, 'SortName': SortName, 'SortOrder': SortOrder, 'SearchText': SearchText, 'IgnorePaging': false };
         return this.http.Get(this.urlToApiAp + '/AppointList', data).then(e => e);
@@ -75,9 +77,25 @@ export class AppointmentService {
     }
     AppSaveOrUpdate(entity: emr_Appointment): Promise<any> {
         if (isNaN(entity.ID) || entity.ID == 0)
-            return this.http.Post(this.urlToApiAp + '/Save', entity).then(e => e);
+            return this.http.Post(this.urlToApiAp + '/Save', entity).then(e => {
+                this.OfferWhatsApp(e, entity.IsPrscription);
+                return e;
+            });
         else
             return this.http.Put(this.urlToApiAp + '/Update', entity).then(e => e);
+    }
+    /** After a new appointment, once the page has closed its own dialog. Not when the page goes on to print the prescription. */
+    private OfferWhatsApp(response: any, prints: boolean): void {
+        const result = JSON.parse(response._body);
+        const message = result.IsSuccess && !prints && result.ResultSet && result.ResultSet.WhatsApp;
+        if (message) setTimeout(() => WhatsAppDialogComponent.Open(this.modalService, message), 400);
+    }
+    /** Shows the message of a saved appointment. Resolves with the reason when there is none. */
+    SendOnWhatsApp(id: number): Promise<string> {
+        return this.http.Get(this.urlToApiAp + '/WhatsAppMessage', { 'Id': id }).then(m => {
+            if (m.IsSuccess) WhatsAppDialogComponent.Open(this.modalService, m.ResultSet);
+            return m.IsSuccess ? null : m.ErrorMessage;
+        });
     }
     //Appointment 
     GetAdmitAppointmentDropdown(PatientId: string): Promise<any> {

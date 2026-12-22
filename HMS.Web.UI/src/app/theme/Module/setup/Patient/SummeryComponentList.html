@@ -25,7 +25,7 @@
                 <article class="card tone-primary">
                     <h3><span class="tile"><svg aria-hidden="true"><use xlink:href="assets/app/media/img/icons.svg#user-round"></use></svg></span>Personal Information</h3>
                     <dl class="details">
-                        <div><dt>Mobile</dt><dd>{{model.Mobile || '—'}}</dd></div>
+                        <div><dt>Mobile</dt><dd>{{model.Mobile || '—'}}<whatsapp-link [mobile]="model.Mobile" [name]="model.PatientName"></whatsapp-link></dd></div>
                         <div><dt>Patient</dt><dd>{{model.PatientName}}</dd></div>
                         <div><dt>Email</dt><dd>{{model.Email || '—'}}</dd></div>
                         <div><dt>Patient ID</dt><dd>{{model.ID}}</dd></div>
@@ -334,6 +334,7 @@
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
+        <rx-whatsapp [patient]="PatientRXmodel" [doctorName]="DoctorInfo?.Name"></rx-whatsapp>
         <button type="button" class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint>Print</button>
     </div>
 </ng-template>

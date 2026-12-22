@@ -970,6 +970,13 @@ export class AppointmentComponentList implements OnInit, OnDestroy {
             }
         });
     }
+    SendOnWhatsApp(id: number): void {
+        this.loader.ShowLoader();
+        this._AppointmentService.SendOnWhatsApp(id).then(error => {
+            this.loader.HideLoader();
+            if (error) this.toastr.Error('Error', error);
+        }, () => this.loader.HideLoader());
+    }
     PrintContent() {
         PrintCoupon();
     }

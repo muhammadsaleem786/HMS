@@ -44,7 +44,7 @@
                         <td><ng-container *ngTemplateOutlet="text; context: { $implicit: item.Address }"></ng-container></td>
                         <td class="nowrap" [title]="item.Age || ''"><ng-container *ngTemplateOutlet="text; context: { $implicit: AgeLabel(item.Age) }"></ng-container></td>
                         <td class="wide"><ng-container *ngTemplateOutlet="text; context: { $implicit: item.Email }"></ng-container></td>
-                        <td class="digits"><ng-container *ngTemplateOutlet="text; context: { $implicit: item.Mobile }"></ng-container></td>
+                        <td class="digits"><ng-container *ngTemplateOutlet="text; context: { $implicit: item.Mobile }"></ng-container><whatsapp-link [mobile]="item.Mobile" [name]="item.PatientName"></whatsapp-link></td>
                         <td>
                             <span class="mrno">{{item.MRNO}}</span>
                             <p class="cnic narrow" *ngIf="item.CNIC">{{item.CNIC}}</p>
@@ -60,7 +60,7 @@
                     <ng-container *ngTemplateOutlet="avatar; context: { $implicit: item }"></ng-container>
                     <div class="card-text">
                         <a class="name" (click)="AddRecord(item.ID)">{{item.PatientName}}</a>
-                        <p class="digits">{{AgeLabel(item.Age)}}<ng-container *ngIf="item.Age && item.Mobile"> · </ng-container>{{item.Mobile}}</p>
+                        <p class="digits">{{AgeLabel(item.Age)}}<ng-container *ngIf="item.Age && item.Mobile"> · </ng-container>{{item.Mobile}}<whatsapp-link [mobile]="item.Mobile" [name]="item.PatientName"></whatsapp-link></p>
                         <p *ngIf="item.Address">{{item.Address}}</p>
                         <p *ngIf="item.Email">{{item.Email}}</p>
                         <p class="card-ids"><span class="mrno">{{item.MRNO}}</span><span class="cnic" *ngIf="item.CNIC">CNIC {{item.CNIC}}</span></p>

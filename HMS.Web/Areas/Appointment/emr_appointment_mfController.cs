@@ -24,12 +24,14 @@ using System.ComponentModel.Design;
 using System.Data;
 using System.Data.Entity;
 using System.Data.Entity.Infrastructure;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Net;
 using System.Net.Mail;
 using System.Text;
 using System.Text.Json;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using System.Web;
 using System.Web.Configuration;
@@ -362,10 +364,8 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
                         }).ToList();
                         doctorResult = doctors.Where(d => ((dynamic)d).ID == Model.DoctorId).ToList<object>(); ;
                     }
-                    if (Model.ReminderId != null)
-                    {
-                        Task.Run(() => SendRemindersAsync(Model.ReminderId, patientObj.Mobile, patientObj.Email, CompanyID));
-                    }
+                    // Not sent by itself: the browser offers it with a "Send on WhatsApp" button
+                    var whatsApp = await SendReminders(Model, patientObj, CompanyID);
                     var CurntPrevDate = _service.Queryable().Where(a => a.CompanyId == CompanyID && a.PatientId == Model.PatientId).Select(z => new
                     {
                         AppId = z.ID,
@@ -383,6 +383,7 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
                         CurntPrevDateList = CurntPrevDateList,
                         patientInfo = patientInfo,
                         doctor = doctorResult,
+                        WhatsApp = whatsApp,
                     };
                 }
                 catch (DbUpdateException)
@@ -405,59 +406,174 @@ namespace HMS.Web.API.Areas.Appointment.Controllers
             }
             return objResponse;
         }
-        public async void SendRemindersAsync(decimal? ReminderId, string mobileno, string email, decimal CompanyID)
+        // Used when no reminder is chosen for the appointment
+        private const string DefaultReminderText = "Dear {PatientName}, your appointment with {DoctorName} at {ClinicName} is booked for {Date} at {Time}.";
+
+        /// <summary>The message of an appointment, for the "Send on WhatsApp" button.</summary>
+        [HttpGet]
+        [ActionName("WhatsAppMessage")]
+        public ResponseInfo WhatsAppMessage(decimal Id)
         {
-            DataAccessManager dataAccessManager = new DataAccessManager();
+            var objResponse = new ResponseInfo() { IsSuccess = false };
+            try
+            {
+                decimal CompanyID = Request.CompanyID();
+                var appointment = _service.Queryable().Where(a => a.CompanyId == CompanyID && a.ID == Id).FirstOrDefault();
+                var patient = appointment == null ? null : _emr_patientService.Queryable().Where(p => p.CompanyId == CompanyID && p.ID == appointment.PatientId).FirstOrDefault();
+                if (patient == null)
+                    objResponse.ErrorMessage = MessageStatement.NotFound;
+                else if (WhatsAppService.InternationalNumber(patient.Mobile) == null)
+                    objResponse.ErrorMessage = "This patient has no valid mobile number.";
+                else
+                {
+                    objResponse.ResultSet = AppointmentMessage(appointment, patient, CompanyID, ReminderData(appointment, CompanyID).Tables[0]);
+                    objResponse.IsSuccess = true;
+                }
+            }
+            catch (Exception ex)
+            {
+                objResponse.ErrorMessage = ex.Message;
+                Logger.Trace.Error(ex);
+            }
+            return objResponse;
+        }
+        private static DataSet ReminderData(emr_appointment_mf appointment, decimal CompanyID)
+        {
             var ht = new Hashtable();
             ht.Add("@CompanyID", CompanyID);
-            ht.Add("@ReminderId", ReminderId);
-            var allData = dataAccessManager.GetDataSet("SP_GetReminderData", ht);
-            var reminderTable = allData.Tables[0];
-            var integrationTable = allData.Tables[1];
-            bool isUnicode = false;
-            if (reminderTable.Rows.Count > 0)
+            ht.Add("@ReminderId", appointment.ReminderId ?? 0);
+            return new DataAccessManager().GetDataSet("SP_GetReminderData", ht);
+        }
+        /// <summary>The text of the chosen reminder, or the default one, with the details of the appointment.</summary>
+        private WhatsAppMessage AppointmentMessage(emr_appointment_mf appointment, emr_patient_mf patient, decimal CompanyID, DataTable reminderTable)
+        {
+            var message = new WhatsAppMessage
             {
-                var smsRow = integrationTable.AsEnumerable().FirstOrDefault(r => r["Type"].ToString() == "T" && Convert.ToBoolean(r["IsActive"]));
-                var emailRow = integrationTable.AsEnumerable().FirstOrDefault(r => r["Type"].ToString() == "E" && Convert.ToBoolean(r["IsActive"]));
-                var whatappRow = integrationTable.AsEnumerable().FirstOrDefault(r => r["Type"].ToString() == "W" && Convert.ToBoolean(r["IsActive"]));
+                PhoneNumber = WhatsAppService.InternationalNumber(patient.Mobile),
+                PatientName = patient.PatientName,
+                ClinicName = _adm_companyService.Queryable().Where(c => c.ID == CompanyID).Select(c => c.CompanyName).FirstOrDefault(),
+                DoctorName = _adm_userService.Queryable().Where(u => u.ID == appointment.DoctorId).Select(u => u.Name).FirstOrDefault(),
+                Date = appointment.AppointmentDate.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
+                Time = DateTime.Today.Add(appointment.AppointmentTime).ToString("hh:mm tt", CultureInfo.InvariantCulture)
+            };
+            string text = appointment.ReminderId > 0 && reminderTable.Rows.Count > 0 ? reminderTable.Rows[0]["MessageBody"].ToString() : null;
+            message.Text = FillReminderText(string.IsNullOrWhiteSpace(text) ? DefaultReminderText : text, message);
+            return message;
+        }
+        /// <summary>
+        /// Sends the reminder of a new appointment by SMS, email and WhatsApp. Never stops the save.
+        /// Returns the WhatsApp message when it still has to be sent by hand, otherwise null.
+        /// </summary>
+        private async Task<WhatsAppMessage> SendReminders(emr_appointment_mf appointment, emr_patient_mf patient, decimal CompanyID)
+        {
+            WhatsAppMessage message = null;
+            try
+            {
+                var data = ReminderData(appointment, CompanyID);
+                DataTable reminderTable = data.Tables[0], integrationTable = data.Tables[1];
+                bool hasReminder = appointment.ReminderId > 0 && reminderTable.Rows.Count > 0;
+                // A visit during an admission gets a message only when a reminder is chosen for it
+                if (!hasReminder && appointment.AdmissionId != null) return null;
 
-                foreach (DataRow row in reminderTable.Rows)
+                var details = AppointmentMessage(appointment, patient, CompanyID, reminderTable);
+                if (hasReminder)
                 {
-                    int smsTypeId = Convert.ToInt32(row["SMSTypeId"]);
-                    string messageBody = row["MessageBody"].ToString();
-                    if (Convert.ToBoolean(row["IsUrdu"]))
-                        isUnicode = true;
-                    if (smsTypeId == 1 && smsRow != null)
+                    foreach (DataRow row in reminderTable.Rows)
+                        row["MessageBody"] = FillReminderText(row["MessageBody"].ToString(), details);
+                    string mobile = patient.Mobile, email = patient.Email;
+                    _ = Task.Run(() => SendSmsAndEmail(reminderTable, integrationTable, mobile, email));
+                }
+
+                // One WhatsApp message for each new appointment; none for a visit that is entered afterwards
+                if (details.PhoneNumber == null || appointment.AppointmentDate.Date < Request.DateTimes().Date) return null;
+                message = details;
+                var own = _adm_integrationService.Queryable().Where(i => i.CompanyId == CompanyID && i.Type == "W").FirstOrDefault();
+                string phoneNumberId, accessToken;
+                if (!WhatsAppAccount(own, out phoneNumberId, out accessToken)) return message;
+                string error = await _whatsAppService.SendAppointmentMessage(message, phoneNumberId, accessToken);
+                if (error == null) return null;
+                Logger.Trace.Error("WhatsApp: " + error);
+            }
+            catch (Exception ex)
+            {
+                Logger.Trace.Error(ex);
+            }
+            return message;
+        }
+        /// <summary>
+        /// Every clinic sends from the EasyHMS number in Secrets.config, unless it has set up its own number.
+        /// False when the clinic has turned WhatsApp off, or when the server has no number.
+        /// </summary>
+        private static bool WhatsAppAccount(adm_integration own, out string phoneNumberId, out string accessToken)
+        {
+            phoneNumberId = WebConfigurationManager.AppSettings["WhatsAppPhoneNumberId"];
+            accessToken = WebConfigurationManager.AppSettings["WhatsAppAccessToken"];
+            if (own != null)
+            {
+                if (!own.IsActive) return false;
+                if (!string.IsNullOrWhiteSpace(own.UserName) && !string.IsNullOrWhiteSpace(own.Password))
+                {
+                    phoneNumberId = own.UserName;
+                    accessToken = own.Password;
+                }
+            }
+            return !string.IsNullOrWhiteSpace(phoneNumberId) && !string.IsNullOrWhiteSpace(accessToken);
+        }
+        /// <summary>Puts the details of the appointment into the text, for example {PatientName}.</summary>
+        private static string FillReminderText(string text, WhatsAppMessage details)
+        {
+            var values = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+            {
+                { "PatientName", details.PatientName }, { "DoctorName", details.DoctorName }, { "ClinicName", details.ClinicName },
+                { "Date", details.Date }, { "Time", details.Time }
+            };
+            return Regex.Replace(text, @"\{\s*(\w+)\s*\}", m => values.ContainsKey(m.Groups[1].Value) ? values[m.Groups[1].Value] : m.Value);
+        }
+        private async Task SendSmsAndEmail(DataTable reminderTable, DataTable integrationTable, string mobileno, string email)
+        {
+            try
+            {
+                bool isUnicode = false;
+                if (reminderTable.Rows.Count > 0)
+                {
+                    var smsRow = integrationTable.AsEnumerable().FirstOrDefault(r => r["Type"].ToString() == "T" && Convert.ToBoolean(r["IsActive"]));
+                    var emailRow = integrationTable.AsEnumerable().FirstOrDefault(r => r["Type"].ToString() == "E" && Convert.ToBoolean(r["IsActive"]));
+
+                    foreach (DataRow row in reminderTable.Rows)
                     {
-                        await _smsService.AuthenticateAsync(
-                             smsRow["UserName"].ToString(),
-                             smsRow["Password"].ToString(),
-                             mobileno,
-                             messageBody,
-                             smsRow["Masking"].ToString(),
-                             isUnicode
-                         );
-                    }
-                    if (whatappRow != null)
-                    {
-                        string AccessToken = whatappRow["Password"].ToString();
-                        string PhoneNumberId = whatappRow["UserName"].ToString();
-                        string phoneNo = mobileno.StartsWith("0") ? "92" + mobileno.Substring(1) : mobileno;
-                        _ = _whatsAppService.SendAppointmentMessage(phoneNo, messageBody, PhoneNumberId, AccessToken);
-                    }
-                    if (emailRow != null && !string.IsNullOrEmpty(email))
-                    {
-                        await SendEmailNotify(
-                            emailRow["EmailFrom"].ToString(),
-                             emailRow["UserName"].ToString(),
-                             emailRow["Password"].ToString(),
-                             emailRow["SMTP"].ToString(),
-                             Convert.ToInt32(emailRow["PortNo"]),
-                             email,
-                             messageBody
-                         );
+                        int smsTypeId = Convert.ToInt32(row["SMSTypeId"]);
+                        string messageBody = row["MessageBody"].ToString();
+                        if (Convert.ToBoolean(row["IsUrdu"]))
+                            isUnicode = true;
+                        if (smsTypeId == 1 && smsRow != null)
+                        {
+                            await _smsService.AuthenticateAsync(
+                                 smsRow["UserName"].ToString(),
+                                 smsRow["Password"].ToString(),
+                                 mobileno,
+                                 messageBody,
+                                 smsRow["Masking"].ToString(),
+                                 isUnicode
+                             );
+                        }
+                        if (emailRow != null && !string.IsNullOrEmpty(email))
+                        {
+                            await SendEmailNotify(
+                                emailRow["EmailFrom"].ToString(),
+                                 emailRow["UserName"].ToString(),
+                                 emailRow["Password"].ToString(),
+                                 emailRow["SMTP"].ToString(),
+                                 Convert.ToInt32(emailRow["PortNo"]),
+                                 email,
+                                 messageBody
+                             );
+                        }
                     }
                 }
+            }
+            catch (Exception ex)
+            {
+                Logger.Trace.Error(ex);
             }
         }
         private async Task SendEmailNotify(string EmailFrom, string UserName, string EmailPassword, string EmailSMTP, int? EmailPort, string toemail, string message)

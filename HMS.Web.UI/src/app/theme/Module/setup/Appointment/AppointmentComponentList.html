@@ -7,7 +7,7 @@
     <schedule-board [date]="AppointmentDate" [appointments]="AppointmentList" [statuses]="AllStatusList" [doctors]="DoctorList" [calendarDoctors]="AssignedDoctor"
                     [selectedId]="AppointId" [isPast]="IsPreviousApp" [showDoctors]="ControlRights.CreateRights" [detailOpen]="PatientDetailInfo" [page]="PModel.CurrentPage" [totalPages]="TotalPages"
                     (dateChange)="ShowDay($event)" (refresh)="RefreshDay()" (pageChange)="selectPatientPage($event)"
-                    (patientOpen)="showPatientDetail($event.PatientId, AppointmentDate, $event.ID)" (searchMiss)="OfferNewPatient($event)"
+                    (patientOpen)="showPatientDetail($event.PatientId, AppointmentDate, $event.ID)" (searchMiss)="OfferNewPatient($event)" (whatsApp)="SendOnWhatsApp($event.ID)"
                     (statusChange)="StatusUpdateApp($event.statusId, $event.appointment.ID, $event.appointment.DoctorId)" (statusFilter)="StatusChangeFilter($event)"
                     (doctorToggle)="IsShowDoctor($event.checked, $event.doctor.ID)"
                     (appointmentClick)="OpenAppointment($event)" (slotClick)="BookSlot($event)" (appointmentMove)="MoveAppointment($event.appointment, $event.slot)" (detailClose)="ShowCalander()">
@@ -1148,6 +1148,7 @@
     </div>
     <div class="modal-footer">
         <button type="button" class="btn btn-light" (click)="modal.close('Close click')">Close</button>
+        <rx-whatsapp [patient]="PatientRXmodel" [doctorName]="DoctorInfo?.Name"></rx-whatsapp>
         <button type="button" class="btn btn-primary" useExistingCss="true" printSectionId="print-RxPrintModal" ngxPrint>Print</button>
     </div>
 </ng-template>

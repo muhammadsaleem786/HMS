@@ -12,6 +12,8 @@ import { DialogHeadComponent } from './components/dialog-head.component';
 import { TimeInputComponent } from './components/time-input.component';
 import { BedPickerComponent } from './Module/setup/Admission/bed-picker.component';
 import { DateInputComponent } from './components/date-input.component';
+import { RxWhatsAppComponent } from './components/rx-whatsapp.component';
+import { WhatsAppDialogComponent } from './components/whatsapp-dialog.component';
 import { AppointmentDialogComponent } from './Module/setup/Appointment/appointment-dialog.component';
 import { PatientFieldsComponent } from './Module/setup/Patient/patient-fields.component';
 import { PatientPhotoComponent } from './Module/setup/Patient/patient-photo.component';
@@ -128,7 +130,7 @@ const routes: Routes = [
         DocumentSummeryComponentList,
         ChangepasswordComponent,
         SetupDashboardComponent,       
-        DateInputComponent, TimeInputComponent, ToneBoxComponent, FoldBoxComponent, DialogHeadComponent, AppointmentDialogComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent,
+        DateInputComponent, TimeInputComponent, ToneBoxComponent, FoldBoxComponent, DialogHeadComponent, AppointmentDialogComponent, WhatsAppDialogComponent, RxWhatsAppComponent, PatientFieldsComponent, PatientPhotoComponent, PatientPersonalComponent, PatientHealthComponent, PatientHistoryComponent,
         DashboardForm, SelectMenuComponent, IncomeChartComponent, PatientChartComponent,
         PatientComponentList, PatientComponentForm, 
         PrescriptionComponentList, PrescriptionComponentForm, BillingComponentForm, BillingComponentList,
@@ -149,6 +151,7 @@ const routes: Routes = [
         CommonUtilsModule,
         RouterModule.forChild(routes)
     ],
+    entryComponents: [WhatsAppDialogComponent],
     providers: [AuthGuard]
 })
 export class ThemeMainModule { }

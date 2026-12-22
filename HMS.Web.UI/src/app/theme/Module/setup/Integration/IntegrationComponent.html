@@ -221,13 +221,13 @@
     <form [formGroup]="Form1" novalidate (ngSubmit)="SaveOrUpdate(Form1.valid)">
         <div class="modal-body">
             <div class="mb-3">
-                <label for="Email" class="form-label text-danger">Phone No</label>
+                <label for="Email" class="form-label text-danger">Phone number ID</label>
                 <input type="text"
                        id="Email"
                        class="form-control form-control-sm"
                        formControlName="UserName"
                        [(ngModel)]="model.UserName"
-                       placeholder="Enter Phone No" />
+                       placeholder="Phone number ID from Meta (not the mobile number)" />
             </div>
 
             <div class="mb-3">

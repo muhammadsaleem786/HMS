@@ -1,0 +1,71 @@
+@import '../tokens';
+
+// The dialog's main button in the green of WhatsApp
+.primary-button.send {
+    color: #fff;
+    background: #15803d;
+
+    &:hover, &:focus { background: #166534; }
+}
+
+.file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    padding: 10px 14px;
+    border: 1px solid $border;
+    border-radius: 12px;
+    font-size: 14px;
+
+    svg { @include icon(18px); }
+    span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+
+    button {
+        padding: 0;
+        border: 0;
+        background: none;
+        color: $primary;
+        font-size: 12px;
+        font-weight: 500;
+        cursor: pointer;
+    }
+}
+
+.hint {
+    margin: 12px 0 0;
+    color: $muted-foreground;
+    font-size: 12px;
+    line-height: 18px;
+}
+
+// First step, when the second one shares the PDF
+.primary-button.send.light {
+    color: #15803d;
+    background: #dcfce7;
+
+    &:hover, &:focus { color: #fff; background: #15803d; }
+}
+
+.choice {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 16px;
+    padding: 4px;
+    border-radius: 12px;
+    background: $muted;
+
+    button {
+        flex: 1;
+        padding: 7px 10px;
+        border: 0;
+        border-radius: 9px;
+        background: none;
+        color: $muted-foreground;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+
+        &.on { color: $foreground; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .08); }
+    }
+}

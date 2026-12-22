@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" appunwraptag="">
+<!-- begin::Head -->
+<head>
+    
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta charset="utf-8" />
+    <title>
+        HMS | Software
+    </title>
+    <base href="/">
+    <meta name="description" content="Latest updates and statistic charts">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <link href="./vendor/fonts.css" rel="stylesheet">
+    <link rel="stylesheet" href="./vendor/bootstrap.min.css">
+    <link href="./assets/app/css/font-awesome.min.css" rel="stylesheet" />
+    <link href="./assets/app/css/fonts.css" rel="stylesheet" />
+    <link href="./assets/app/css/jquery.timepicker.min.css" rel="stylesheet" />
+    <link href="./assets/app/css/jquery-ui.min.css" rel="stylesheet" />
+    <!-- HMS Favicon -->
+    <link rel="icon" type="image/png" sizes="32x32" href="./assets/app/media/img/favicon-32x32.png" />
+    <link rel="icon" type="image/svg+xml" href="./assets/app/media/img/favicon.svg" />
+  
+<link rel="stylesheet" href="styles.ffcaf453d5488d4745b0.css"></head>
+<body class="">
+    <script src="./assets/app/js/jquery-3.6.0.min.js"></script>
+    <script src="./assets/app/js/bootstrap.min.js"></script>
+    <script src="./assets/app/js/summernote.min.js"></script>
+    <script src="./assets/app/js/slimselect.min.js"></script>
+    <script src="./assets/app/js/jquery.min.js"></script>
+    <script src="assets/app/js/jquery-ui.min.js"></script>
+    <script src="./assets/app/js/moment.js"></script>
+    <script src="./assets/app/js/jquery.timepicker.min.js"></script>
+
+    <script async src="https://cdn.ckeditor.com/4.22.1/full/ckeditor.js"></script>
+
+    <script type="text/javascript">
+
+        (function () {
+            var lastTime = 0;
+
+            var vendors = ['ms', 'moz', 'webkit', 'o'];
+
+            for (var x = 0; x < vendors.length && !window.requestAnimationFrame; ++x) {
+
+                window.requestAnimationFrame = window[vendors[x] + 'RequestAnimationFrame'];
+
+                window.cancelAnimationFrame = window[vendors[x] + 'CancelAnimationFrame']
+
+                    || window[vendors[x] + 'CancelRequestAnimationFrame'];
+
+            }
+
+
+
+            if (!window.requestAnimationFrame)
+
+                window.requestAnimationFrame = function (callback, element) {
+
+                    var currTime = new Date().getTime();
+
+                    var timeToCall = Math.max(0, 16 - (currTime - lastTime));
+
+                    var id = window.setTimeout(function () { callback(currTime + timeToCall); },
+
+                        timeToCall);
+
+                    lastTime = currTime + timeToCall;
+
+                    return id;
+
+                };
+
+
+
+            if (!window.cancelAnimationFrame)
+
+                window.cancelAnimationFrame = function (id) {
+
+                    clearTimeout(id);
+
+                };
+
+        }());
+
+        $(document).ready(function () {
+            $(document).on("mouseenter", ".tooltipText", function () {
+                $('[data-toggle="tooltip"]').tooltip();
+            });
+        });
+    </script>
+
+
+
+
+<script type="text/javascript" src="runtime.3a42cea747681897cd40.js"></script><script type="text/javascript" src="polyfills.15ec7486b661a99fbccb.js"></script><script type="text/javascript" src="scripts.9e71c874e8f0ef6d6ad6.js"></script><script type="text/javascript" src="main.3d38827b4b2e574c8078.js"></script></body>
+<!-- end::Body -->
+</html>

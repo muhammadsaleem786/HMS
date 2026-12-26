@@ -1,0 +1,26 @@
+// Full-page loader shown while LoaderService is loading (app.component.html).
+// The original loader GIF (heart, "LOADING" and spinning arc) is blue; the
+// filter turns it into the theme purple ($primary).
+@import './tokens';
+
+.app-loader {
+    position: fixed;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 1105;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba($background, .65);
+
+    &[hidden] { display: none; }
+
+    img.app-loader__img {
+        display: block;
+        width: 160px;
+        height: auto;
+        filter: hue-rotate(55deg) saturate(1.5) brightness(.9);
+    }
+}
